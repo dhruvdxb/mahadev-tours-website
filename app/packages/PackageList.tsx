@@ -9,7 +9,7 @@ import type { TourPackage } from "@/data/packages";
 
 const categoriesList = ["All", "Religious", "Monsoon", "Weekend Trip", "Family"];
 
-export default function PackageList({ tourPackages }: { tourPackages: TourPackage[] }) {
+export default function PackageList({ tourPackages, unavailable }: { tourPackages: TourPackage[]; unavailable?: boolean }) {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
 
@@ -94,7 +94,14 @@ export default function PackageList({ tourPackages }: { tourPackages: TourPackag
           {/* MAIN GRID */}
           <div className="w-full lg:w-3/4">
 
-            {filteredPackages.length === 0 ? (
+            {unavailable ? (
+              <div className="text-center py-20 bg-white rounded-3xl border border-gray-200" role="status">
+                <p className="text-gray-700 text-lg">We couldn’t load the tour dates. Please try again in a moment.</p>
+                <button className="mt-4 text-[#137573] font-bold hover:underline" onClick={() => window.location.reload()}>
+                  Try again
+                </button>
+              </div>
+            ) : filteredPackages.length === 0 ? (
               <div className="text-center py-20 bg-white rounded-3xl border border-dashed border-gray-300">
                 <p className="text-gray-500 text-lg">{tourPackages.length ? "No packages found matching your criteria." : "No upcoming departures are available. Please contact us for new dates."}</p>
                 <button

@@ -4,6 +4,6 @@ import PackageList from "./PackageList";
 export const dynamic = "force-dynamic";
 
 export default async function PackagesPage() {
-  const { packages } = await getTours();
-  return <PackageList tourPackages={packages} />;
+  const { packages, unavailable } = await getTours();
+  return <PackageList tourPackages={packages} unavailable={unavailable} />;
 }
