@@ -16,6 +16,7 @@ export type TourPackage = {
   location: string;
   categories: string[];
   notes?: string;
+  pickup?: string;
   image: string;
   gallery?: string[];
   itinerary?: {

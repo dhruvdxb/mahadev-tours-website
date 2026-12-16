@@ -47,3 +47,8 @@
     color: var(--color-primary);
   }
 }
+@media print {
+  body:has(.tour-printout) > :not(:has(.tour-printout)) {
+    display: none !important;
+  }
+}
