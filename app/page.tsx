@@ -7,11 +7,16 @@ import Reviews from "@/components/Reviews";
 import CTA from "@/components/CTA";
 import VehicleRental from "@/components/VehicleRental";
 
-export default function Home() {
+import { getTours } from "@/lib/get-tours";
+
+export const dynamic = "force-dynamic";
+
+export default async function Home() {
+  const { packages, featured } = await getTours();
   return (
     <>
       <Hero />
-      <Packages />
+      <Packages tourPackages={packages} featured={featured} />
       <Services />
       <VehicleRental />
       {/* <Destinations /> */}

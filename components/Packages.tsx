@@ -4,14 +4,17 @@ import { motion } from "framer-motion";
 import { MapPin, Calendar, Clock, Bus, Utensils, Info, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image"; 
-import { tourPackages } from "@/data/packages"; // <-- Imported centralized data
+import type { TourPackage } from "@/data/packages";
 
-export default function Packages() {
-  // Specifically select Maharashtra Jyotirlinga (1), Ashtavinayak (9), and Saputara (5)
-  const targetIds = [1, 9, 5];
-  const displayedPackages = tourPackages
-    .filter(pkg => targetIds.includes(pkg.id))
-    .sort((a, b) => targetIds.indexOf(a.id) - targetIds.indexOf(b.id));
+export default function Packages({ tourPackages, featured }: {
+  tourPackages: TourPackage[];
+  featured: number[];
+}) {
+  const displayedPackages = [
+    ...featured.flatMap(id => tourPackages.filter(t => t.id === id)),
+    ...tourPackages.filter(t => !featured.includes(t.id)),
+  ].slice(0, 3);
+  if (!displayedPackages.length) return null;
 
   return (
     <section className="py-24 bg-gray-50">
@@ -32,7 +35,7 @@ export default function Packages() {
         {/* Dynamic Grid: Maps through the 3 specific packages */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {displayedPackages.map((pkg, index) => {
-            const whatsappMessage = encodeURIComponent(`Hello Ajay Patel, I want to inquire about the ${pkg.title} package.`);
+            const whatsappMessage = encodeURIComponent(`Hello Ajay Patel, I want to enquire about ${pkg.title}${pkg.departureDates?.length === 1 ? " departing on " + pkg.departureDates[0] : ""}.`);
             const whatsappLink = `https://wa.me/917802062340?text=${whatsappMessage}`;
 
             return (
@@ -45,8 +48,8 @@ export default function Packages() {
                 className="group bg-white rounded-[2rem] border border-gray-200 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col h-full"
               >
                 {/* Image Placeholder Container */}
-                <div className="relative h-56 w-full overflow-hidden bg-gray-100 flex items-center justify-center shrink-0 block">
-                  <Image
+                <Link href={`/packages/${pkg.id}`} className="relative h-56 w-full overflow-hidden bg-gray-100 flex items-center justify-center shrink-0 block">
+                  <Image unoptimized={pkg.image.startsWith("https://") || pkg.image.startsWith("/api/")}
                     src={pkg.image}
                     alt={pkg.title}
                     fill
@@ -59,7 +62,7 @@ export default function Packages() {
                     <Clock className="w-3.5 h-3.5 text-gray-700" />
                     {pkg.duration}
                   </div>
-                </div>
+                </Link>
 
                 {/* Content Container */}
                 <div className="p-6 flex flex-col flex-grow">
@@ -72,7 +75,7 @@ export default function Packages() {
                   
                   {/* Title (Forced to min-height so 1-line titles match 2-line titles) */}
                   <h3 className="text-xl font-bold text-gray-900 leading-tight mb-3 group-hover:text-[#137573] transition-colors line-clamp-2 min-h-[3.5rem] shrink-0">
-                    {pkg.title}
+                    <Link href={`/packages/${pkg.id}`}>{pkg.title}</Link>
                   </h3>
 
                   {/* Optional Description (Forced to 2 lines max) */}
