@@ -70,7 +70,7 @@ export default function Contact() {
                     {secondary.label} <span className="text-sm font-normal">· Secondary</span>
                   </a>
                   <a href={whatsapp} target="_blank" rel="noreferrer" className="text-[#137573] font-semibold text-sm hover:underline">
-                    WhatsApp {secondary.label}
+                    WhatsApp {primary.label}
                   </a>
                 </div>
               </div>

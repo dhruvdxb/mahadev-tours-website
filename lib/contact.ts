@@ -7,4 +7,4 @@ function phone(number: string) {
 }
 export const primary = phone("9998653276");
 export const secondary = phone("7802062340");
-export const whatsapp = secondary.whatsapp;
+export const whatsapp = primary.whatsapp;
