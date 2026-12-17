@@ -30,7 +30,8 @@ export default function CTA() {
           transition={{ delay: 0.1 }}
           className="text-lg md:text-xl text-primary-foreground/80 mb-10 max-w-2xl mx-auto font-light"
         >
-          Book your premium sleeper coach, family picnic, or religious tour today. Ajaybhai and our team are ready to assist you 24/7.
+          Book your premium sleeper coach, family picnic, or religious tour today.<br />
+          Our Team are ready to assist you 24*7
         </motion.p>
 
         <motion.div 
