@@ -26,7 +26,7 @@ export default function Hero() {
   const inView = useInView(ref);
   const reduceMotion = useReducedMotion();
   const loaded = useRef(new Set<number>());
-  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [slide, setSlide] = useState({ current: 0, previous: -1 });
 
   useEffect(() => {
     if (!inView || reduceMotion) return;
@@ -35,7 +35,11 @@ export default function Hero() {
       if (document.hidden) return;
       // Keep the current photo until a replacement has loaded, even on slow connections.
       const ready = backgroundImages.map((_, i) => i).filter(i => loaded.current.has(i));
-      setCurrentImageIndex(current => ready.find(i => i > current) ?? ready[0] ?? current);
+      setSlide(last => {
+        const next = ready.find(i => i > last.current) ?? ready[0];
+        if (next === undefined || next === last.current) return last;
+        return { current: next, previous: last.current };
+      });
     }, 1000);
 
     return () => window.clearInterval(interval);
@@ -60,7 +64,7 @@ export default function Hero() {
         style={{ y, opacity }}
         className="absolute inset-0 h-full w-full"
       >
-        {/* Fade the new photo over the previous one before hiding the old layer. */}
+        {/* Keep a fully opaque photo under the incoming one, even if a frame is delayed. */}
         <div className="absolute inset-x-0 bottom-0 top-20" aria-hidden="true">
           {backgroundImages.map(({ src, position }, index) => (
             <Image
@@ -73,10 +77,10 @@ export default function Hero() {
               fetchPriority={index === 0 ? "high" : "low"}
               onLoad={() => { loaded.current.add(index); }}
               style={{ objectPosition: position }}
-              className={`object-cover transition-opacity motion-reduce:transition-none ${
-                index === currentImageIndex
-                  ? "z-[1] opacity-100 duration-500"
-                  : "opacity-0 duration-0 delay-500"
+              className={`object-cover ${
+                index === slide.current
+                  ? "z-[1] opacity-100 transition-opacity duration-500 motion-reduce:transition-none"
+                  : index === slide.previous ? "opacity-100" : "opacity-0"
               }`}
             />
           ))}
