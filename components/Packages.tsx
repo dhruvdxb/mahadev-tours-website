@@ -2,9 +2,9 @@
 
 import { whatsapp } from "@/lib/contact";
 import { motion } from "framer-motion";
-import { MapPin, Calendar, Clock, Bus, Utensils, Info, ArrowRight } from "lucide-react";
+import { Calendar, Bus, Utensils, Info, ArrowRight } from "lucide-react";
 import Link from "next/link";
-import Image from "next/image"; 
+import { PackageMeta, PackagePoster } from "@/components/PackagePoster";
 import type { TourPackage } from "@/data/packages";
 
 export default function Packages({ tourPackages, featured }: {
@@ -48,32 +48,12 @@ export default function Packages({ tourPackages, featured }: {
                 transition={{ duration: 0.5, delay: index * 0.05 }}
                 className="group bg-card rounded-[2rem] border border-border overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col h-full"
               >
-                {/* Image Placeholder Container */}
-                <Link href={`/packages/${pkg.id}`} className="relative h-56 w-full overflow-hidden bg-muted flex items-center justify-center shrink-0 block">
-                  <Image unoptimized={pkg.image.startsWith("https://") || pkg.image.startsWith("/api/")}
-                    src={pkg.image}
-                    alt={pkg.title}
-                    fill
-                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                    className="object-cover transition-transform duration-700 group-hover:scale-105"
-                  />
-                  
-                  {/* Duration Badge */}
-                  <div className="absolute top-4 right-4 bg-card/95 backdrop-blur-sm text-gray-900 text-xs font-bold px-3 py-1.5 rounded-full flex items-center gap-1.5 shadow-sm z-10">
-                    <Clock className="w-3.5 h-3.5 text-gray-700" />
-                    {pkg.duration}
-                  </div>
+                <Link href={`/packages/${pkg.id}`} className="block shrink-0">
+                  <PackagePoster pkg={pkg} sizes="(min-width: 1280px) 360px, (min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw" />
                 </Link>
 
-                {/* Content Container */}
-                <div className="p-6 flex flex-col flex-grow">
-                  
-                  {/* Location */}
-                  <div className="flex items-center gap-1.5 text-muted-foreground text-xs font-bold uppercase tracking-wider mb-2 shrink-0">
-                    <MapPin className="w-3.5 h-3.5" />
-                    {pkg.location}
-                  </div>
-                  
+                <div className="flex flex-grow flex-col px-6 pb-6 pt-4">
+                  <PackageMeta pkg={pkg} />
                   {/* Title (Forced to min-height so 1-line titles match 2-line titles) */}
                   <h3 className="text-xl font-bold text-gray-900 leading-tight mb-3 group-hover:text-primary transition-colors line-clamp-2 min-h-[3.5rem] shrink-0">
                     <Link href={`/packages/${pkg.id}`}>{pkg.title}</Link>

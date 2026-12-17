@@ -4,6 +4,7 @@ import { primary, secondary, whatsapp } from "@/lib/contact";
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { PackageMeta, PackagePoster } from "@/components/PackagePoster";
 import { motion, AnimatePresence } from "framer-motion";
 import type { TourPackage } from "@/data/packages";
 import {
@@ -18,8 +19,6 @@ import {
   MessageCircle,
   FileText,
   Phone,
-  Clock,
-  MapPin,
   Image as ImageIcon,
   X,
   ChevronLeft,
@@ -113,26 +112,17 @@ export default function PackageDetail({ pkg, tourPackages }: {
           {/* LEFT COLUMN - Main Content */}
           <div className="w-full lg:w-2/3 flex flex-col gap-6">
 
-            {/* Hero Image / Gallery Trigger */}
-            <div
+            <button
+              type="button"
               onClick={() => setIsGalleryOpen(true)}
-              className="relative h-64 md:h-[400px] w-full rounded-2xl overflow-hidden shadow-sm group cursor-pointer bg-muted"
+              className="w-full rounded-2xl border border-border bg-card shadow-sm hover:border-primary focus-visible:ring-2 focus-visible:ring-primary"
             >
-              <Image
-                unoptimized={pkg.image.startsWith("https://") || pkg.image.startsWith("/api/")} src={pkg.image}
-                alt={pkg.title}
-                fill
-                className="object-cover transition-transform duration-700 group-hover:scale-105"
-                sizes="(max-width: 768px) 100vw, 66vw"
-                priority
-              />
-              <div className="absolute inset-0 bg-black/10 group-hover:bg-black/20 transition-colors duration-300" />
-
-              <div className="absolute bottom-4 right-4 bg-card/90 backdrop-blur-md text-gray-900 px-4 py-2.5 rounded-xl flex items-center gap-2 text-sm font-bold shadow-lg hover:bg-card transition-colors transform group-hover:-translate-y-1 duration-300">
-                <ImageIcon className="w-4 h-4 text-primary" />
+              <PackagePoster pkg={pkg} sizes="(min-width: 1152px) 700px, (min-width: 1024px) 66vw, 100vw" preload />
+              <span className="flex items-center justify-center gap-2 py-3 text-sm font-bold text-primary-dark">
+                <ImageIcon className="size-4" aria-hidden="true" />
                 View Gallery ({packageGallery.length})
-              </div>
-            </div>
+              </span>
+            </button>
 
             {/* Header Card */}
             <div className="bg-card rounded-2xl p-6 md:p-8 shadow-sm border border-border">
@@ -361,24 +351,9 @@ export default function PackageDetail({ pkg, tourPackages }: {
                   key={relatedPkg.id}
                   className="group bg-card rounded-2xl border border-border overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 flex flex-col"
                 >
-                  <div className="relative h-48 w-full overflow-hidden bg-muted">
-                    <Image
-                      unoptimized={relatedPkg.image.startsWith("https://") || relatedPkg.image.startsWith("/api/")} src={relatedPkg.image}
-                      alt={relatedPkg.title}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 50vw"
-                      className="object-cover transition-transform duration-700 group-hover:scale-105"
-                    />
-                    <div className="absolute top-4 right-4 bg-card/90 backdrop-blur-sm text-gray-900 text-xs font-semibold px-3 py-1.5 rounded-full flex items-center gap-1.5 shadow-sm z-10">
-                      <Clock className="w-3.5 h-3.5 text-primary" />
-                      {relatedPkg.duration}
-                    </div>
-                  </div>
-                  <div className="p-5 flex flex-col flex-grow">
-                    <div className="flex items-center gap-1.5 text-primary text-xs font-bold uppercase tracking-wider mb-2">
-                      <MapPin className="w-3.5 h-3.5" />
-                      {relatedPkg.location}
-                    </div>
+                  <PackagePoster pkg={relatedPkg} sizes="(min-width: 1152px) 520px, (min-width: 768px) 50vw, 100vw" />
+                  <div className="flex flex-grow flex-col px-5 pb-5 pt-4">
+                    <PackageMeta pkg={relatedPkg} />
                     <h3 className="text-lg font-bold text-gray-900 leading-tight mb-2 group-hover:text-primary transition-colors">
                       {relatedPkg.title}
                     </h3>
@@ -423,46 +398,42 @@ export default function PackageDetail({ pkg, tourPackages }: {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="print:hidden fixed inset-0 z-[100] bg-black/95 backdrop-blur-md flex flex-col items-center justify-center"
+            className="print:hidden fixed inset-0 z-[100] bg-black/95 backdrop-blur-md flex flex-col items-center gap-3 p-3 md:p-5"
           >
             <button
+              type="button"
+              aria-label="Close gallery"
               onClick={() => setIsGalleryOpen(false)}
-              className="absolute top-6 right-6 text-white/70 hover:text-white p-2 transition-colors z-10 bg-background/10 rounded-full hover:bg-background/20"
+              className="self-end shrink-0 text-white p-2 bg-background/10 rounded-full hover:bg-background/20"
             >
-              <X className="w-8 h-8" />
+              <X className="size-7" />
             </button>
 
-            {packageGallery.length > 1 && (
-              <>
-                <button
-                  onClick={prevImage}
-                  className="absolute left-4 md:left-10 text-white/70 hover:text-white p-3 transition-colors z-10 bg-background/5 rounded-full hover:bg-background/20"
-                >
-                  <ChevronLeft className="w-8 h-8 md:w-12 md:h-12" />
-                </button>
-                <button
-                  onClick={nextImage}
-                  className="absolute right-4 md:right-10 text-white/70 hover:text-white p-3 transition-colors z-10 bg-background/5 rounded-full hover:bg-background/20"
-                >
-                  <ChevronRight className="w-8 h-8 md:w-12 md:h-12" />
-                </button>
-              </>
-            )}
-
-            <div className="relative w-full max-w-5xl h-[60vh] md:h-[80vh] px-4">
+            <div className="relative min-h-0 w-full max-w-7xl flex-1">
               <Image
-                unoptimized={packageGallery[currentImageIndex].startsWith("https://") || packageGallery[currentImageIndex].startsWith("/api/")} src={packageGallery[currentImageIndex]}
+                unoptimized={packageGallery[currentImageIndex].startsWith("https://") || packageGallery[currentImageIndex].startsWith("/api/")}
+                src={packageGallery[currentImageIndex]}
                 alt={`${pkg.title} Gallery Image ${currentImageIndex + 1}`}
                 fill
                 className="object-contain"
                 sizes="100vw"
-                priority
+                loading="eager"
               />
             </div>
 
             {packageGallery.length > 1 && (
-              <div className="absolute bottom-8 text-white font-medium tracking-wide bg-black/50 px-4 py-2 rounded-full">
-                {currentImageIndex + 1} / {packageGallery.length}
+              <div className="flex shrink-0 items-center gap-5 text-white">
+                <button type="button" aria-label="Previous image" onClick={prevImage}
+                  className="rounded-full bg-background/10 p-2 hover:bg-background/20">
+                  <ChevronLeft className="size-7" />
+                </button>
+                <span aria-live="polite" className="font-medium tabular-nums">
+                  {currentImageIndex + 1} / {packageGallery.length}
+                </span>
+                <button type="button" aria-label="Next image" onClick={nextImage}
+                  className="rounded-full bg-background/10 p-2 hover:bg-background/20">
+                  <ChevronRight className="size-7" />
+                </button>
               </div>
             )}
           </motion.div>
