@@ -67,7 +67,7 @@ export default function Hero() {
           >
             <Image
               src={backgroundImages[currentImageIndex]}
-              alt={`Mahadev Tours Cover ${currentImageIndex + 1}`}
+              alt={`Mahadev Tour & Travels cover ${currentImageIndex + 1}`}
               fill
               priority
               sizes="100vw"

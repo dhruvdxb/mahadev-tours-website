@@ -11,23 +11,13 @@
   --color-accent: #F59E0B;
   --color-accent-foreground: #ffffff;
 
-  /* Base Layout Colors (Light Mode) */
-  --color-background: #ffffff;
-  --color-foreground: #09090b;
-  --color-muted: #f4f4f5;
-  --color-muted-foreground: #71717a;
-  --color-border: #e4e4e7;
-}
-
-/* Dark Mode Overrides */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-background: #09090b;
-    --color-foreground: #fafafa;
-    --color-muted: #27272a;
-    --color-muted-foreground: #a1a1aa;
-    --color-border: #27272a;
-  }
+  /* Warm paper, lighter cards and a little more depth for insets. */
+  --color-background: #fff3d6;
+  --color-card: #fffbef;
+  --color-muted: #f9ebca;
+  --color-border: #e8d6ad;
+  --color-foreground: #18202b;
+  --color-muted-foreground: #55594f;
 }
 
 @layer base {
@@ -48,6 +38,11 @@
   }
 }
 @media print {
+  :root {
+    --color-background: white;
+    --color-foreground: black;
+  }
+
   body:has(.tour-printout) > :not(:has(.tour-printout)) {
     display: none !important;
   }

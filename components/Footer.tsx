@@ -2,7 +2,7 @@
 
 import { primary, secondary } from "@/lib/contact";
 import Link from "next/link";
-import Image from "next/image";
+import BrandLogo from "./BrandLogo";
 import { MapPin, Phone } from "lucide-react";
 
 export default function Footer() {
@@ -16,13 +16,7 @@ export default function Footer() {
           {/* Column 1: Logo & Contact Info */}
           <div className="flex flex-col gap-3">
             <Link href="/" className="inline-block">
-              <Image
-                src="/mahadevlogo.png"
-                alt="Mahadev Tours & Travels"
-                width={180}
-                height={70}
-                className="h-35 w-auto object-contain brightness-0 invert opacity-95"
-              />
+              <BrandLogo className="w-[190px] brightness-0 invert opacity-95" />
             </Link>
 
             <div className="flex flex-col gap-2.5 text-sm text-white/90">
@@ -84,7 +78,7 @@ export default function Footer() {
               />
               <button
                 type="submit"
-                className="w-full bg-white text-[#137573] font-bold rounded-lg px-3.5 py-2 text-sm hover:bg-gray-100 transition-colors shadow-md"
+                className="w-full bg-card text-[#137573] font-bold rounded-lg px-3.5 py-2 text-sm hover:bg-muted transition-colors shadow-md"
               >
                 Subscribe
               </button>
