@@ -1,5 +1,6 @@
 'use client';
 
+import { primary, whatsapp } from "@/lib/contact";
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -17,11 +18,9 @@ const BRAND = {
   textDark: '#1F2937',
 } as const;
 
-const PHONE_NUMBER = '+917802062340';
-const WHATSAPP_NUMBER = '917802062340';
 const WHATSAPP_MESSAGE =
   'Hi, I would like to know more about Mahadev Tours & Travels packages.';
-const WHATSAPP_HREF = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+const WHATSAPP_HREF = `${whatsapp}?text=${encodeURIComponent(
   WHATSAPP_MESSAGE
 )}`;
 
@@ -192,7 +191,7 @@ export default function Navbar() {
         {/* ── RIGHT: CTAs ── */}
         <div className="hidden lg:flex items-center gap-3">
           <a
-            href={`tel:${PHONE_NUMBER}`}
+            href={primary.href}
             className={`p-2.5 rounded-full transition-all duration-300 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${
               isScrolled
                 ? 'text-[#1F2937] hover:bg-neutral-100 border border-neutral-200/60 focus-visible:ring-[#137573] focus-visible:ring-offset-white'
@@ -328,11 +327,11 @@ export default function Navbar() {
                 className="pt-6 border-t border-neutral-100 flex flex-col gap-3"
               >
                 <a
-                  href={`tel:${PHONE_NUMBER}`}
+                  href={primary.href}
                   className="flex items-center justify-center gap-2 w-full py-3.5 rounded-xl border border-neutral-200 text-neutral-800 font-medium text-sm hover:bg-neutral-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#137573]"
                 >
                   <Phone className="w-4 h-4 text-[#137573]" aria-hidden="true" />
-                  <span>Call +91 78020 62340</span>
+                  <span>Call {primary.label}</span>
                 </a>
 
                 <a

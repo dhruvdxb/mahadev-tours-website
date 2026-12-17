@@ -1,3 +1,4 @@
+import { getShowcase } from "@/lib/showcase";
 import Hero from "@/components/Hero";
 import Packages from "@/components/Packages";
 import Services from "@/components/Services";
@@ -12,15 +13,15 @@ import { getTours } from "@/lib/get-tours";
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const { packages, featured } = await getTours();
+  const [{ packages, featured }, { vehicles, reviews }] = await Promise.all([getTours(), getShowcase()]);
   return (
     <>
       <Hero />
       <Packages tourPackages={packages} featured={featured} />
       <Services />
-      <VehicleRental />
+      <VehicleRental vehicles={vehicles.filter(v => v.featured)} />
       {/* <Destinations /> */}
-      <Reviews />
+      <Reviews reviews={reviews.filter(r => r.featured)} home />
       <CTA />
       <StatsBanner/>
     </>

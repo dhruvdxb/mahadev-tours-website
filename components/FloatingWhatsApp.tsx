@@ -1,10 +1,10 @@
 "use client";
 
+import { whatsapp } from "@/lib/contact";
 import { motion } from "framer-motion";
 import Link from "next/link";
 
 export default function FloatingWhatsApp() {
-  const WHATSAPP_NUMBER = "917802062340";
   const MESSAGE = encodeURIComponent("Hello Ajay Patel, I'm reaching out from your website.");
 
   return (
@@ -15,7 +15,7 @@ export default function FloatingWhatsApp() {
       className="fixed bottom-[88px] right-6 z-50"
     >
       <Link
-        href={`https://wa.me/${WHATSAPP_NUMBER}?text=${MESSAGE}`}
+        href={`${whatsapp}?text=${MESSAGE}`}
         target="_blank"
         className="flex items-center justify-center w-14 h-14 bg-[#075E54] text-white rounded-full shadow-lg hover:scale-110 hover:shadow-xl transition-all duration-300"
         aria-label="Contact on WhatsApp"

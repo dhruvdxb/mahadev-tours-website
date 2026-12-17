@@ -1,5 +1,6 @@
 "use client";
 
+import { primary, secondary, whatsapp } from "@/lib/contact";
 import { motion } from "framer-motion";
 import { MapPin, Phone, Mail, Clock, Send } from "lucide-react";
 
@@ -62,11 +63,14 @@ export default function Contact() {
                 <h3 className="font-bold text-gray-900 text-lg mb-1">Call or WhatsApp</h3>
                 <p className="text-gray-500 text-sm mb-3">We are available 24/7 for support.</p>
                 <div className="flex flex-col space-y-1.5">
-                  <a href="https://wa.me/917802062340" target="_blank" rel="noreferrer" className="text-[#137573] font-bold hover:underline truncate block">
-                    +91 78020 62340
+                  <a href={primary.href} className="text-[#137573] font-bold hover:underline">
+                    {primary.label} <span className="text-sm font-normal">· Primary</span>
                   </a>
-                  <a href="tel:+919998653276" className="text-[#137573] font-bold hover:underline truncate block">
-                    +91 99986 53276
+                  <a href={secondary.href} className="text-[#137573] font-bold hover:underline">
+                    {secondary.label} <span className="text-sm font-normal">· Secondary</span>
+                  </a>
+                  <a href={whatsapp} target="_blank" rel="noreferrer" className="text-[#137573] font-semibold text-sm hover:underline">
+                    WhatsApp {secondary.label}
                   </a>
                 </div>
               </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { primary, secondary } from "@/lib/contact";
 import Link from "next/link";
 import Image from "next/image";
 import { MapPin, Phone } from "lucide-react";
@@ -35,7 +36,10 @@ export default function Footer() {
               </div>
               <div className="flex items-center gap-2.5">
                 <Phone className="w-4 h-4 shrink-0 text-white" />
-                <p className="text-xs sm:text-sm">+91 78020 62340 - Ajay Patel</p>
+                <div className="flex flex-col gap-1 text-xs sm:text-sm">
+                  <a className="hover:underline" href={primary.href}>{primary.label}</a>
+                  <a className="hover:underline" href={secondary.href}>{secondary.label} · Ajay Patel</a>
+                </div>
               </div>
             </div>
           </div>
