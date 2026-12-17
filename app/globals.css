@@ -13,11 +13,11 @@
   --color-accent-foreground: #ffffff;
 
   /* Sky surfaces with blue-gray borders and navy typography. */
-  --color-background: #eaf6ff;
-  --color-card: #f4faff;
-  --color-muted: #dceefb;
+  --color-background: #b9e5ff;
+  --color-card: #dff3ff;
+  --color-muted: #ccecff;
   --color-footer: #d9e9f4;
-  --color-border: #bed6e6;
+  --color-border: #9dcee8;
   --color-foreground: #142f46;
   --color-muted-foreground: #435c6e;
 }
@@ -32,6 +32,14 @@
     color: var(--color-foreground);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Keep the navbar, mobile drawer and footer on their original palette. */
+  body > header, body > footer {
+    --color-background: #eaf6ff;
+    --color-card: #f4faff;
+    --color-muted: #dceefb;
+    --color-border: #bed6e6;
   }
 
   ::selection {
