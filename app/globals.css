@@ -2,9 +2,10 @@
 
 @theme {
   /* Brand Colors */
-  --color-primary: #0d628c;
-  --color-primary-dark: #094866;
-  --color-primary-foreground: #ffffff;
+  --color-brand: #137573;
+  --color-primary: #0f766e;
+  --color-primary-dark: #0f5e5c;
+  --color-primary-foreground: #f0f9ff;
   
   --color-secondary: #16A34A;
   --color-secondary-foreground: #ffffff;
@@ -13,11 +14,10 @@
   --color-accent-foreground: #ffffff;
 
   /* Sky surfaces with blue-gray borders and navy typography. */
-  --color-background: #b9e5ff;
-  --color-card: #dff3ff;
+  --color-background: #dff3ff;
+  --color-card: #eaf7ff;
   --color-muted: #ccecff;
-  --color-footer: #d9e9f4;
-  --color-border: #9dcee8;
+  --color-border: #acd1e2;
   --color-foreground: #142f46;
   --color-muted-foreground: #435c6e;
 }
@@ -32,14 +32,6 @@
     color: var(--color-foreground);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-  }
-
-  /* Keep the navbar, mobile drawer and footer on their original palette. */
-  body > header, body > footer {
-    --color-background: #eaf6ff;
-    --color-card: #f4faff;
-    --color-muted: #dceefb;
-    --color-border: #bed6e6;
   }
 
   ::selection {
