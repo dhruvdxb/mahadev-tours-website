@@ -11,13 +11,13 @@
   --color-accent: #F59E0B;
   --color-accent-foreground: #ffffff;
 
-  /* One light yellow for the page, navigation and cards. */
-  --color-background: #fff3d6;
+  /* Warm ivory shared by the page, navigation, cards and footer mark. */
+  --color-background: #fffaf3;
   --color-card: var(--color-background);
-  --color-muted: #f9ebca;
-  --color-border: #e8d6ad;
+  --color-muted: #f5ede7;
+  --color-border: #e6d9cf;
   --color-foreground: #18202b;
-  --color-muted-foreground: #55594f;
+  --color-muted-foreground: #5f5854;
 }
 
 @layer base {
