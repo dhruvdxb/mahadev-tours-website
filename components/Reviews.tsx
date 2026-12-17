@@ -68,7 +68,7 @@ export default function Reviews({ reviews, home = false, unavailable }: {
                   <button
                     // Open the modal when clicked
                     onClick={() => setSelectedReview(review)}
-                    className="text-xs text-muted-foreground font-medium mt-1 hover:text-emerald-500 transition-colors"
+                    className="text-xs text-muted-foreground font-medium mt-1 hover:text-primary transition-colors"
                   >
                     Read more...
                   </button>
@@ -112,13 +112,13 @@ export default function Reviews({ reviews, home = false, unavailable }: {
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.95, y: 20 }}
                 onClick={(e) => e.stopPropagation()}
-                className="bg-white w-full max-w-xl max-h-[85vh] rounded-[2rem] p-6 md:p-8 shadow-2xl relative flex flex-col"
+                className="bg-card w-full max-w-xl max-h-[85vh] rounded-[2rem] p-6 md:p-8 shadow-2xl relative flex flex-col"
               >
                 {/* Close Button */}
                 <button
                   aria-label="Close review"
                   onClick={() => setSelectedReview(null)}
-                  className="absolute top-6 right-6 text-slate-400 hover:text-slate-800 transition-colors bg-slate-100 hover:bg-slate-200 p-2 rounded-full"
+                  className="absolute top-6 right-6 text-muted-foreground hover:text-slate-800 transition-colors bg-muted hover:bg-border p-2 rounded-full"
                 >
                   <X className="w-5 h-5" />
                 </button>

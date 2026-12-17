@@ -9,7 +9,7 @@ import FloatingWhatsApp from "@/components/FloatingWhatsApp";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Mahadev Tours & Travels",
+  title: "Mahadev Tour & Travels",
   description: "Premium travel experiences and spiritual journeys in Gujarat.",
 };
 

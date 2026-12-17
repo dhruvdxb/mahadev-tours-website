@@ -9,7 +9,7 @@ import type { Vehicle } from "@/lib/showcase";
 
 export default function Fleet({ fleet, unavailable }: { fleet: Vehicle[]; unavailable?: boolean }) {
   return (
-    <main className="min-h-screen bg-[#fafafa] pt-32 pb-20">
+    <main className="min-h-screen bg-background pt-32 pb-20">
       <div className="container mx-auto px-4 md:px-8 max-w-7xl">
 
         {/* Header Section */}
@@ -26,7 +26,7 @@ export default function Fleet({ fleet, unavailable }: { fleet: Vehicle[]; unavai
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.1 }}
-            className="text-lg text-gray-500 leading-relaxed"
+            className="text-lg text-muted-foreground leading-relaxed"
           >
             Travel in safety and luxury. Our well-maintained coaches ensure a relaxing and comfortable ride for every journey.
           </motion.p>
@@ -46,18 +46,18 @@ export default function Fleet({ fleet, unavailable }: { fleet: Vehicle[]; unavai
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-30px" }}
                 transition={{ duration: 0.6, delay: Math.min(index, 4) * 0.1 }}
-                className="bg-white rounded-[2rem] border border-gray-100 shadow-sm hover:shadow-lg transition-all duration-300 p-6 md:p-8 flex flex-col lg:flex-row gap-8 lg:gap-12 items-center group"
+                className="bg-card rounded-[2rem] border border-border shadow-sm hover:shadow-lg transition-all duration-300 p-6 md:p-8 flex flex-col lg:flex-row gap-8 lg:gap-12 items-center group"
               >
 
                 {/* Left Side: Image */}
-                <div className="relative w-full lg:w-5/12 h-[300px] md:h-[400px] rounded-3xl overflow-hidden bg-gray-100 shrink-0">
+                <div className="relative w-full lg:w-5/12 h-[300px] md:h-[400px] rounded-3xl overflow-hidden bg-muted shrink-0">
                   <img
                     src={vehicle.image}
                     alt={vehicle.name}
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                   />
                   {/* Floating Badge */}
-                  {vehicle.badge && <div className="absolute top-4 left-4 bg-white/90 backdrop-blur-md text-gray-900 text-xs font-bold px-4 py-2 rounded-full shadow-sm">
+                  {vehicle.badge && <div className="absolute top-4 left-4 bg-card/90 backdrop-blur-md text-gray-900 text-xs font-bold px-4 py-2 rounded-full shadow-sm">
                     {vehicle.badge}
                   </div>}
                 </div>
@@ -84,8 +84,8 @@ export default function Fleet({ fleet, unavailable }: { fleet: Vehicle[]; unavai
                   </div>
 
                   {/* Recommended For Box */}
-                  {vehicle.recommended && <div className="bg-gray-50 border border-gray-100 rounded-2xl p-5 mb-8">
-                    <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">
+                  {vehicle.recommended && <div className="bg-background border border-border rounded-2xl p-5 mb-8">
+                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-1">
                       Recommended For
                     </p>
                     <p className="text-sm font-semibold text-gray-800">

@@ -67,7 +67,7 @@ export default function Hero() {
           >
             <Image
               src={backgroundImages[currentImageIndex]}
-              alt={`Mahadev Tours Cover ${currentImageIndex + 1}`}
+              alt={`Mahadev Tour & Travels cover ${currentImageIndex + 1}`}
               fill
               priority
               sizes="100vw"
@@ -181,7 +181,7 @@ export default function Hero() {
 
           <Link
             href="/packages"
-            className="group flex w-full items-center justify-center gap-2 rounded-full border border-white/20 bg-white/10 px-8 py-4 text-base font-semibold text-white backdrop-blur-md transition-all hover:bg-white/20 sm:w-auto"
+            className="group flex w-full items-center justify-center gap-2 rounded-full border border-white/20 bg-background/10 px-8 py-4 text-base font-semibold text-white backdrop-blur-md transition-all hover:bg-background/20 sm:w-auto"
           >
             View Packages
 
@@ -226,7 +226,7 @@ export default function Hero() {
           </div>
 
           {/* Divider */}
-          <div className="hidden h-5 w-px bg-white/20 sm:block" />
+          <div className="hidden h-5 w-px bg-background/20 sm:block" />
 
           {/* Rating */}
           <div className="flex items-center gap-2">

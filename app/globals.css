@@ -2,7 +2,9 @@
 
 @theme {
   /* Brand Colors */
-  --color-primary: #0F766E;
+  --color-brand: #137573;
+  --color-primary: #0f766e;
+  --color-primary-dark: #0f5e5c;
   --color-primary-foreground: #ffffff;
   
   --color-secondary: #16A34A;
@@ -11,23 +13,13 @@
   --color-accent: #F59E0B;
   --color-accent-foreground: #ffffff;
 
-  /* Base Layout Colors (Light Mode) */
-  --color-background: #ffffff;
+  /* White cards on the original light gray page background. */
+  --color-background: #f9fafb;
+  --color-card: #ffffff;
+  --color-muted: #f3f4f6;
+  --color-border: #e5e7eb;
   --color-foreground: #09090b;
-  --color-muted: #f4f4f5;
-  --color-muted-foreground: #71717a;
-  --color-border: #e4e4e7;
-}
-
-/* Dark Mode Overrides */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-background: #09090b;
-    --color-foreground: #fafafa;
-    --color-muted: #27272a;
-    --color-muted-foreground: #a1a1aa;
-    --color-border: #27272a;
-  }
+  --color-muted-foreground: #6b7280;
 }
 
 @layer base {
@@ -42,12 +34,31 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
+  body > header, body > footer {
+    --color-background: #ffffff;
+  }
+
   ::selection {
     background-color: color-mix(in srgb, var(--color-primary) 20%, transparent);
     color: var(--color-primary);
   }
 }
+
+/* The original artwork is a transparent silhouette. Its parent sets the ink. */
+.brand-emblem {
+  display: block;
+  aspect-ratio: 300 / 178;
+  background-color: currentColor;
+  -webkit-mask: url("/mahadevlogo.png") center top / 100% auto no-repeat;
+  mask: url("/mahadevlogo.png") center top / 100% auto no-repeat;
+}
+
 @media print {
+  :root {
+    --color-background: white;
+    --color-foreground: black;
+  }
+
   body:has(.tour-printout) > :not(:has(.tour-printout)) {
     display: none !important;
   }

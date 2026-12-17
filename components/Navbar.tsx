@@ -3,23 +3,13 @@
 import { primary, whatsapp } from "@/lib/contact";
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
+import BrandLogo from './BrandLogo';
 import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Menu, X, Phone, MessageSquare } from 'lucide-react';
 
-// ────────────────────────────────────────────────────────────
-// Brand tokens
-// ────────────────────────────────────────────────────────────
-const BRAND = {
-  primary: '#137573',
-  primaryDark: '#0f5e5c',
-  accent: '#10B981',
-  textDark: '#1F2937',
-} as const;
-
 const WHATSAPP_MESSAGE =
-  'Hi, I would like to know more about Mahadev Tours & Travels packages.';
+  'Hi, I would like to know more about Mahadev Tour & Travels packages.';
 const WHATSAPP_HREF = `${whatsapp}?text=${encodeURIComponent(
   WHATSAPP_MESSAGE
 )}`;
@@ -44,16 +34,13 @@ export default function Navbar() {
   const pathname = usePathname();
   const prefersReducedMotion = useReducedMotion();
 
-  // Check if we are on the home page for background logic
-  const isHomePage = pathname === '/';
-
   const [isScrolled, setIsScrolled] = useState(false);
   const [isHidden, setIsHidden] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const lastScrollY = useRef(0);
   const ticking = useRef(false);
 
-  // Scroll behavior: glass-card transform + hide-on-scroll-down / reveal-on-scroll-up
+  // Scroll behavior: floating navigation + hide-on-scroll-down / reveal-on-scroll-up
   useEffect(() => {
     const handleScroll = () => {
       if (ticking.current) return;
@@ -79,11 +66,6 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Close mobile menu on route change
-  useEffect(() => {
-    setMobileMenuOpen(false);
-  }, [pathname]);
-
   // Lock background scroll while the drawer is open
   useEffect(() => {
     document.body.style.overflow = mobileMenuOpen ? 'hidden' : 'unset';
@@ -92,14 +74,19 @@ export default function Navbar() {
     };
   }, [mobileMenuOpen]);
 
-  // Close drawer on Escape for keyboard users
+  // Handle Escape and browser history while the drawer is open.
   useEffect(() => {
     if (!mobileMenuOpen) return;
+    const closeMenu = () => setMobileMenuOpen(false);
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMobileMenuOpen(false);
+      if (e.key === 'Escape') closeMenu();
     };
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener('popstate', closeMenu);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('popstate', closeMenu);
+    };
   }, [mobileMenuOpen]);
 
   const headerTransition = prefersReducedMotion
@@ -109,9 +96,7 @@ export default function Navbar() {
   return (
     <motion.header
       className={`fixed left-0 right-0 z-50 flex justify-center transition-[top,background-color] duration-500 ${
-        isScrolled
-          ? 'top-4'
-          : `top-0 ${isHomePage ? 'bg-transparent' : 'bg-[#137573]'}` // <-- Changed to your primary brand/footer color!
+        isScrolled ? 'top-4' : 'top-0 bg-brand border-b border-background/10'
       }`}
       animate={{
         y: isHidden ? -120 : 0,
@@ -120,33 +105,23 @@ export default function Navbar() {
       transition={headerTransition}
     >
       <div
-        className={`w-full max-w-[1280px] h-20 flex items-center justify-between transition-all duration-500 px-6 md:px-8 ${
+        className={`max-w-[1280px] h-20 flex items-center justify-between bg-brand text-primary-foreground transition-all duration-500 px-6 md:px-8 ${
           isScrolled
-            ? 'w-[92%] rounded-2xl bg-white/95 backdrop-blur-xl border border-neutral-200/60 shadow-[0_10px_30px_rgba(0,0,0,0.08)]'
-            : 'w-full bg-transparent border-b border-white/10 py-0'
+            ? 'w-[96%] rounded-2xl border border-background/20 shadow-[0_10px_30px_rgba(0,0,0,0.08)]'
+            : 'w-full'
         }`}
       >
         {/* ── LEFT: Logo ── */}
-        <Link href="/" className="flex items-center group" aria-label="Mahadev Tours & Travels — Home">
-          <div className="relative flex items-center h-12 sm:h-16 w-[200px] sm:w-[240px] transition-all duration-300">
-            <Image
-              src="/mahadevlogo.png"
-              alt="Mahadev Tours and Travels"
-              fill
-              priority
-              className={`object-contain object-left transition-transform duration-300 group-hover:scale-105 origin-left ${
-                isScrolled ? 'brightness-0' : 'brightness-100'
-              }`}
-            />
-          </div>
+        <Link href="/" className="flex items-center group shrink-0 lg:w-[136px] xl:w-[220px]" aria-label="Mahadev Tour & Travels — Home">
+          <BrandLogo
+            className="w-[86px] sm:w-[100px] text-background origin-left transition-transform duration-300 group-hover:scale-105"
+          />
         </Link>
 
         {/* ── CENTER: Desktop navigation ── */}
         <nav
           aria-label="Primary"
-          className={`hidden lg:flex items-center gap-1 p-1.5 rounded-full backdrop-blur-sm transition-colors duration-300 ${
-            isScrolled ? 'bg-neutral-500/10' : 'bg-white/5'
-          }`}
+          className="hidden lg:flex items-center gap-1 p-1.5 rounded-full bg-background/4"
         >
           {NAV_ITEMS.map((item) => {
             const isActive = pathname === item.href;
@@ -155,26 +130,12 @@ export default function Navbar() {
                 key={item.name}
                 href={item.href}
                 aria-current={isActive ? 'page' : undefined}
-                className={`relative px-5 py-2 text-sm font-medium rounded-full transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${
-                  isScrolled
-                    ? 'focus-visible:ring-[#137573] focus-visible:ring-offset-white'
-                    : 'focus-visible:ring-white focus-visible:ring-offset-transparent'
-                } ${
-                  isActive
-                    ? isScrolled
-                      ? 'text-[#137573]'
-                      : 'text-white'
-                    : isScrolled
-                    ? 'text-[#1F2937] hover:text-[#137573]'
-                    : 'text-white/90 hover:text-white'
-                }`}
+                className="relative isolate px-4 xl:px-5 py-2 text-sm font-medium rounded-full hover:bg-black/10 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-background focus-visible:ring-offset-2 focus-visible:ring-offset-brand"
               >
                 {isActive && (
                   <motion.div
                     layoutId="activeIndicator"
-                    className={`absolute inset-0 rounded-full -z-10 ${
-                      isScrolled ? 'bg-[#137573]/10' : 'bg-white/15'
-                    }`}
+                    className="absolute inset-0 rounded-full -z-10 bg-background/3 ring-1 ring-inset ring-background/30"
                     transition={
                       prefersReducedMotion
                         ? { duration: 0 }
@@ -192,12 +153,8 @@ export default function Navbar() {
         <div className="hidden lg:flex items-center gap-3">
           <a
             href={primary.href}
-            className={`p-2.5 rounded-full transition-all duration-300 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${
-              isScrolled
-                ? 'text-[#1F2937] hover:bg-neutral-100 border border-neutral-200/60 focus-visible:ring-[#137573] focus-visible:ring-offset-white'
-                : 'text-white hover:bg-white/10 border border-white/20 focus-visible:ring-white'
-            }`}
-            aria-label="Call Mahadev Tours & Travels"
+            className="p-2.5 rounded-full transition-all duration-300 hover:scale-105 hover:bg-black/10 border border-background/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-background focus-visible:ring-offset-brand"
+            aria-label="Call Mahadev Tour & Travels"
           >
             <Phone className="w-4 h-4" aria-hidden="true" />
           </a>
@@ -206,17 +163,11 @@ export default function Navbar() {
             href={WHATSAPP_HREF}
             target="_blank"
             rel="noopener noreferrer"
-            className={`group relative inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-medium transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] shadow-sm hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${
-              isScrolled
-                ? 'bg-[#137573] text-white hover:bg-[#0f5e5c] focus-visible:ring-[#137573] focus-visible:ring-offset-white'
-                : 'bg-white text-[#137573] hover:bg-white/90 focus-visible:ring-white' // Updated CTA text color to match the theme
-            }`}
+            className="group relative inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-medium bg-background text-brand hover:bg-card transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] shadow-sm hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-background focus-visible:ring-offset-brand"
             aria-label="Chat with us on WhatsApp"
           >
             <MessageSquare
-              className={`w-4 h-4 transition-transform duration-300 group-hover:rotate-12 ${
-                isScrolled ? 'text-white fill-white/20' : 'text-[#137573] fill-[#137573]/20'
-              }`}
+              className="w-4 h-4 transition-transform duration-300 group-hover:rotate-12 fill-brand/20"
               aria-hidden="true"
             />
             <span>WhatsApp Us</span>
@@ -226,11 +177,7 @@ export default function Navbar() {
         {/* ── MOBILE: Hamburger trigger ── */}
         <button
           onClick={() => setMobileMenuOpen((prev) => !prev)}
-          className={`lg:hidden p-2 rounded-full transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${
-            isScrolled
-              ? 'text-[#1F2937] hover:bg-neutral-100 focus-visible:ring-[#137573] focus-visible:ring-offset-white'
-              : 'text-white hover:bg-white/10 focus-visible:ring-white'
-          }`}
+          className="lg:hidden p-2 rounded-full hover:bg-black/10 transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-background focus-visible:ring-offset-brand"
           aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
           aria-expanded={mobileMenuOpen}
           aria-controls="mobile-nav-drawer"
@@ -266,21 +213,14 @@ export default function Navbar() {
                   ? { duration: 0 }
                   : { type: 'spring', damping: 28, stiffness: 260 }
               }
-              className="fixed top-0 right-0 bottom-0 w-[85%] max-w-[380px] bg-white/95 backdrop-blur-2xl border-l border-neutral-200/60 shadow-2xl z-50 flex flex-col justify-between p-6 sm:p-8 lg:hidden"
+              className="fixed top-0 right-0 bottom-0 w-[85%] max-w-[380px] bg-background border-l border-border/60 shadow-2xl z-50 flex flex-col justify-between p-6 sm:p-8 lg:hidden"
             >
               <div>
-                <div className="flex items-center justify-between pb-6 border-b border-neutral-100">
-                  <div className="relative w-32 h-10">
-                    <Image
-                      src="/mahadevlogo.png"
-                      alt="Mahadev Tours and Travels"
-                      fill
-                      className="object-contain object-left brightness-0"
-                    />
-                  </div>
+                <div className="flex items-center justify-between pb-6 border-b border-border">
+                  <BrandLogo className="w-[88px] text-foreground" />
                   <button
                     onClick={() => setMobileMenuOpen(false)}
-                    className="p-2 rounded-full text-neutral-500 hover:text-neutral-900 hover:bg-neutral-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#137573]"
+                    className="p-2 rounded-full text-neutral-500 hover:text-neutral-900 hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     aria-label="Close menu"
                   >
                     <X className="w-5 h-5" />
@@ -302,11 +242,12 @@ export default function Navbar() {
                       >
                         <Link
                           href={item.href}
+                          onNavigate={() => setMobileMenuOpen(false)}
                           aria-current={isActive ? 'page' : undefined}
-                          className={`flex items-center justify-between px-4 py-3.5 rounded-xl text-lg font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#137573] ${
+                          className={`flex items-center justify-between px-4 py-3.5 rounded-xl text-lg font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                             isActive
-                              ? 'bg-[#137573]/10 text-[#137573]'
-                              : 'text-neutral-700 hover:bg-neutral-50 hover:text-[#137573]'
+                              ? 'bg-primary/10 text-primary'
+                              : 'text-neutral-700 hover:bg-muted hover:text-primary'
                           }`}
                         >
                           <span>{item.name}</span>
@@ -324,13 +265,13 @@ export default function Navbar() {
                 initial={{ opacity: 0, y: 15 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: prefersReducedMotion ? 0 : 0.4 }}
-                className="pt-6 border-t border-neutral-100 flex flex-col gap-3"
+                className="pt-6 border-t border-border flex flex-col gap-3"
               >
                 <a
                   href={primary.href}
-                  className="flex items-center justify-center gap-2 w-full py-3.5 rounded-xl border border-neutral-200 text-neutral-800 font-medium text-sm hover:bg-neutral-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#137573]"
+                  className="flex items-center justify-center gap-2 w-full py-3.5 rounded-xl border border-border text-neutral-800 font-medium text-sm hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
-                  <Phone className="w-4 h-4 text-[#137573]" aria-hidden="true" />
+                  <Phone className="w-4 h-4 text-primary" aria-hidden="true" />
                   <span>Call {primary.label}</span>
                 </a>
 
@@ -338,9 +279,9 @@ export default function Navbar() {
                   href={WHATSAPP_HREF}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-2.5 w-full py-3.5 rounded-xl bg-[#137573] text-white font-medium text-sm shadow-lg shadow-[#137573]/20 hover:bg-[#0f5e5c] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#137573] focus-visible:ring-offset-2"
+                  className="flex items-center justify-center gap-2.5 w-full py-3.5 rounded-xl bg-primary text-primary-foreground font-medium text-sm shadow-lg shadow-primary/20 hover:bg-primary-dark transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                 >
-                  <MessageSquare className="w-4 h-4 text-[#10B981] fill-[#10B981]/30" aria-hidden="true" />
+                  <MessageSquare className="w-4 h-4 text-primary-foreground fill-primary-foreground/20" aria-hidden="true" />
                   <span>Chat on WhatsApp</span>
                 </a>
               </motion.div>

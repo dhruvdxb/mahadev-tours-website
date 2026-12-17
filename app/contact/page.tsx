@@ -6,7 +6,7 @@ import { MapPin, Phone, Mail, Clock, Send } from "lucide-react";
 
 export default function Contact() {
   return (
-    <div className="min-h-screen bg-gray-50 pt-36 pb-16">
+    <div className="min-h-screen bg-background pt-36 pb-16">
       <div className="container mx-auto px-4 md:px-8 max-w-7xl">
         
         {/* Page Header */}
@@ -22,7 +22,7 @@ export default function Contact() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="text-lg text-gray-500"
+            className="text-lg text-muted-foreground"
           >
             Have a question about our packages or need to plan a custom trip? We are here to help you every step of the way.
           </motion.p>
@@ -38,13 +38,13 @@ export default function Contact() {
             className="lg:col-span-1 space-y-6"
           >
             {/* Address Card */}
-            <div className="bg-white border border-gray-200 p-6 rounded-2xl shadow-sm flex items-start gap-4 hover:shadow-md transition-shadow group">
-              <div className="bg-emerald-50 p-3 rounded-xl text-emerald-600 shrink-0 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
+            <div className="bg-card border border-border p-6 rounded-2xl shadow-sm flex items-start gap-4 hover:shadow-md transition-shadow group">
+              <div className="bg-muted p-3 rounded-xl text-primary shrink-0 group-hover:bg-primary group-hover:text-white transition-colors">
                 <MapPin className="w-6 h-6" />
               </div>
               <div className="min-w-0 flex-1">
                 <h3 className="font-bold text-gray-900 text-lg mb-1">Office Address</h3>
-                <p className="text-gray-500 leading-relaxed text-sm">
+                <p className="text-muted-foreground leading-relaxed text-sm">
                   Mahadev Tour & Travels<br />
                   Shop No. 2, Darshan Society,<br />
                   Sant Tukaram Society Part 2,<br />
@@ -55,21 +55,21 @@ export default function Contact() {
             </div>
 
             {/* Phone Card */}
-            <div className="bg-white border border-gray-200 p-6 rounded-2xl shadow-sm flex items-start gap-4 hover:shadow-md transition-shadow group">
-              <div className="bg-emerald-50 p-3 rounded-xl text-emerald-600 shrink-0 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
+            <div className="bg-card border border-border p-6 rounded-2xl shadow-sm flex items-start gap-4 hover:shadow-md transition-shadow group">
+              <div className="bg-muted p-3 rounded-xl text-primary shrink-0 group-hover:bg-primary group-hover:text-white transition-colors">
                 <Phone className="w-6 h-6" />
               </div>
               <div className="min-w-0 flex-1">
                 <h3 className="font-bold text-gray-900 text-lg mb-1">Call or WhatsApp</h3>
-                <p className="text-gray-500 text-sm mb-3">We are available 24/7 for support.</p>
+                <p className="text-muted-foreground text-sm mb-3">We are available 24/7 for support.</p>
                 <div className="flex flex-col space-y-1.5">
-                  <a href={primary.href} className="text-[#137573] font-bold hover:underline">
+                  <a href={primary.href} className="text-primary font-bold hover:underline">
                     {primary.label} <span className="text-sm font-normal">· Primary</span>
                   </a>
-                  <a href={secondary.href} className="text-[#137573] font-bold hover:underline">
+                  <a href={secondary.href} className="text-primary font-bold hover:underline">
                     {secondary.label} <span className="text-sm font-normal">· Secondary</span>
                   </a>
-                  <a href={whatsapp} target="_blank" rel="noreferrer" className="text-[#137573] font-semibold text-sm hover:underline">
+                  <a href={whatsapp} target="_blank" rel="noreferrer" className="text-primary font-semibold text-sm hover:underline">
                     WhatsApp {primary.label}
                   </a>
                 </div>
@@ -77,16 +77,16 @@ export default function Contact() {
             </div>
 
             {/* Email Card (FIXED: Reduced font size so whole email fits on one line without truncation) */}
-            <div className="bg-white border border-gray-200 p-6 rounded-2xl shadow-sm flex items-start gap-4 hover:shadow-md transition-shadow group">
-              <div className="bg-emerald-50 p-3 rounded-xl text-emerald-600 shrink-0 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
+            <div className="bg-card border border-border p-6 rounded-2xl shadow-sm flex items-start gap-4 hover:shadow-md transition-shadow group">
+              <div className="bg-muted p-3 rounded-xl text-primary shrink-0 group-hover:bg-primary group-hover:text-white transition-colors">
                 <Mail className="w-6 h-6" />
               </div>
               <div className="min-w-0 flex-1">
                 <h3 className="font-bold text-gray-900 text-lg mb-1">Email Us</h3>
-                <p className="text-gray-500 text-sm mb-2">Drop us a line anytime.</p>
+                <p className="text-muted-foreground text-sm mb-2">Drop us a line anytime.</p>
                 <a 
                   href="mailto:mahadevtourandtravels.surat@gmail.com" 
-                  className="text-[#137573] font-bold hover:underline text-xs sm:text-[13px] block whitespace-nowrap"
+                  className="text-primary font-bold hover:underline text-xs sm:text-[13px] block whitespace-nowrap"
                 >
                   mahadevtourandtravels.surat@gmail.com
                 </a>
@@ -94,16 +94,16 @@ export default function Contact() {
             </div>
 
             {/* Business Hours Card */}
-            <div className="bg-white border border-gray-200 p-6 rounded-2xl shadow-sm flex items-start gap-4 hover:shadow-md transition-shadow group">
-              <div className="bg-emerald-50 p-3 rounded-xl text-emerald-600 shrink-0 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
+            <div className="bg-card border border-border p-6 rounded-2xl shadow-sm flex items-start gap-4 hover:shadow-md transition-shadow group">
+              <div className="bg-muted p-3 rounded-xl text-primary shrink-0 group-hover:bg-primary group-hover:text-white transition-colors">
                 <Clock className="w-6 h-6" />
               </div>
               <div className="min-w-0 flex-1">
                 <h3 className="font-bold text-gray-900 text-lg mb-1">Business Hours</h3>
-                <p className="text-gray-500 text-sm leading-relaxed">
+                <p className="text-muted-foreground text-sm leading-relaxed">
                   Monday - Saturday<br />
                   10:00 AM - 8:00 PM<br />
-                  <span className="text-xs font-semibold text-emerald-600 mt-1.5 inline-block bg-emerald-50 px-2 py-1 rounded">Sunday: Available on WhatsApp</span>
+                  <span className="text-xs font-semibold text-primary mt-1.5 inline-block bg-muted px-2 py-1 rounded">Sunday: Available on WhatsApp</span>
                 </p>
               </div>
             </div>
@@ -117,7 +117,7 @@ export default function Contact() {
             className="lg:col-span-2 space-y-8"
           >
             {/* Google Maps Embed */}
-            <div className="w-full h-[350px] bg-gray-200 rounded-2xl overflow-hidden border border-gray-200 shadow-sm relative group">
+            <div className="w-full h-[350px] bg-muted rounded-2xl overflow-hidden border border-border shadow-sm relative group">
               <iframe 
                 src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1461.9664062922468!2d72.77813978638339!3d21.20966645249794!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3be04d70f233be9f%3A0x9c6cca38321ca64b!2sMAHADEV%20TOUR%20AND%20TRAVELS!5e0!3m2!1sen!2sin!4v1784701839084!5m2!1sen!2sin" 
                 width="100%" 
@@ -126,13 +126,13 @@ export default function Contact() {
                 allowFullScreen={true} 
                 loading="lazy" 
                 referrerPolicy="no-referrer-when-downgrade"
-                title="Mahadev Tours Office Location"
+                title="Mahadev Tour & Travels office location"
                 className="absolute inset-0 transition-opacity duration-300"
               ></iframe>
             </div>
 
             {/* Contact Form (Visual) */}
-            <div className="bg-white border border-gray-200 p-8 rounded-2xl shadow-sm">
+            <div className="bg-card border border-border p-8 rounded-2xl shadow-sm">
               <h3 className="text-2xl font-bold text-gray-900 mb-6">Send us a Message</h3>
               <form className="space-y-5" onSubmit={(e) => e.preventDefault()}>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -141,7 +141,7 @@ export default function Contact() {
                     <input 
                       type="text" 
                       id="name" 
-                      className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#137573]/30 focus:border-[#137573] transition-all placeholder:text-gray-400" 
+                      className="w-full px-4 py-3 rounded-xl border border-border bg-background text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all placeholder:text-muted-foreground"
                       placeholder="Your Name" 
                     />
                   </div>
@@ -150,7 +150,7 @@ export default function Contact() {
                     <input 
                       type="tel" 
                       id="phone" 
-                      className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#137573]/30 focus:border-[#137573] transition-all placeholder:text-gray-400" 
+                      className="w-full px-4 py-3 rounded-xl border border-border bg-background text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all placeholder:text-muted-foreground"
                       placeholder="+91 00000 00000" 
                     />
                   </div>
@@ -160,13 +160,13 @@ export default function Contact() {
                   <textarea 
                     id="message" 
                     rows={4} 
-                    className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#137573]/30 focus:border-[#137573] transition-all resize-none placeholder:text-gray-400" 
+                    className="w-full px-4 py-3 rounded-xl border border-border bg-background text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all resize-none placeholder:text-muted-foreground"
                     placeholder="Tell us about your travel plans..."
                   ></textarea>
                 </div>
                 <button 
                   type="submit" 
-                  className="w-full sm:w-auto bg-[#137573] text-white px-8 py-3.5 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-[#0f5e5c] hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300"
+                  className="w-full sm:w-auto bg-primary text-white px-8 py-3.5 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-primary-dark hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300"
                 >
                   <Send className="w-4 h-4" />
                   Send Inquiry

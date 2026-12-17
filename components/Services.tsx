@@ -149,7 +149,7 @@ export default function Services() {
               <motion.div 
                 key={index}
                 variants={itemVariants}
-                className="group p-8 rounded-[2rem] bg-muted/30 border border-border/50 hover:bg-background hover:shadow-xl hover:shadow-primary/5 hover:border-primary/20 transition-all duration-300"
+                className="group p-8 rounded-[2rem] bg-card border border-border hover:border-primary/30 hover:shadow-xl hover:shadow-primary/5 hover:border-primary/20 transition-all duration-300"
               >
                 <div className="mb-6 p-4 rounded-2xl bg-background shadow-sm w-fit group-hover:scale-110 group-hover:bg-primary group-hover:text-primary-foreground transition-all duration-300">
                   <Icon className="w-8 h-8 text-primary group-hover:text-primary-foreground transition-colors" />
