@@ -3,10 +3,10 @@ import assert from "node:assert/strict";
 import { getShowcase } from "../lib/showcase.ts";
 import { primary, secondary, whatsapp } from "../lib/contact.ts";
 
-test("calls and the separate WhatsApp number use international links", () => {
+test("WhatsApp uses the primary call number and preserves the second call link", () => {
   assert.equal(primary.href, "tel:+919998653276");
   assert.equal(secondary.href, "tel:+917802062340");
-  assert.equal(whatsapp, "https://wa.me/917802062340");
+  assert.equal(whatsapp, "https://wa.me/919998653276");
 });
 
 test("listings use only the public endpoint, including uploads, with no credentials or cache", async t => {
