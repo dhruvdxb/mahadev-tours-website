@@ -41,7 +41,7 @@ export default function Hero() {
         if (next === undefined || next === last.current) return last;
         return { current: next, previous: last.current };
       });
-    }, 1000);
+    }, 3000);
 
     return () => window.clearInterval(interval);
   }, [inView, reduceMotion]);
