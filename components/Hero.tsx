@@ -1,5 +1,6 @@
 "use client";
 
+import { whatsapp } from "@/lib/contact";
 import { useRef, useState, useEffect } from "react";
 import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
 import Link from "next/link";
@@ -170,7 +171,7 @@ export default function Hero() {
           className="mt-10 flex w-full flex-col items-center gap-4 sm:w-auto sm:flex-row"
         >
           <Link
-            href="https://wa.me/917802062340"
+            href={whatsapp}
             target="_blank"
             className="group flex w-full items-center justify-center gap-2 rounded-full bg-primary px-8 py-4 text-base font-semibold text-white transition-all hover:scale-105 hover:bg-primary/90 hover:shadow-lg hover:shadow-primary/30 sm:w-auto"
           >

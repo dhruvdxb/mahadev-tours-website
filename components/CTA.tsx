@@ -1,11 +1,11 @@
 "use client";
 
+import { primary, whatsapp } from "@/lib/contact";
 import { motion } from "framer-motion";
 import Link from "next/link";
 import { MessageCircle, PhoneCall } from "lucide-react";
 
 export default function CTA() {
-  const whatsappNumber = "917802062340";
 
   return (
     <section className="py-24 relative overflow-hidden">
@@ -41,7 +41,7 @@ export default function CTA() {
           className="flex flex-col sm:flex-row items-center justify-center gap-4"
         >
           <Link 
-            href={`https://wa.me/${whatsappNumber}?text=Hi Ajaybhai, I want to inquire about a tour package.`}
+            href={`${whatsapp}?text=Hi Ajaybhai, I want to inquire about a tour package.`}
             target="_blank"
             className="flex items-center justify-center gap-2 bg-background text-primary px-8 py-4 rounded-full text-lg font-bold shadow-xl hover:scale-105 transition-transform duration-300 w-full sm:w-auto"
           >
@@ -50,7 +50,7 @@ export default function CTA() {
           </Link>
 
           <Link 
-            href={`tel:+${whatsappNumber}`}
+            href={primary.href}
             className="flex items-center justify-center gap-2 bg-primary-foreground/10 text-primary-foreground border border-primary-foreground/20 backdrop-blur-md px-8 py-4 rounded-full text-lg font-bold hover:bg-primary-foreground/20 transition-colors duration-300 w-full sm:w-auto"
           >
             <PhoneCall className="w-5 h-5" />

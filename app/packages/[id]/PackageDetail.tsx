@@ -1,5 +1,6 @@
 "use client";
 
+import { primary, secondary, whatsapp } from "@/lib/contact";
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -66,7 +67,7 @@ export default function PackageDetail({ pkg, tourPackages }: {
 
   // Links & Meta
   const whatsappMessage = encodeURIComponent(`Hello Ajay Patel, I want to enquire about ${pkg.title}${departure ? " departing on " + departure : ""}.`);
-  const whatsappLink = `https://wa.me/917802062340?text=${whatsappMessage}`;
+  const whatsappLink = `${whatsapp}?text=${whatsappMessage}`;
   const shareTitle = encodeURIComponent(`Check out this ${pkg.duration} trip to ${pkg.location}: ${pkg.title} for just ₹${pkg.price.startingFrom.toLocaleString("en-IN")}!`);
   const shareUrl = encodeURIComponent(`${process.env.NEXT_PUBLIC_SITE_URL || "https://mahadev-tours-website.vercel.app"}/packages/${pkg.id}`);
 
@@ -84,7 +85,7 @@ export default function PackageDetail({ pkg, tourPackages }: {
     <main className="min-h-screen bg-gray-50 pt-28 pb-32 lg:pb-16 text-gray-900 relative print:pt-0 print:pb-0">
       <article className="tour-printout hidden print:block">
         <h1 className="text-2xl font-bold">{pkg.title}</h1>
-        <p>Mahadev Tours &amp; Travels · +91 78020 62340</p>
+        <p>Mahadev Tours &amp; Travels · {primary.label} · {secondary.label}</p>
         <p className="my-3">{pkg.location} · {pkg.vehicle} · {pkg.duration}</p>
         <p>{pkg.departureDates?.join(", ")}</p>
         {pkg.pickup && <p>Pickup at {pkg.pickup}</p>}
@@ -330,7 +331,7 @@ export default function PackageDetail({ pkg, tourPackages }: {
                   <span className="text-gray-500 font-medium text-sm">for Group of 2+ Travellers</span>
                 </h3>
 
-                <a href={`https://wa.me/917802062340?text=${encodeURIComponent("Please call me about " + pkg.title + " " + departure)}`} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-2 w-full py-2.5 border border-gray-200 rounded-xl font-medium text-gray-700 hover:bg-gray-50 transition-colors shadow-sm">
+                <a href={`${whatsapp}?text=${encodeURIComponent("Please call me about " + pkg.title + " " + departure)}`} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-2 w-full py-2.5 border border-gray-200 rounded-xl font-medium text-gray-700 hover:bg-gray-50 transition-colors shadow-sm">
                   <Phone className="w-4 h-4 text-gray-500" /> Request a Callback
                 </a>
 

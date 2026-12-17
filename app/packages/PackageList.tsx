@@ -1,5 +1,6 @@
 "use client";
 
+import { whatsapp } from "@/lib/contact";
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { MapPin, Calendar, Clock, Search, SlidersHorizontal, Bus, Utensils, Info } from "lucide-react";
@@ -115,7 +116,7 @@ export default function PackageList({ tourPackages, unavailable }: { tourPackage
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {filteredPackages.map((pkg, index) => {
                   const whatsappMessage = encodeURIComponent(`Hello Ajay Patel, I want to enquire about ${pkg.title}${pkg.departureDates?.length === 1 ? " departing on " + pkg.departureDates[0] : ""}.`);
-                  const whatsappLink = `https://wa.me/917802062340?text=${whatsappMessage}`;
+                  const whatsappLink = `${whatsapp}?text=${whatsappMessage}`;
 
                   return (
                     <motion.div
