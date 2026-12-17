@@ -1,7 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { getShowcase } from "../lib/showcase.ts";
-import { primary, secondary, whatsapp } from "../lib/contact.ts";
+import { officeAddress, primary, secondary, whatsapp } from "../lib/contact.ts";
+
+test("Surat office details name Ajay Patel only on the primary line", () => {
+  assert.equal(officeAddress, "SHOP NO. 2, MAHADEV TOUR AND TRAVELS, Darshan Society, Opposite Mini Virpur Dham-Jalaram Mandir, Nr. Palanpur Canal Rd, Surat, Gujarat 395009");
+  assert.equal(primary.label, "+91 99986 53276 - Ajay Patel");
+  assert.equal(secondary.label, "+91 78020 62340");
+});
 
 test("WhatsApp uses the primary call number and preserves the second call link", () => {
   assert.equal(primary.href, "tel:+919998653276");

@@ -8,9 +8,9 @@ export default function BrandLogo({ className }: { className: string }) {
         <circle cx="48.5" cy="59.5" r="3.5" fill="#fff" />
         <path d="M168 38C167 45 162 54 162 60C162 71 174 71 174 60C174 54 169 45 168 38Z" fill="#ff1010" />
         <text
-          x="158" y="201" textAnchor="middle" textLength="240" lengthAdjust="spacingAndGlyphs"
-          fontFamily="Arial, sans-serif" fontSize="26" fontWeight="800"
-          fill="currentColor" stroke="currentColor" strokeWidth="2.4" paintOrder="stroke"
+          x="158" y="201" textAnchor="middle"
+          fontFamily="Arial, sans-serif" fontSize="26" fontWeight="700"
+          fill="currentColor"
         >
           TOUR &amp; TRAVELS
         </text>
