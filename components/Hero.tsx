@@ -18,7 +18,7 @@ const backgroundImages = [
   { src: "/banners/pushkar.webp", position: "6% center" },
   { src: "/banners/ellora.webp", position: "77% top" },
   { src: "/banners/omkareshwar.webp", position: "12% top" },
-  { src: "/banners/ganpati.webp", position: "12% top" },
+  { src: "/banners/bhimashankar.webp", position: "94% center" },
   { src: "/banners/madhavpur.webp", position: "90% center" },
 ];
 
