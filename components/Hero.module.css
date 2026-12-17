@@ -1,0 +1,18 @@
+.current {
+  z-index: 2;
+}
+
+.previous {
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .incoming {
+    animation: reveal 500ms ease-in-out;
+  }
+}
+
+@keyframes reveal {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

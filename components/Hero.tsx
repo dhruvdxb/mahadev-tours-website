@@ -2,9 +2,10 @@
 
 import { whatsapp } from "@/lib/contact";
 import { useRef, useState, useEffect } from "react";
-import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
+import { motion, useScroll, useTransform, useInView, useReducedMotion } from "framer-motion";
 import Link from "next/link";
 import Image from "next/image";
+import styles from "./Hero.module.css";
 import {
   MessageCircle,
   ArrowRight,
@@ -12,30 +13,38 @@ import {
   Star,
 } from "lucide-react";
 
-// Add your actual image paths here!
 const backgroundImages = [
-  "/CoverPhoto.png", // Image 1
-  "/Images/Maharashtra Jyotirlinga.png", // Image 2 (Replace with your actual file name)
-  "/Images/Statue of Unity.png",
-  "/Ashtavinayak-2.png" // Image 3 (Replace with your actual file name)
+  { src: "/banners/somnath.webp", position: "94% top" },
+  { src: "/banners/pushkar.webp", position: "6% center" },
+  { src: "/banners/ellora.webp", position: "77% top" },
+  { src: "/banners/omkareshwar.webp", position: "12% top" },
+  { src: "/banners/bhimashankar.webp", position: "94% center" },
+  { src: "/banners/madhavpur.webp", position: "90% center" },
 ];
 
 export default function Hero() {
   const ref = useRef(null);
-  
-  // State to track current image index
-  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const inView = useInView(ref);
+  const reduceMotion = useReducedMotion();
+  const loaded = useRef(new Set<number>());
+  const [slide, setSlide] = useState({ current: 0, previous: -1 });
 
-  // Auto-rotate images every 5 seconds
   useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrentImageIndex((prevIndex) => 
-        (prevIndex + 1) % backgroundImages.length
-      );
-    }, 5000); // 5000ms = 5 seconds
+    if (!inView || reduceMotion) return;
 
-    return () => clearInterval(interval);
-  }, []);
+    const interval = window.setInterval(() => {
+      if (document.hidden) return;
+      // Keep the current photo until a replacement has loaded, even on slow connections.
+      const ready = backgroundImages.map((_, i) => i).filter(i => loaded.current.has(i));
+      setSlide(last => {
+        const next = ready.find(i => i > last.current) ?? ready[0];
+        if (next === undefined || next === last.current) return last;
+        return { current: next, previous: last.current };
+      });
+    }, 3000);
+
+    return () => window.clearInterval(interval);
+  }, [inView, reduceMotion]);
 
   const { scrollYProgress } = useScroll({
     target: ref,
@@ -56,25 +65,27 @@ export default function Hero() {
         style={{ y, opacity }}
         className="absolute inset-0 h-full w-full"
       >
-        <AnimatePresence>
-          <motion.div
-            key={currentImageIndex}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 1.5, ease: "easeInOut" }} // Smooth 1.5s fade
-            className="absolute inset-0 h-full w-full"
-          >
+        {/* Keep a fully opaque photo under the incoming one, even if a frame is delayed. */}
+        <div className="absolute inset-x-0 bottom-0 top-20" aria-hidden="true">
+          {backgroundImages.map(({ src, position }, index) => (
             <Image
-              src={backgroundImages[currentImageIndex]}
-              alt={`Mahadev Tour & Travels cover ${currentImageIndex + 1}`}
+              key={src}
+              src={src}
+              alt=""
               fill
-              priority
-              sizes="100vw"
-              className="scale-105 object-cover"
+              unoptimized
+              loading="eager"
+              fetchPriority={index === 0 ? "high" : "low"}
+              onLoad={() => { loaded.current.add(index); }}
+              style={{ objectPosition: position }}
+              className={`object-cover ${
+                index === slide.current
+                  ? `${styles.current} ${slide.previous === -1 ? "" : styles.incoming}`
+                  : index === slide.previous ? styles.previous : ""
+              }`}
             />
-          </motion.div>
-        </AnimatePresence>
+          ))}
+        </div>
 
         {/* Overlay (Keeps text readable over images) */}
         <div className="absolute inset-0 z-10 bg-gradient-to-b from-black/70 via-black/40 to-black/90" />

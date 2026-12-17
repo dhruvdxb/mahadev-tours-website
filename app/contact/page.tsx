@@ -1,6 +1,6 @@
 "use client";
 
-import { primary, secondary, whatsapp } from "@/lib/contact";
+import { officeAddress, primary, secondary, whatsapp } from "@/lib/contact";
 import { motion } from "framer-motion";
 import { MapPin, Phone, Mail, Clock, Send } from "lucide-react";
 
@@ -44,13 +44,9 @@ export default function Contact() {
               </div>
               <div className="min-w-0 flex-1">
                 <h3 className="font-bold text-gray-900 text-lg mb-1">Office Address</h3>
-                <p className="text-muted-foreground leading-relaxed text-sm">
-                  Mahadev Tour & Travels<br />
-                  Shop No. 2, Darshan Society,<br />
-                  Sant Tukaram Society Part 2,<br />
-                  Palanpur Jakatnaka, Surat,<br />
-                  Gujarat 395005
-                </p>
+                <address className="not-italic text-pretty text-muted-foreground leading-relaxed text-sm">
+                  {officeAddress}
+                </address>
               </div>
             </div>
 
@@ -63,14 +59,14 @@ export default function Contact() {
                 <h3 className="font-bold text-gray-900 text-lg mb-1">Call or WhatsApp</h3>
                 <p className="text-muted-foreground text-sm mb-3">We are available 24/7 for support.</p>
                 <div className="flex flex-col space-y-1.5">
-                  <a href={primary.href} className="text-primary font-bold hover:underline">
-                    {primary.label} <span className="text-sm font-normal">· Primary</span>
+                  <a href={primary.href} className="text-primary text-sm sm:text-base font-bold hover:underline">
+                    {primary.label}
                   </a>
-                  <a href={secondary.href} className="text-primary font-bold hover:underline">
-                    {secondary.label} <span className="text-sm font-normal">· Secondary</span>
+                  <a href={secondary.href} className="text-primary text-sm sm:text-base font-bold hover:underline">
+                    {secondary.label}
                   </a>
                   <a href={whatsapp} target="_blank" rel="noreferrer" className="text-primary font-semibold text-sm hover:underline">
-                    WhatsApp {primary.label}
+                    Chat on WhatsApp
                   </a>
                 </div>
               </div>

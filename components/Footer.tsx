@@ -1,6 +1,6 @@
 "use client";
 
-import { primary, secondary } from "@/lib/contact";
+import { officeAddress, primary, secondary } from "@/lib/contact";
 import Link from "next/link";
 import BrandLogo from "./BrandLogo";
 import { MapPin, Phone } from "lucide-react";
@@ -22,17 +22,15 @@ export default function Footer() {
             <div className="flex flex-col gap-2.5 text-sm">
               <div className="flex items-start gap-2.5">
                 <MapPin className="w-4 h-4 shrink-0 mt-1 text-background" />
-                <p className="leading-snug text-xs sm:text-sm">
-                  SHOP NO. 2, MAHADEV TOUR AND TRAVELS,<br />
-                  Darshan Society, Palanpur Jakatnaka - Canal Road<br />
-                  Surat, Gujarat
-                </p>
+                <address className="not-italic text-pretty leading-snug text-xs sm:text-sm">
+                  {officeAddress}
+                </address>
               </div>
               <div className="flex items-center gap-2.5">
                 <Phone className="w-4 h-4 shrink-0 text-background" />
                 <div className="flex flex-col gap-1 text-xs sm:text-sm">
                   <a className="hover:underline" href={primary.href}>{primary.label}</a>
-                  <a className="hover:underline" href={secondary.href}>{secondary.label} · Ajay Patel</a>
+                  <a className="hover:underline" href={secondary.href}>{secondary.label}</a>
                 </div>
               </div>
             </div>
