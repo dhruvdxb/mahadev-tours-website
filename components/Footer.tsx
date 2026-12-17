@@ -9,7 +9,7 @@ export default function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="bg-footer text-foreground pt-10 pb-6 border-t border-border">
+    <footer className="bg-footer text-foreground pt-10 pb-24 sm:pb-6 border-t border-border">
       <div className="container mx-auto px-4 lg:px-8 max-w-7xl">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-16 mb-10">
           
@@ -98,12 +98,9 @@ export default function Footer() {
             <div className="h-px bg-foreground/20 flex-grow"></div>
           </div>
 
-          {/* Made with love right aligned */}
-          <div className="w-full flex justify-end text-xs text-muted-foreground font-medium">
-            <p className="flex items-center gap-1.5">
-              Made with in India <span className="text-red-400 text-sm"></span>  <span className="text-sm">🇮🇳</span>
-            </p>
-          </div>
+          <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground font-medium">
+            Made in India <span aria-hidden="true" className="text-sm">🇮🇳</span>
+          </p>
         </div>
 
       </div>
