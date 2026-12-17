@@ -1,6 +1,7 @@
 "use client";
 
-import { primary, secondary, whatsapp } from "@/lib/contact";
+import ItineraryPdf from "@/components/ItineraryPdf";
+import { officeAddress, primary, secondary, whatsapp } from "@/lib/contact";
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -50,6 +51,7 @@ export default function PackageDetail({ pkg, tourPackages }: {
   pkg: TourPackage;
   tourPackages: TourPackage[];
 }) {
+  const [pdfOpen, setPdfOpen] = useState(false);
   const [departure, setDeparture] = useState(pkg.departureDates?.[0] ?? "");
   // States
   const [expandedDay, setExpandedDay] = useState<string | null>(pkg.itinerary?.find(d => d.day === "Day 1")?.day ?? pkg.itinerary?.[0]?.day ?? null);
@@ -82,11 +84,12 @@ export default function PackageDetail({ pkg, tourPackages }: {
 
   return (
     <main className="min-h-screen bg-background pt-28 pb-32 lg:pb-16 text-gray-900 relative print:pt-0 print:pb-0">
+      {pdfOpen && <ItineraryPdf pkg={pkg} departure={departure} onClose={() => setPdfOpen(false)} />}
       <article className="tour-printout hidden print:block">
         <h1 className="text-2xl font-bold">{pkg.title}</h1>
         <p>Mahadev Tour &amp; Travels · {primary.label} · {secondary.label}</p>
         <p className="my-3">{pkg.location} · {pkg.vehicle} · {pkg.duration}</p>
-        <p>{pkg.departureDates?.join(", ")}</p>
+        <p>{departure}</p>
         {pkg.pickup && <p>Pickup at {pkg.pickup}</p>}
         <p>From ₹{pkg.price.startingFrom.toLocaleString("en-IN")} · {pkg.price.details}</p>
         <p className="mt-3">{pkg.description}</p>
@@ -95,6 +98,7 @@ export default function PackageDetail({ pkg, tourPackages }: {
         {pkg.itinerary?.map(d => <div className="mt-4 break-inside-avoid" key={d.day}>
           <h2 className="font-bold">{d.day} · {d.title}</h2><p>{d.details}</p>
         </div>)}
+        <p className="mt-4">{officeAddress}</p>
       </article>
       <div className="container mx-auto px-4 max-w-6xl print:hidden">
 
@@ -148,14 +152,20 @@ export default function PackageDetail({ pkg, tourPackages }: {
                   </span>
                 </div>
 
-                <a
-                  href={`https://wa.me/?text=${shareTitle}%20${shareUrl}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2 px-4 py-2 border border-border rounded-lg hover:bg-background font-medium text-sm transition-colors shadow-sm text-gray-700"
-                >
-                  <Share className="w-4 h-4" /> Share
-                </a>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button aria-haspopup="dialog" onClick={() => setPdfOpen(true)}
+                    className="flex items-center gap-2 px-3 py-2 bg-primary text-white rounded-lg font-medium text-sm hover:opacity-90">
+                    <FileText className="w-4 h-4" /> Itinerary PDF
+                  </button>
+                  <a
+                    href={`https://wa.me/?text=${shareTitle}%20${shareUrl}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 px-4 py-2 border border-border rounded-lg hover:bg-background font-medium text-sm transition-colors shadow-sm text-gray-700"
+                  >
+                    <Share className="w-4 h-4" /> Share link
+                  </a>
+                </div>
               </div>
             </div>
 
@@ -197,9 +207,9 @@ export default function PackageDetail({ pkg, tourPackages }: {
               <div id="itinerary" className="scroll-mt-28 bg-card rounded-2xl p-6 md:p-8 shadow-sm border border-border">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
                   <h2 className="text-2xl font-bold text-gray-900">Itinerary</h2>
-                  <div className="flex gap-2">
-                    <button onClick={() => window.print()} className="text-sm border border-border text-gray-600 px-3 py-1.5 rounded-lg flex items-center gap-2 hover:bg-background shadow-sm transition-colors">
-                      <FileText className="w-4 h-4 text-muted-foreground" /> Print / PDF
+                  <div className="flex flex-wrap gap-2">
+                    <button aria-haspopup="dialog" onClick={() => setPdfOpen(true)} className="text-sm border border-border text-gray-600 px-3 py-1.5 rounded-lg flex items-center gap-2 hover:bg-background shadow-sm transition-colors">
+                      <FileText className="w-4 h-4 text-primary" /> Itinerary PDF
                     </button>
                     <button
                       onClick={() => setExpandedDay(null)}
@@ -329,8 +339,8 @@ export default function PackageDetail({ pkg, tourPackages }: {
                   <Link href={whatsappLink} target="_blank" className="flex items-center justify-center gap-2 py-2.5 border border-border rounded-xl font-medium text-[#25D366] hover:bg-green-50 transition-colors text-sm shadow-sm">
                     <MessageCircle className="w-4 h-4" /> WhatsApp
                   </Link>
-                  <button onClick={() => window.print()} className="flex items-center justify-center gap-2 py-2.5 border border-border rounded-xl font-medium text-gray-700 hover:bg-background transition-colors text-sm shadow-sm">
-                    <FileText className="w-4 h-4 text-muted-foreground" /> Print / PDF
+                  <button aria-haspopup="dialog" onClick={() => setPdfOpen(true)} className="flex items-center justify-center gap-2 py-2.5 border border-border rounded-xl font-medium text-gray-700 hover:bg-background transition-colors text-sm shadow-sm">
+                    <FileText className="w-4 h-4 text-primary" /> Itinerary PDF
                   </button>
                 </div>
               </div>
