@@ -75,7 +75,7 @@ export default function Packages({ tourPackages, featured }: {
                   </div>
                   
                   {/* Title (Forced to min-height so 1-line titles match 2-line titles) */}
-                  <h3 className="text-xl font-bold text-gray-900 leading-tight mb-3 group-hover:text-[#137573] transition-colors line-clamp-2 min-h-[3.5rem] shrink-0">
+                  <h3 className="text-xl font-bold text-gray-900 leading-tight mb-3 group-hover:text-primary transition-colors line-clamp-2 min-h-[3.5rem] shrink-0">
                     <Link href={`/packages/${pkg.id}`}>{pkg.title}</Link>
                   </h3>
 
@@ -89,19 +89,19 @@ export default function Packages({ tourPackages, featured }: {
                   {/* Details List */}
                   <div className="space-y-2.5 mb-6 bg-background/80 p-4 rounded-2xl border border-border shrink-0">
                     <div className="flex items-start gap-2.5 text-sm text-gray-700">
-                      <Calendar className="w-4 h-4 text-[#137573] shrink-0 mt-0.5" />
+                      <Calendar className="w-4 h-4 text-primary shrink-0 mt-0.5" />
                       <span className="font-medium line-clamp-1" title={pkg.departureDates?.join(", ")}>
                         {pkg.departureDates?.join(", ") || "Contact for dates"}
                       </span>
                     </div>
                     
                     <div className="flex items-start gap-2.5 text-sm text-gray-700">
-                      <Bus className="w-4 h-4 text-[#137573] shrink-0 mt-0.5" />
+                      <Bus className="w-4 h-4 text-primary shrink-0 mt-0.5" />
                       <span className="line-clamp-1">{pkg.vehicle}</span>
                     </div>
                     
                     <div className="flex items-start gap-2.5 text-sm text-gray-700">
-                      <Utensils className="w-4 h-4 text-[#137573] shrink-0 mt-0.5" />
+                      <Utensils className="w-4 h-4 text-primary shrink-0 mt-0.5" />
                       <span className="line-clamp-1" title={pkg.inclusions.join(", ")}>{pkg.inclusions.join(", ")}</span>
                     </div>
 
@@ -120,7 +120,7 @@ export default function Packages({ tourPackages, featured }: {
                       <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold mb-0.5">
                         Starting From
                       </p>
-                      <p className="text-2xl font-black text-[#137573]">
+                      <p className="text-2xl font-black text-primary">
                         ₹{pkg.price.startingFrom.toLocaleString("en-IN")}
                       </p>
                       {/* Truncated price details so it stays on one line */}
@@ -132,7 +132,7 @@ export default function Packages({ tourPackages, featured }: {
                     <Link
                       href={whatsappLink}
                       target="_blank"
-                      className="shrink-0 bg-[#137573] text-white px-5 py-3 rounded-xl text-sm font-bold shadow-md hover:bg-[#0f5e5c] transition-colors whitespace-nowrap"
+                      className="shrink-0 bg-primary text-white px-5 py-3 rounded-xl text-sm font-bold shadow-md hover:bg-primary-dark transition-colors whitespace-nowrap"
                     >
                       Book on WhatsApp
                     </Link>
@@ -148,7 +148,7 @@ export default function Packages({ tourPackages, featured }: {
         <div className="mt-16 flex justify-center">
           <Link
             href="/packages"
-            className="group flex items-center gap-2 bg-transparent border-2 border-[#137573] text-[#137573] px-8 py-3.5 rounded-full text-base font-bold hover:bg-[#137573] hover:text-white transition-all duration-300 hover:scale-105"
+            className="group flex items-center gap-2 bg-transparent border-2 border-primary text-primary px-8 py-3.5 rounded-full text-base font-bold hover:bg-primary hover:text-white transition-all duration-300 hover:scale-105"
           >
             View All Packages
             <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />

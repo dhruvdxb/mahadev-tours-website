@@ -11,7 +11,7 @@ export default async function PackagePage({ params }: { params: Promise<{ id: st
   if (unavailable) return (
     <main className="min-h-screen pt-40 px-6 text-center" role="status">
       <p>We couldn’t load this tour. Please try again in a moment.</p>
-      <a className="inline-block mt-4 font-bold text-[#137573] hover:underline" href={`/packages/${id}`}>Try again</a>
+      <a className="inline-block mt-4 font-bold text-primary hover:underline" href={`/packages/${id}`}>Try again</a>
     </main>
   );
   const pkg = packages.find(tour => String(tour.id) === id);

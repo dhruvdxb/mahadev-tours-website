@@ -114,7 +114,7 @@ export default function Navbar() {
         {/* ── LEFT: Logo ── */}
         <Link href="/" className="flex items-center group shrink-0 lg:w-[136px] xl:w-[220px]" aria-label="Mahadev Tour & Travels — Home">
           <BrandLogo
-            className="w-[86px] sm:w-[100px] text-black origin-left transition-transform duration-300 group-hover:scale-105"
+            className="w-[86px] sm:w-[100px] text-foreground origin-left transition-transform duration-300 group-hover:scale-105"
           />
         </Link>
 
@@ -130,14 +130,14 @@ export default function Navbar() {
                 key={item.name}
                 href={item.href}
                 aria-current={isActive ? 'page' : undefined}
-                className={`relative isolate px-4 xl:px-5 py-2 text-sm font-medium rounded-full transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#137573] focus-visible:ring-offset-background ${
-                  isActive ? 'text-[#0f5e5c]' : 'text-[#1F2937] hover:text-[#137573]'
+                className={`relative isolate px-4 xl:px-5 py-2 text-sm font-medium rounded-full transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary focus-visible:ring-offset-background ${
+                  isActive ? 'text-primary-dark' : 'text-foreground hover:text-primary'
                 }`}
               >
                 {isActive && (
                   <motion.div
                     layoutId="activeIndicator"
-                    className="absolute inset-0 rounded-full -z-10 bg-[#137573]/10"
+                    className="absolute inset-0 rounded-full -z-10 bg-primary/10"
                     transition={
                       prefersReducedMotion
                         ? { duration: 0 }
@@ -155,7 +155,7 @@ export default function Navbar() {
         <div className="hidden lg:flex items-center gap-3">
           <a
             href={primary.href}
-            className="p-2.5 rounded-full transition-all duration-300 hover:scale-105 text-[#1F2937] hover:bg-muted border border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#137573] focus-visible:ring-offset-background"
+            className="p-2.5 rounded-full transition-all duration-300 hover:scale-105 text-foreground hover:bg-muted border border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary focus-visible:ring-offset-background"
             aria-label="Call Mahadev Tour & Travels"
           >
             <Phone className="w-4 h-4" aria-hidden="true" />
@@ -165,7 +165,7 @@ export default function Navbar() {
             href={WHATSAPP_HREF}
             target="_blank"
             rel="noopener noreferrer"
-            className="group relative inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-medium bg-[#137573] text-background hover:bg-[#0f5e5c] transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] shadow-sm hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#137573] focus-visible:ring-offset-background"
+            className="group relative inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-medium bg-primary text-primary-foreground hover:bg-primary-dark transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] shadow-sm hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary focus-visible:ring-offset-background"
             aria-label="Chat with us on WhatsApp"
           >
             <MessageSquare
@@ -179,7 +179,7 @@ export default function Navbar() {
         {/* ── MOBILE: Hamburger trigger ── */}
         <button
           onClick={() => setMobileMenuOpen((prev) => !prev)}
-          className="lg:hidden p-2 rounded-full text-[#1F2937] hover:bg-muted transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#137573] focus-visible:ring-offset-background"
+          className="lg:hidden p-2 rounded-full text-foreground hover:bg-muted transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary focus-visible:ring-offset-background"
           aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
           aria-expanded={mobileMenuOpen}
           aria-controls="mobile-nav-drawer"
@@ -219,10 +219,10 @@ export default function Navbar() {
             >
               <div>
                 <div className="flex items-center justify-between pb-6 border-b border-border">
-                  <BrandLogo className="w-[88px] text-black" />
+                  <BrandLogo className="w-[88px] text-foreground" />
                   <button
                     onClick={() => setMobileMenuOpen(false)}
-                    className="p-2 rounded-full text-neutral-500 hover:text-neutral-900 hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#137573]"
+                    className="p-2 rounded-full text-neutral-500 hover:text-neutral-900 hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     aria-label="Close menu"
                   >
                     <X className="w-5 h-5" />
@@ -246,10 +246,10 @@ export default function Navbar() {
                           href={item.href}
                           onNavigate={() => setMobileMenuOpen(false)}
                           aria-current={isActive ? 'page' : undefined}
-                          className={`flex items-center justify-between px-4 py-3.5 rounded-xl text-lg font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#137573] ${
+                          className={`flex items-center justify-between px-4 py-3.5 rounded-xl text-lg font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                             isActive
-                              ? 'bg-[#137573]/10 text-[#137573]'
-                              : 'text-neutral-700 hover:bg-muted hover:text-[#137573]'
+                              ? 'bg-primary/10 text-primary'
+                              : 'text-neutral-700 hover:bg-muted hover:text-primary'
                           }`}
                         >
                           <span>{item.name}</span>
@@ -271,9 +271,9 @@ export default function Navbar() {
               >
                 <a
                   href={primary.href}
-                  className="flex items-center justify-center gap-2 w-full py-3.5 rounded-xl border border-border text-neutral-800 font-medium text-sm hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#137573]"
+                  className="flex items-center justify-center gap-2 w-full py-3.5 rounded-xl border border-border text-neutral-800 font-medium text-sm hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
-                  <Phone className="w-4 h-4 text-[#137573]" aria-hidden="true" />
+                  <Phone className="w-4 h-4 text-primary" aria-hidden="true" />
                   <span>Call {primary.label}</span>
                 </a>
 
@@ -281,9 +281,9 @@ export default function Navbar() {
                   href={WHATSAPP_HREF}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-2.5 w-full py-3.5 rounded-xl bg-[#137573] text-background font-medium text-sm shadow-lg shadow-[#137573]/20 hover:bg-[#0f5e5c] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#137573] focus-visible:ring-offset-2"
+                  className="flex items-center justify-center gap-2.5 w-full py-3.5 rounded-xl bg-primary text-primary-foreground font-medium text-sm shadow-lg shadow-primary/20 hover:bg-primary-dark transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                 >
-                  <MessageSquare className="w-4 h-4 text-[#10B981] fill-[#10B981]/30" aria-hidden="true" />
+                  <MessageSquare className="w-4 h-4 text-primary-foreground fill-primary-foreground/20" aria-hidden="true" />
                   <span>Chat on WhatsApp</span>
                 </a>
               </motion.div>

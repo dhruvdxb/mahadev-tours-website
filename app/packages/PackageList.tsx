@@ -63,7 +63,7 @@ export default function PackageList({ tourPackages, unavailable }: { tourPackage
                     placeholder="e.g. Somnath, Pune..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full pl-9 pr-4 py-3 rounded-xl border border-border bg-background text-gray-900 text-sm focus:outline-none focus:ring-2 focus:ring-[#137573]/20 focus:border-[#137573] transition-all placeholder:text-muted-foreground"
+                    className="w-full pl-9 pr-4 py-3 rounded-xl border border-border bg-background text-gray-900 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all placeholder:text-muted-foreground"
                   />
                 </div>
               </div>
@@ -80,8 +80,8 @@ export default function PackageList({ tourPackages, unavailable }: { tourPackage
                       onClick={() => setSelectedCategory(category)}
                       className={`text-left px-4 py-3 rounded-xl text-sm font-bold transition-all ${
                         selectedCategory === category
-                          ? "bg-[#137573] text-white shadow-md shadow-[#137573]/20"
-                          : "bg-card text-gray-600 border border-border hover:border-[#137573]/50 hover:bg-background"
+                          ? "bg-primary text-white shadow-md shadow-primary/20"
+                          : "bg-card text-gray-600 border border-border hover:border-primary/50 hover:bg-background"
                       }`}
                     >
                       {category}
@@ -98,7 +98,7 @@ export default function PackageList({ tourPackages, unavailable }: { tourPackage
             {unavailable ? (
               <div className="text-center py-20 bg-card rounded-3xl border border-border" role="status">
                 <p className="text-gray-700 text-lg">We couldn’t load the tour dates. Please try again in a moment.</p>
-                <button className="mt-4 text-[#137573] font-bold hover:underline" onClick={() => window.location.reload()}>
+                <button className="mt-4 text-primary font-bold hover:underline" onClick={() => window.location.reload()}>
                   Try again
                 </button>
               </div>
@@ -107,7 +107,7 @@ export default function PackageList({ tourPackages, unavailable }: { tourPackage
                 <p className="text-muted-foreground text-lg">{tourPackages.length ? "No packages found matching your criteria." : "No upcoming departures are available. Please contact us for new dates."}</p>
                 <button
                   onClick={() => { setSearchQuery(""); setSelectedCategory("All"); }}
-                  className="mt-4 text-[#137573] font-bold hover:underline"
+                  className="mt-4 text-primary font-bold hover:underline"
                 >
                   Clear filters
                 </button>
@@ -154,7 +154,7 @@ export default function PackageList({ tourPackages, unavailable }: { tourPackage
 
                         {/* Title (Forced to min-height so 1-line titles match 2-line titles) */}
                         <Link href={`/packages/${pkg.id}`} className="shrink-0">
-                          <h3 className="text-xl font-bold text-gray-900 leading-tight mb-3 group-hover:text-[#137573] transition-colors line-clamp-2 min-h-[3.5rem]">
+                          <h3 className="text-xl font-bold text-gray-900 leading-tight mb-3 group-hover:text-primary transition-colors line-clamp-2 min-h-[3.5rem]">
                             {pkg.title}
                           </h3>
                         </Link>
@@ -169,19 +169,19 @@ export default function PackageList({ tourPackages, unavailable }: { tourPackage
                         {/* Details List */}
                         <div className="space-y-2.5 mb-6 bg-background/80 p-4 rounded-2xl border border-border shrink-0">
                           <div className="flex items-start gap-2.5 text-sm text-gray-700">
-                            <Calendar className="w-4 h-4 text-[#137573] shrink-0 mt-0.5" />
+                            <Calendar className="w-4 h-4 text-primary shrink-0 mt-0.5" />
                             <span className="font-medium line-clamp-1" title={pkg.departureDates?.join(", ")}>
                               {pkg.departureDates?.join(", ") || "Contact for dates"}
                             </span>
                           </div>
 
                           <div className="flex items-start gap-2.5 text-sm text-gray-700">
-                            <Bus className="w-4 h-4 text-[#137573] shrink-0 mt-0.5" />
+                            <Bus className="w-4 h-4 text-primary shrink-0 mt-0.5" />
                             <span className="line-clamp-1">{pkg.vehicle}</span>
                           </div>
 
                           <div className="flex items-start gap-2.5 text-sm text-gray-700">
-                            <Utensils className="w-4 h-4 text-[#137573] shrink-0 mt-0.5" />
+                            <Utensils className="w-4 h-4 text-primary shrink-0 mt-0.5" />
                             <span className="line-clamp-1" title={pkg.inclusions.join(", ")}>{pkg.inclusions.join(", ")}</span>
                           </div>
 
@@ -200,7 +200,7 @@ export default function PackageList({ tourPackages, unavailable }: { tourPackage
                             <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold mb-0.5">
                               Starting From
                             </p>
-                            <p className="text-2xl font-black text-[#137573]">
+                            <p className="text-2xl font-black text-primary">
                               ₹{pkg.price.startingFrom.toLocaleString("en-IN")}
                             </p>
                             {/* Truncated price details so it stays on one line */}
@@ -212,7 +212,7 @@ export default function PackageList({ tourPackages, unavailable }: { tourPackage
                           <Link
                             href={whatsappLink}
                             target="_blank"
-                            className="shrink-0 bg-[#137573] text-white px-5 py-3 rounded-xl text-sm font-bold shadow-md hover:bg-[#0f5e5c] transition-colors whitespace-nowrap"
+                            className="shrink-0 bg-primary text-white px-5 py-3 rounded-xl text-sm font-bold shadow-md hover:bg-primary-dark transition-colors whitespace-nowrap"
                           >
                             Book on WhatsApp
                           </Link>

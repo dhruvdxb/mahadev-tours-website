@@ -101,7 +101,7 @@ export default function PackageDetail({ pkg, tourPackages }: {
 
         {/* Top Navigation Tabs */}
         <div className="flex gap-6 border-b border-border mb-8 pb-4 text-sm font-semibold text-muted-foreground overflow-x-auto whitespace-nowrap">
-          <span className="text-emerald-600 border-b-2 border-emerald-600 pb-4 -mb-[18px]">About</span>
+          <span className="text-primary border-b-2 border-primary pb-4 -mb-[18px]">About</span>
           <Link href="/packages"><span className="hover:text-gray-900 cursor-pointer transition-colors">Packages</span></Link>
           <a href="#dates" className="hover:text-gray-900 transition-colors">Dates</a>
           <a href="#itinerary" className="hover:text-gray-900 transition-colors">Itinerary</a>
@@ -129,7 +129,7 @@ export default function PackageDetail({ pkg, tourPackages }: {
               <div className="absolute inset-0 bg-black/10 group-hover:bg-black/20 transition-colors duration-300" />
 
               <div className="absolute bottom-4 right-4 bg-card/90 backdrop-blur-md text-gray-900 px-4 py-2.5 rounded-xl flex items-center gap-2 text-sm font-bold shadow-lg hover:bg-card transition-colors transform group-hover:-translate-y-1 duration-300">
-                <ImageIcon className="w-4 h-4 text-emerald-600" />
+                <ImageIcon className="w-4 h-4 text-primary" />
                 View Gallery ({packageGallery.length})
               </div>
             </div>
@@ -151,10 +151,10 @@ export default function PackageDetail({ pkg, tourPackages }: {
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div className="flex items-center gap-4 text-sm text-gray-600">
                   <span className="flex items-center gap-1.5 bg-background border border-border px-3 py-1.5 rounded-lg">
-                    <Map className="w-4 h-4 text-emerald-600" /> {pkg.location}
+                    <Map className="w-4 h-4 text-primary" /> {pkg.location}
                   </span>
                   <span className="flex items-center gap-1.5 bg-background border border-border px-3 py-1.5 rounded-lg">
-                    <Bus className="w-4 h-4 text-emerald-600" /> {pkg.vehicle}
+                    <Bus className="w-4 h-4 text-primary" /> {pkg.vehicle}
                   </span>
                 </div>
 
@@ -175,7 +175,7 @@ export default function PackageDetail({ pkg, tourPackages }: {
               <div className="flex flex-wrap gap-2">
                 {pkg.departureDates?.map(date => (
                   <button key={date} aria-pressed={departure === date} onClick={() => setDeparture(date)}
-                    className={`rounded-xl border px-4 py-2 text-sm font-semibold ${departure === date ? "bg-[#137573] text-white border-[#137573]" : "text-gray-700 border-border"}`}>
+                    className={`rounded-xl border px-4 py-2 text-sm font-semibold ${departure === date ? "bg-primary text-white border-primary" : "text-gray-700 border-border"}`}>
                     {date}
                   </button>
                 ))}
@@ -250,8 +250,8 @@ export default function PackageDetail({ pkg, tourPackages }: {
             {/* FAQs Section */}
             <div className="bg-card rounded-2xl p-6 md:p-8 shadow-sm border border-border">
               <div className="flex items-center gap-3 mb-6">
-                <div className="bg-emerald-100 p-2 rounded-lg">
-                  <HelpCircle className="w-6 h-6 text-emerald-600" />
+                <div className="bg-muted p-2 rounded-lg">
+                  <HelpCircle className="w-6 h-6 text-primary" />
                 </div>
                 <h2 className="text-2xl font-bold text-gray-900">Frequently Asked Questions</h2>
               </div>
@@ -262,21 +262,21 @@ export default function PackageDetail({ pkg, tourPackages }: {
                     <button
                       onClick={() => toggleFaq(index)}
                       className={`w-full flex items-center justify-between p-4 text-left transition-colors ${
-                        expandedFaq === index ? "bg-emerald-50/50" : "hover:bg-background"
+                        expandedFaq === index ? "bg-muted/60" : "hover:bg-background"
                       }`}
                     >
-                      <span className={`font-semibold ${expandedFaq === index ? "text-emerald-700" : "text-gray-900"}`}>
+                      <span className={`font-semibold ${expandedFaq === index ? "text-primary-dark" : "text-gray-900"}`}>
                         {faq.question}
                       </span>
                       {expandedFaq === index ? (
-                        <ChevronUp className="w-5 h-5 text-emerald-600 shrink-0" />
+                        <ChevronUp className="w-5 h-5 text-primary shrink-0" />
                       ) : (
                         <ChevronDown className="w-5 h-5 text-muted-foreground shrink-0" />
                       )}
                     </button>
 
                     {expandedFaq === index && (
-                      <div className="p-4 pt-0 text-gray-600 text-sm leading-relaxed bg-emerald-50/50">
+                      <div className="p-4 pt-0 text-gray-600 text-sm leading-relaxed bg-muted/60">
                         {faq.answer}
                       </div>
                     )}
@@ -292,9 +292,9 @@ export default function PackageDetail({ pkg, tourPackages }: {
             <div className="sticky top-28 flex flex-col gap-6">
 
               {/* Pricing & Booking Card */}
-              <div className="bg-card rounded-2xl shadow-xl shadow-amber-950/10 border border-border overflow-hidden">
+              <div className="bg-card rounded-2xl shadow-xl shadow-sky-950/10 border border-border overflow-hidden">
                 {pkg.price.oldPrice && (
-                  <div className="bg-emerald-50 text-emerald-700 text-xs font-bold text-center py-2 flex items-center justify-center gap-1.5 border-b border-emerald-100">
+                  <div className="bg-muted text-primary-dark text-xs font-bold text-center py-2 flex items-center justify-center gap-1.5 border-b border-border">
                     <UserCheck className="w-4 h-4" /> Save ₹{(pkg.price.oldPrice - pkg.price.startingFrom).toLocaleString("en-IN")}
                   </div>
                 )}
@@ -317,7 +317,7 @@ export default function PackageDetail({ pkg, tourPackages }: {
                   </div>
 
                   <Link href={whatsappLink} target="_blank">
-                    <button className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3.5 rounded-xl transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5 text-lg">
+                    <button className="w-full bg-primary hover:bg-primary-dark text-white font-bold py-3.5 rounded-xl transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5 text-lg">
                       Send Enquiry
                     </button>
                   </Link>
@@ -370,16 +370,16 @@ export default function PackageDetail({ pkg, tourPackages }: {
                       className="object-cover transition-transform duration-700 group-hover:scale-105"
                     />
                     <div className="absolute top-4 right-4 bg-card/90 backdrop-blur-sm text-gray-900 text-xs font-semibold px-3 py-1.5 rounded-full flex items-center gap-1.5 shadow-sm z-10">
-                      <Clock className="w-3.5 h-3.5 text-emerald-600" />
+                      <Clock className="w-3.5 h-3.5 text-primary" />
                       {relatedPkg.duration}
                     </div>
                   </div>
                   <div className="p-5 flex flex-col flex-grow">
-                    <div className="flex items-center gap-1.5 text-emerald-600 text-xs font-bold uppercase tracking-wider mb-2">
+                    <div className="flex items-center gap-1.5 text-primary text-xs font-bold uppercase tracking-wider mb-2">
                       <MapPin className="w-3.5 h-3.5" />
                       {relatedPkg.location}
                     </div>
-                    <h3 className="text-lg font-bold text-gray-900 leading-tight mb-2 group-hover:text-emerald-600 transition-colors">
+                    <h3 className="text-lg font-bold text-gray-900 leading-tight mb-2 group-hover:text-primary transition-colors">
                       {relatedPkg.title}
                     </h3>
                     <div className="mt-auto pt-4 flex items-center justify-between border-t border-border">
@@ -387,7 +387,7 @@ export default function PackageDetail({ pkg, tourPackages }: {
                         <p className="text-xs text-muted-foreground font-medium">Starting From</p>
                         <p className="text-lg font-black text-gray-900">₹{relatedPkg.price.startingFrom.toLocaleString("en-IN")}</p>
                       </div>
-                      <span className="text-emerald-600 font-semibold text-sm flex items-center gap-1">
+                      <span className="text-primary font-semibold text-sm flex items-center gap-1">
                         View <span className="hidden sm:inline">Package</span> →
                       </span>
                     </div>
@@ -408,7 +408,7 @@ export default function PackageDetail({ pkg, tourPackages }: {
             <p className="text-xl font-bold text-gray-900">₹{pkg.price.startingFrom.toLocaleString("en-IN")}</p>
           </div>
           <Link href={whatsappLink} target="_blank" className="flex-1">
-            <button className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-xl transition-all shadow-md flex items-center justify-center gap-2">
+            <button className="w-full bg-primary hover:bg-primary-dark text-white font-bold py-3 rounded-xl transition-all shadow-md flex items-center justify-center gap-2">
               <MessageCircle className="w-5 h-5" />
               Book Now
             </button>
