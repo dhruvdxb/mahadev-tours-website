@@ -16,7 +16,7 @@ export default function Footer() {
           {/* Column 1: Logo & Contact Info */}
           <div className="flex flex-col gap-3">
             <Link href="/" className="inline-block">
-              <BrandLogo className="w-[190px] brightness-0 invert opacity-95" />
+              <BrandLogo className="w-[190px] text-background" />
             </Link>
 
             <div className="flex flex-col gap-2.5 text-sm text-white/90">
@@ -78,7 +78,7 @@ export default function Footer() {
               />
               <button
                 type="submit"
-                className="w-full bg-card text-[#137573] font-bold rounded-lg px-3.5 py-2 text-sm hover:bg-muted transition-colors shadow-md"
+                className="w-full bg-[#fffbef] text-[#137573] font-bold rounded-lg px-3.5 py-2 text-sm hover:bg-muted transition-colors shadow-md"
               >
                 Subscribe
               </button>

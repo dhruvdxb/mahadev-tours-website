@@ -55,7 +55,7 @@ const StatItem = ({ endValue, suffix, label, delay = 0 }: StatItemProps) => {
 
 export default function StatsBanner() {
   return (
-    <section className="w-full bg-muted py-16 border-y border-primary/10 relative overflow-hidden">
+    <section className="w-full bg-background py-16 border-y border-primary/10 relative overflow-hidden">
       
       <div className="container mx-auto px-4 max-w-7xl relative z-10">
         {/* FIXED: Changed to md:grid-cols-3 so the 3 items share the space perfectly evenly */}

@@ -427,7 +427,7 @@ export default function PackageDetail({ pkg, tourPackages }: {
           >
             <button
               onClick={() => setIsGalleryOpen(false)}
-              className="absolute top-6 right-6 text-white/70 hover:text-white p-2 transition-colors z-10 bg-white/10 rounded-full hover:bg-white/20"
+              className="absolute top-6 right-6 text-white/70 hover:text-white p-2 transition-colors z-10 bg-background/10 rounded-full hover:bg-background/20"
             >
               <X className="w-8 h-8" />
             </button>
@@ -436,13 +436,13 @@ export default function PackageDetail({ pkg, tourPackages }: {
               <>
                 <button
                   onClick={prevImage}
-                  className="absolute left-4 md:left-10 text-white/70 hover:text-white p-3 transition-colors z-10 bg-white/5 rounded-full hover:bg-white/20"
+                  className="absolute left-4 md:left-10 text-white/70 hover:text-white p-3 transition-colors z-10 bg-background/5 rounded-full hover:bg-background/20"
                 >
                   <ChevronLeft className="w-8 h-8 md:w-12 md:h-12" />
                 </button>
                 <button
                   onClick={nextImage}
-                  className="absolute right-4 md:right-10 text-white/70 hover:text-white p-3 transition-colors z-10 bg-white/5 rounded-full hover:bg-white/20"
+                  className="absolute right-4 md:right-10 text-white/70 hover:text-white p-3 transition-colors z-10 bg-background/5 rounded-full hover:bg-background/20"
                 >
                   <ChevronRight className="w-8 h-8 md:w-12 md:h-12" />
                 </button>

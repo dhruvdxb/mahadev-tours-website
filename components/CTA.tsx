@@ -11,7 +11,7 @@ export default function CTA() {
     <section className="py-24 relative overflow-hidden">
       {/* Background with primary brand color and glowing effect */}
       <div className="absolute inset-0 bg-primary z-0" />
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-white/10 blur-[120px] rounded-full pointer-events-none z-0" />
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-background/10 blur-[120px] rounded-full pointer-events-none z-0" />
 
       <div className="container mx-auto px-4 md:px-8 max-w-5xl relative z-10 text-center">
         <motion.h2 
