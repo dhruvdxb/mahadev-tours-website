@@ -5,6 +5,7 @@ import { useRef, useState, useEffect } from "react";
 import { motion, useScroll, useTransform, useInView, useReducedMotion } from "framer-motion";
 import Link from "next/link";
 import Image from "next/image";
+import styles from "./Hero.module.css";
 import {
   MessageCircle,
   ArrowRight,
@@ -79,8 +80,8 @@ export default function Hero() {
               style={{ objectPosition: position }}
               className={`object-cover ${
                 index === slide.current
-                  ? "z-[1] opacity-100 transition-opacity duration-500 motion-reduce:transition-none"
-                  : index === slide.previous ? "opacity-100" : "opacity-0"
+                  ? `${styles.current} ${slide.previous === -1 ? "" : styles.incoming}`
+                  : index === slide.previous ? styles.previous : ""
               }`}
             />
           ))}
