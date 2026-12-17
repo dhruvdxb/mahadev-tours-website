@@ -282,7 +282,7 @@ export default function PackageDetail({ pkg, tourPackages }: {
             <div className="sticky top-28 flex flex-col gap-6">
 
               {/* Pricing & Booking Card */}
-              <div className="bg-card rounded-2xl shadow-xl shadow-sky-950/10 border border-border overflow-hidden">
+              <div className="bg-card rounded-2xl shadow-xl shadow-gray-200/50 border border-border overflow-hidden">
                 {pkg.price.oldPrice && (
                   <div className="bg-muted text-primary-dark text-xs font-bold text-center py-2 flex items-center justify-center gap-1.5 border-b border-border">
                     <UserCheck className="w-4 h-4" /> Save ₹{(pkg.price.oldPrice - pkg.price.startingFrom).toLocaleString("en-IN")}
@@ -415,7 +415,7 @@ export default function PackageDetail({ pkg, tourPackages }: {
                 src={packageGallery[currentImageIndex]}
                 alt={`${pkg.title} Gallery Image ${currentImageIndex + 1}`}
                 fill
-                className="object-contain"
+                style={{ objectFit: "contain" }}
                 sizes="100vw"
                 loading="eager"
               />

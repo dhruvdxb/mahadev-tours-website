@@ -20,7 +20,7 @@ export function PackagePoster({ pkg, sizes, preload = false }: PosterProps) {
           fill
           sizes={sizes}
           preload={preload}
-          className="object-contain"
+          style={{ objectFit: "contain" }}
         />
       </span>
     </span>

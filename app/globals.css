@@ -5,7 +5,7 @@
   --color-brand: #137573;
   --color-primary: #0f766e;
   --color-primary-dark: #0f5e5c;
-  --color-primary-foreground: #f0f9ff;
+  --color-primary-foreground: #ffffff;
   
   --color-secondary: #16A34A;
   --color-secondary-foreground: #ffffff;
@@ -13,13 +13,13 @@
   --color-accent: #F59E0B;
   --color-accent-foreground: #ffffff;
 
-  /* Sky surfaces with blue-gray borders and navy typography. */
-  --color-background: #dff3ff;
-  --color-card: #eaf7ff;
-  --color-muted: #ccecff;
-  --color-border: #acd1e2;
-  --color-foreground: #142f46;
-  --color-muted-foreground: #435c6e;
+  /* White cards on the original light gray page background. */
+  --color-background: #f9fafb;
+  --color-card: #ffffff;
+  --color-muted: #f3f4f6;
+  --color-border: #e5e7eb;
+  --color-foreground: #09090b;
+  --color-muted-foreground: #6b7280;
 }
 
 @layer base {
@@ -32,6 +32,10 @@
     color: var(--color-foreground);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  body > header, body > footer {
+    --color-background: #ffffff;
   }
 
   ::selection {
