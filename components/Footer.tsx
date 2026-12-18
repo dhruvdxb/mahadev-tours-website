@@ -56,7 +56,7 @@ export default function Footer() {
                 <Link href="/contact" className="hover:text-primary-foreground transition-colors underline-offset-4 hover:underline">Contact Us</Link>
               </li>
               <li>
-                <Link href="#" className="hover:text-primary-foreground transition-colors underline-offset-4 hover:underline">Terms & Conditions</Link>
+                <Link href="/terms-and-conditions" className="hover:text-primary-foreground transition-colors underline-offset-4 hover:underline">Terms & Conditions</Link>
               </li>
             </ul>
           </div>
