@@ -1,8 +1,9 @@
 "use client";
 
 import { officeAddress, primary, secondary, whatsapp } from "@/lib/contact";
+import ContactForm from "./ContactForm";
 import { motion } from "framer-motion";
-import { MapPin, Phone, Mail, Clock, Send } from "lucide-react";
+import { MapPin, Phone, Mail, Clock } from "lucide-react";
 
 export default function Contact() {
   return (
@@ -127,48 +128,7 @@ export default function Contact() {
               ></iframe>
             </div>
 
-            {/* Contact Form (Visual) */}
-            <div className="bg-card border border-border p-8 rounded-2xl shadow-sm">
-              <h3 className="text-2xl font-bold text-gray-900 mb-6">Send us a Message</h3>
-              <form className="space-y-5" onSubmit={(e) => e.preventDefault()}>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                  <div className="space-y-2">
-                    <label htmlFor="name" className="text-sm font-semibold text-gray-700">Full Name</label>
-                    <input 
-                      type="text" 
-                      id="name" 
-                      className="w-full px-4 py-3 rounded-xl border border-border bg-background text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all placeholder:text-muted-foreground"
-                      placeholder="Your Name" 
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <label htmlFor="phone" className="text-sm font-semibold text-gray-700">Phone Number</label>
-                    <input 
-                      type="tel" 
-                      id="phone" 
-                      className="w-full px-4 py-3 rounded-xl border border-border bg-background text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all placeholder:text-muted-foreground"
-                      placeholder="+91 00000 00000" 
-                    />
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  <label htmlFor="message" className="text-sm font-semibold text-gray-700">Your Message</label>
-                  <textarea 
-                    id="message" 
-                    rows={4} 
-                    className="w-full px-4 py-3 rounded-xl border border-border bg-background text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all resize-none placeholder:text-muted-foreground"
-                    placeholder="Tell us about your travel plans..."
-                  ></textarea>
-                </div>
-                <button 
-                  type="submit" 
-                  className="w-full sm:w-auto bg-primary text-white px-8 py-3.5 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-primary-dark hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300"
-                >
-                  <Send className="w-4 h-4" />
-                  Send Inquiry
-                </button>
-              </form>
-            </div>
+            <ContactForm />
           </motion.div>
 
         </div>
