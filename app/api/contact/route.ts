@@ -15,16 +15,17 @@ export async function POST(request: Request) {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(enquiry),
-      redirect: "error",
+      redirect: "manual",
       signal: AbortSignal.timeout(10000),
-      cache: "no-store",
     });
     if (result.status === 429) return error("Too many enquiries. Please try again later or call us.", 429);
     if (result.status === 201 && (await result.json() as { ok?: boolean }).ok === true) {
       return Response.json({ ok: true }, { status: 201, headers });
     }
-  } catch {
-    // A timeout is ambiguous. Retrying the same enquiry is safe.
+    console.error("Enquiry service returned an unexpected status", result.status);
+  } catch (cause) {
+    // Don't log the payload, phone number or response body.
+    console.error("Enquiry service request failed", cause instanceof Error ? cause.name : "unknown");
   }
   return error("We couldn’t confirm delivery. Please try again or contact us on WhatsApp.", 503);
 }
