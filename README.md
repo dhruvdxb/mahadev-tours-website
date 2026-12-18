@@ -1,36 +1,80 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Mahadev Tour & Travels
 
-## Getting Started
+[Website](https://mahadev-tours-website.vercel.app) · [Tour packages](https://mahadev-tours-website.vercel.app/packages) · [Our Gallery](https://mahadev-tours-website.vercel.app/gallery) · [Package publishing guide](ADMIN.md)
 
-First, run the development server:
+Mahadev Tour & Travels is a travel agency in Surat, Gujarat. Visitors can compare trips and departure dates, download a branded itinerary PDF, browse vehicles and completed trips, and enquire by form, phone or WhatsApp.
 
-```bash
+This repository contains the public website and its Next.js API routes. The admin dashboards, database and media storage run separately. Editors can publish content without rebuilding the website.
+
+## Manage content
+
+Sign in to the [client dashboard](https://mahadev-tours-client.floralimage128.chatgpt.site) with your assigned account. The website’s `/admin` route opens the separate owner sign-in when configured.
+
+| Admin section | What to do | Where to check |
+| --- | --- | --- |
+| Packages and Departures | Check fares, pickup, itinerary and dates. Save the package as **Ready** with an available departure. | `/packages` and `/packages/<id>` |
+| Vehicles | Update photos, capacity and features. Mark a vehicle as featured to include it on the homepage. | `/vehicles` |
+| Reviews | Manage traveller feedback and choose featured reviews for the homepage. | `/reviews` |
+| Gallery | Publish albums from completed trips. | `/gallery` and the homepage |
+| Enquiries | Read contact form submissions and mark follow-ups as contacted. | Private admin inbox |
+
+### Publish a trip album
+
+1. Open **Gallery → New album**. Enter the trip name and date. Add a destination and highlights if useful.
+2. Select **Add photos & videos**. Each album accepts up to **20 files**, up to **20 MB each**. Use JPG, PNG or WebP photos and H.264 MP4 clips.
+3. Choose **Set cover** or use the arrows to reorder the files. The first item is the cover.
+4. Choose **Save draft** to keep the album private. When ready, confirm permission to share the media and select **Publish album**.
+5. Open `/gallery` in a fresh tab. Check the cover, open the album and play any clips. The homepage shows up to three published albums, newest trip date first.
+
+To hide a published album, choose **Edit album → Unpublish**. This returns it to drafts. Only drafts can be deleted. When no albums are published, the homepage omits the gallery section and the gallery page links to upcoming packages.
+
+## Run locally
+
+Use Node.js 22.13 or newer and npm. Run these commands from the repository root.
+
+```sh
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [localhost:3000](http://localhost:3000). The public pages use the hosted feeds by default. You can browse them without admin credentials.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+**Local and preview builds connect to live services.** Submitting the contact form can create a real enquiry in the client’s inbox. Use the automated tests for validation checks.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Environment variables
 
-## Learn More
+Set local overrides in `.env.local` and deployment values in the Vercel project. Restart the development server after local changes. Redeploy after changing Vercel variables.
 
-To learn more about Next.js, take a look at the following resources:
+| Variable | Behaviour |
+| --- | --- |
+| `MAHADEV_USE_ADMIN` | Leave unset or set to `true` for the public tour catalogue. Only `false` selects the legacy package data. Check dates and fares before using it. This switch affects packages only. |
+| `MAHADEV_ADMIN_URL` | Optional HTTPS origin of the owner dashboard on `*.chatgpt.site`. Use the origin alone. If unset, `/admin` returns 404. |
+| `NEXT_PUBLIC_SITE_URL` | Public origin used in package sharing links, without a trailing slash. Defaults to `https://mahadev-tours-website.vercel.app`. |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The public catalogue needs no token. The old `MAHADEV_CATALOG_TOKEN` is unused. Keep admin passwords and service keys out of this repository.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## How the website gets its data
 
-## Deploy on Vercel
+The site uses Next.js 16 App Router, React 19, TypeScript and Tailwind CSS 4. Vercel hosts the website. The admin service stores album records in D1 and uploaded files in R2.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| Feature | Integration |
+| --- | --- |
+| Tours | [Public catalogue](lib/public-catalogue.ts) reads `/api/catalog`. [Tour mapping](lib/tour-feed.ts) converts published data and routes uploaded photos through `/api/tour-images/<key>`. |
+| Vehicles and reviews | [Showcase](lib/showcase.ts) reads the published entries from `/api/showcase`. |
+| Trip albums | [Gallery feed](lib/gallery.ts) reads `/api/trips` from the client service. The homepage requests `?latest=3`. [The viewer](components/TripGallery.tsx) displays full photos and video controls. |
+| Enquiries | [POST /api/contact](app/api/contact/route.ts) validates the name, phone and message before forwarding those fields to the private inbox. |
+| Itineraries | [Itinerary PDF](components/ItineraryPdf.tsx) calls the [PDF generator](lib/itinerary-pdf.ts), which uses `pdf-lib` in the browser. Visitors can download the file or share it on supported devices. |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+For website edits, update [contact details](lib/contact.ts), [homepage banners](components/Hero.tsx) or [shared cancellation terms](lib/booking-terms.ts). The [terms page](app/terms-and-conditions/page.tsx) and the package FAQ use the same cancellation policy.
+
+## Verify changes
+
+```sh
+node --experimental-strip-types --test tests/*.test.mjs
+npm run lint
+npm run build
+```
+
+On a preview, open a package, select a departure and download its itinerary. Check the dates, fares and WhatsApp destination. Open an album and use the arrow keys or viewer controls to browse it. Check the mobile menu and footer links.
+
+If a tour is missing, check its **Ready** status and available departures in India time, then follow the [catalogue sync instructions](ADMIN.md). If the gallery reports a loading error, check the trips feed. That error is distinct from an empty gallery.
