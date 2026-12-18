@@ -23,6 +23,7 @@ const NAV_ITEMS: NavItem[] = [
   { name: 'Home', href: '/' },
   { name: 'Tour Packages', href: '/packages' },
   { name: 'Vehicles', href: '/vehicles' },
+  { name: 'Gallery', href: '/gallery' },
   { name: 'Reviews', href: '/reviews' },
   { name: 'Contact', href: '/contact' },
 ];
@@ -65,7 +66,7 @@ export default function Navbar() {
           <BrandLogo className="w-[86px] text-white sm:w-[100px]" />
         </Link>
 
-        <nav aria-label="Primary" className="hidden items-center gap-6 lg:flex xl:gap-9">
+        <nav aria-label="Primary" className="hidden items-center gap-5 lg:flex xl:gap-8">
           {NAV_ITEMS.map(({ name, href }) => {
             const current = currentLink(pathname, href);
             return (
