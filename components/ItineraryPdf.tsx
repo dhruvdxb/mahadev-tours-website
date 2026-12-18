@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Download, ExternalLink, FileText, LoaderCircle, Share2, X } from "lucide-react";
 import type { TourPackage } from "@/data/packages";
-import { primary, secondary, officeAddress } from "@/lib/contact";
 import { itineraryArtwork } from "@/lib/itinerary-artwork";
 
 type Pdf = { file: File; url: string; canShare: boolean; incomplete: boolean };
@@ -41,7 +40,7 @@ export default function ItineraryPdf({ pkg, departure, onClose }: {
         itineraryArtwork(pkg, controller.signal),
       ]);
       if (cancelled) return;
-      const bytes = await buildItineraryPdf(pkg, departure, { primary, secondary, officeAddress }, artwork);
+      const bytes = await buildItineraryPdf(pkg, departure, artwork);
       if (cancelled) return;
       const file = new File([new Uint8Array(bytes)], itineraryFilename(pkg, departure), { type: "application/pdf" });
       url = URL.createObjectURL(file);

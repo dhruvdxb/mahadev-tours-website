@@ -1,7 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { PDFDict, PDFDocument, PDFName, PDFString, PageSizes } from "pdf-lib";
-import * as contact from "../lib/contact.ts";
+import { PDFDocument, PageSizes } from "pdf-lib";
 import { buildItineraryPdf, itineraryFilename } from "../lib/itinerary-pdf.ts";
 
 const tour = {
@@ -17,10 +16,10 @@ const tour = {
 };
 
 async function generate(pkg, date = "") {
-  return PDFDocument.load(await buildItineraryPdf(pkg, date, contact, { photos: [] }));
+  return PDFDocument.load(await buildItineraryPdf(pkg, date, { photos: [] }));
 }
 
-test("honours the selected departure and places contact actions on each A4 page", async () => {
+test("honours the selected departure and omits footer links from every A4 page", async () => {
   const date = tour.departureDates[1];
   const pdf = await generate(tour, date);
   assert.equal(pdf.getPageCount(), 2);
@@ -29,13 +28,7 @@ test("honours the selected departure and places contact actions on each A4 page"
   assert.equal(itineraryFilename(tour, date), "Mahadev-Dwarka-Thu-7-Jan-2027-Itinerary.pdf");
   for (const page of pdf.getPages()) {
     assert.deepEqual([page.getWidth(), page.getHeight()], PageSizes.A4);
-    const urls = page.node.Annots().asArray().map(ref => pdf.context.lookup(ref, PDFDict)
-      .lookup(PDFName.of("A"), PDFDict).lookup(PDFName.of("URI"), PDFString).decodeText());
-    assert.deepEqual(urls.slice(0, 2), [contact.primary.href, contact.secondary.href]);
-    const url = new URL(urls[2]);
-    assert.equal(url.origin + url.pathname, contact.primary.whatsapp);
-    assert.ok(url.searchParams.get("text").includes(tour.title + " departing on " + date));
-    assert.ok(!url.searchParams.get("text").includes(tour.departureDates[0]));
+    assert.equal(page.node.Annots()?.size() ?? 0, 0);
   }
 });
 
@@ -51,5 +44,5 @@ test("paginates long descriptions and day details, including unbroken text", asy
     itinerary: [...tour.itinerary, { day: "Day 2", title: "Return", details: "x".repeat(10500) }],
   });
   assert.ok(pdf.getPageCount() >= 6);
-  for (const page of pdf.getPages()) assert.equal(page.node.Annots().size(), 3);
+  for (const page of pdf.getPages()) assert.equal(page.node.Annots()?.size() ?? 0, 0);
 });

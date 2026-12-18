@@ -1,20 +1,18 @@
-import { PDFDocument, PDFName, PDFString, PageSizes, StandardFonts, rgb } from "pdf-lib";
+import { PDFDocument, PageSizes, StandardFonts, rgb } from "pdf-lib";
 import type { PDFPage, PDFFont, PDFImage, RGB } from "pdf-lib";
 import type { TourPackage } from "../data/packages";
 
-type Contacts = Pick<typeof import("./contact"), "officeAddress" | "primary" | "secondary">;
 type Artwork = { logo?: Uint8Array; photos: Uint8Array[] };
 
 const [width, height] = PageSizes.A4;
 const margin = 36;
 const full = width - 2 * margin;
 const top = 102;
-const bottom = height - 102;
+const bottom = height - margin;
 const teal = rgb(0.04, 0.38, 0.37);
 const deep = rgb(0.02, 0.25, 0.26);
 const ink = rgb(0.07, 0.15, 0.22);
 const body = rgb(0.19, 0.26, 0.32);
-const muted = rgb(0.30, 0.39, 0.43);
 const pale = rgb(0.94, 0.97, 0.96);
 const rule = rgb(0.82, 0.88, 0.87);
 const gold = rgb(1, 0.78, 0.42);
@@ -82,7 +80,7 @@ function wrapLines(value: string, maxWidth: number, font: PDFFont, size: number)
 }
 
 export async function buildItineraryPdf(
-  pkg: TourPackage, departure: string, contact: Contacts, artwork: Artwork,
+  pkg: TourPackage, departure: string, artwork: Artwork,
 ) {
   const pdf = await PDFDocument.create();
   const brand = "Mahadev Tour & Travels";
@@ -126,15 +124,6 @@ export async function buildItineraryPdf(
     page.drawImage(image, {
       x: x + (w - fit.width) / 2, y: height - at - (h + fit.height) / 2, ...fit,
     });
-  }
-
-  function link(url: string, x: number, at: number, w: number, h: number) {
-    const action = pdf.context.obj({
-      Type: "Annot", Subtype: "Link", Border: [0, 0, 0],
-      Rect: [x, height - at - h, x + w, height - at],
-      A: { Type: "Action", S: PDFName.of("URI"), URI: PDFString.of(url) },
-    });
-    page.node.addAnnot(pdf.context.register(action));
   }
 
   function newPage(section: string) {
@@ -292,24 +281,6 @@ export async function buildItineraryPdf(
   } else {
     detail("Itinerary", "Contact Mahadev Tour & Travels for the day-by-day plan.");
   }
-
-  const pages = pdf.getPages();
-  const address = wrapLines(contact.officeAddress, full - 68, regular, 9);
-  const message = "Hello, I would like to enquire about " + pkg.title + (departure ? " departing on " + departure : "") + ".";
-  pages.forEach((sheet, index) => {
-    page = sheet;
-    const base = height - 86;
-    box(margin, base, full, 1, rule);
-    line(contact.primary.label, margin, base + 14, 10.5, bold, deep);
-    line(contact.secondary.label, margin + 191, base + 14, 10.5, regular, deep);
-    link(contact.primary.href, margin, base + 8, 175, 23);
-    link(contact.secondary.href, margin + 191, base + 8, 116, 23);
-    box(width - margin - 126, base + 7, 126, 25, teal);
-    line("Enquire on WhatsApp", width - margin - 114, base + 13, 10, bold, white);
-    link(contact.primary.whatsapp + "?text=" + encodeURIComponent(message), width - margin - 126, base + 7, 126, 25);
-    address.forEach((row, i) => line(row, margin, base + 41 + i * 12, 9, regular, muted));
-    line(`${index + 1} / ${pages.length}`, width - margin - 32, base + 45, 10, bold, teal);
-  });
 
   await Promise.all(pending);
   return pdf.save();

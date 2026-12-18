@@ -1,7 +1,7 @@
 "use client";
 
 import ItineraryPdf from "@/components/ItineraryPdf";
-import { officeAddress, primary, secondary, whatsapp } from "@/lib/contact";
+import { whatsapp } from "@/lib/contact";
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -87,7 +87,7 @@ export default function PackageDetail({ pkg, tourPackages }: {
       {pdfOpen && <ItineraryPdf pkg={pkg} departure={departure} onClose={() => setPdfOpen(false)} />}
       <article className="tour-printout hidden print:block">
         <h1 className="text-2xl font-bold">{pkg.title}</h1>
-        <p>Mahadev Tour &amp; Travels · {primary.label} · {secondary.label}</p>
+        <p>Mahadev Tour &amp; Travels</p>
         <p className="my-3">{pkg.location} · {pkg.vehicle} · {pkg.duration}</p>
         <p>{departure}</p>
         {pkg.pickup && <p>Pickup at {pkg.pickup}</p>}
@@ -98,7 +98,6 @@ export default function PackageDetail({ pkg, tourPackages }: {
         {pkg.itinerary?.map(d => <div className="mt-4 break-inside-avoid" key={d.day}>
           <h2 className="font-bold">{d.day} · {d.title}</h2><p>{d.details}</p>
         </div>)}
-        <p className="mt-4">{officeAddress}</p>
       </article>
       <div className="container mx-auto px-4 max-w-6xl print:hidden">
 
