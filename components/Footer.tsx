@@ -50,6 +50,9 @@ export default function Footer() {
                 <Link href="/vehicles" className="hover:text-primary-foreground transition-colors underline-offset-4 hover:underline">Our Vehicles</Link>
               </li>
               <li>
+                <Link href="/gallery" className="hover:text-primary-foreground transition-colors underline-offset-4 hover:underline">Our Gallery</Link>
+              </li>
+              <li>
                 <Link href="/reviews" className="hover:text-primary-foreground transition-colors underline-offset-4 hover:underline">Reviews</Link>
               </li>
               <li>
