@@ -6,6 +6,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { PackageMeta, PackagePoster } from "@/components/PackagePoster";
 import { motion, AnimatePresence } from "framer-motion";
+import { cancellationTerms } from "@/lib/booking-terms";
 import type { TourPackage } from "@/data/packages";
 import {
   Share,
@@ -42,7 +43,7 @@ const generalFaqs = [
   },
   {
     question: "What is your cancellation policy?",
-    answer: "Cancellations made 7 days prior to the departure date are eligible for a full refund of the advance. Closer to the trip date, partial deductions may apply to cover pre-booked arrangements."
+    answer: cancellationTerms.map(({ when, policy }) => `${when} — ${policy}`).join(" ")
   }
 ];
 
@@ -273,6 +274,9 @@ export default function PackageDetail({ pkg, tourPackages }: {
                   </div>
                 ))}
               </div>
+              <Link href="/terms-and-conditions" className="mt-5 inline-flex py-1 text-sm font-semibold text-primary-dark underline underline-offset-4 hover:text-primary">
+                Read the full Terms &amp; Conditions
+              </Link>
             </div>
 
           </div>
