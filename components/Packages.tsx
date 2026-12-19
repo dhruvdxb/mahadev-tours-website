@@ -28,7 +28,7 @@ export default function Packages({ tourPackages, featured }: {
               Upcoming Departures
             </h2>
             <p className="text-muted-foreground text-lg max-w-2xl">
-              Explore our handpicked spiritual journeys and monsoon getaways.
+              Explore our handpicked spiritual journeys and getaways.
             </p>
           </div>
         </div>
