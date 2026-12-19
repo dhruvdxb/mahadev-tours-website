@@ -2,6 +2,7 @@
 
 import ItineraryPdf from "@/components/ItineraryPdf";
 import { whatsapp } from "@/lib/contact";
+import { packageShareUrl } from "@/lib/share-metadata";
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -71,7 +72,7 @@ export default function PackageDetail({ pkg, tourPackages }: {
   const whatsappMessage = encodeURIComponent(`Hello Ajay Patel, I want to enquire about ${pkg.title}${departure ? " departing on " + departure : ""}.`);
   const whatsappLink = `${whatsapp}?text=${whatsappMessage}`;
   const shareTitle = encodeURIComponent(`Check out this ${pkg.duration} trip to ${pkg.location}: ${pkg.title} for just ₹${pkg.price.startingFrom.toLocaleString("en-IN")}!`);
-  const shareUrl = encodeURIComponent(`${process.env.NEXT_PUBLIC_SITE_URL || "https://mahadev-tours-website.vercel.app"}/packages/${pkg.id}`);
+  const shareUrl = encodeURIComponent(packageShareUrl(pkg.id));
 
   // Related Packages Filter
   const relatedPackages = tourPackages

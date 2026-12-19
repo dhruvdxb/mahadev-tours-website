@@ -5,12 +5,14 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import FloatingContact from "@/components/FloatingContact";
 import FloatingWhatsApp from "@/components/FloatingWhatsApp";
+import { shareMetadata } from "@/lib/share-metadata";
 
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "Mahadev Tour & Travels",
   description: "Premium travel experiences and spiritual journeys in Gujarat.",
+  ...shareMetadata(),
 };
 
 export default function RootLayout({
