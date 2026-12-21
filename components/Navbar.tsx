@@ -3,8 +3,9 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ChevronRight, Menu, Phone, X } from 'lucide-react';
+import { ChevronRight, Heart, Menu, Phone, X } from 'lucide-react';
 import { primary, whatsapp } from '@/lib/contact';
+import styles from './Navigation.module.css';
 import BrandLogo from './BrandLogo';
 import WhatsAppIcon from './WhatsAppIcon';
 
@@ -34,7 +35,19 @@ function currentLink(pathname: string, href: string) {
   return undefined;
 }
 
-export default function Navbar() {
+type HomeActions = { savedCount: number; openSaved: () => void };
+
+export default function Navbar({ home }: { home?: HomeActions }) {
+  const header = useRef<HTMLElement>(null);
+  const isHome = Boolean(home);
+  useEffect(() => {
+    if (!isHome) return;
+    const update = () => header.current?.classList.toggle(styles.solid, window.scrollY > 24);
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
+  }, [isHome]);
+
   const pathname = usePathname();
   const drawer = useRef<HTMLDialogElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -56,17 +69,17 @@ export default function Navbar() {
   }, [menuOpen]);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 bg-brand text-primary-foreground shadow-[0_3px_16px_rgba(7,51,50,0.14)]">
-      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-4 lg:px-8">
+    <header ref={header} className={home ? styles.header : "fixed inset-x-0 top-0 z-50 bg-brand text-primary-foreground shadow-[0_3px_16px_rgba(7,51,50,0.14)]"}>
+      <div className={home ? styles.bar : "mx-auto flex h-20 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-4 lg:px-8"}>
         <Link
           href="/"
           aria-label="Mahadev Tour & Travels — Home"
           className="shrink-0 justify-self-start rounded focus-visible:outline-2 focus-visible:outline-offset-2"
         >
-          <BrandLogo className="w-[86px] text-white sm:w-[100px]" />
+          <BrandLogo className="w-[105px] sm:w-[136px]" />
         </Link>
 
-        <nav aria-label="Primary" className="hidden items-center gap-5 lg:flex xl:gap-8">
+        <nav aria-label="Primary" className={home ? styles.nav : "hidden items-center gap-5 lg:flex xl:gap-8"}>
           {NAV_ITEMS.map(({ name, href }) => {
             const current = currentLink(pathname, href);
             return (
@@ -88,14 +101,22 @@ export default function Navbar() {
           })}
         </nav>
 
-        <div className="flex items-center justify-end gap-2 lg:gap-3">
-          <a
-            href={primary.href}
-            aria-label="Call Mahadev Tour & Travels"
-            className="hidden size-11 items-center justify-center rounded-full border border-white/35 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 sm:flex"
-          >
-            <Phone className="size-[18px]" aria-hidden="true" />
-          </a>
+        <div className={home ? styles.quick : "flex items-center justify-end gap-2 lg:gap-3"}>
+          {home ? (
+            <button type="button" className={styles.saved} onClick={home.openSaved} aria-haspopup="dialog"
+              aria-label={`Saved tours, ${home.savedCount}`}>
+              <Heart size={21} />
+              {home.savedCount > 0 && <span>{home.savedCount}</span>}
+            </button>
+          ) : (
+            <a
+              href={primary.href}
+              aria-label="Call Mahadev Tour & Travels"
+              className="hidden size-11 items-center justify-center rounded-full border border-white/35 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 sm:flex"
+            >
+              <Phone className="size-[18px]" aria-hidden="true" />
+            </a>
+          )}
           <a
             href={WHATSAPP_HREF}
             target="_blank"
@@ -135,7 +156,7 @@ export default function Navbar() {
       >
         <div className="flex min-h-full flex-col">
           <div className="flex h-20 shrink-0 items-center justify-between bg-brand px-5 text-white">
-            <BrandLogo className="w-[86px]" />
+            <BrandLogo className="w-[125px]" />
             <button
               type="button"
               aria-label="Close menu"

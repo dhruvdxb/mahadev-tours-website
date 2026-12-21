@@ -1,10 +1,7 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
-import FloatingContact from "@/components/FloatingContact";
-import FloatingWhatsApp from "@/components/FloatingWhatsApp";
+import SiteFrame from "@/components/SiteFrame";
 import { shareMetadata } from "@/lib/share-metadata";
 
 const inter = Inter({ subsets: ["latin"] });
@@ -28,18 +25,7 @@ export default function RootLayout({
       data-scroll-behavior="smooth"
     >
       <body className={inter.className}>
-        <Navbar />
-
-        {/* Your page content */}
-        <div className="min-h-screen">
-          {children}
-        </div>
-
-        <Footer />
-
-        {/* Floating WhatsApp Button */}
-        <FloatingWhatsApp />
-        <FloatingContact />
+        <SiteFrame>{children}</SiteFrame>
       </body>
     </html>
   );
