@@ -11,7 +11,7 @@ export default async function Posts({home=false,page=1}:{home?:boolean;page?:num
   const Heading=home?"h2":"h1";
   const Title=home?"h3":"h2";
   return <section className={home?"bg-white py-16":"min-h-screen bg-background pt-32 pb-28 md:pt-36"}>
-    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div className={home?"mx-auto w-[var(--wrap)] max-w-[1340px]":"mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"}>
       <div className="mb-9 flex flex-wrap items-center justify-between gap-4">
         <Heading className={"font-extrabold tracking-tight text-gray-900 "+(home?"text-3xl md:text-4xl":"text-4xl md:text-5xl")}>{home?"Latest from our blog":"Travel blog"}</Heading>
         {home&&<Link href="/blog" className="font-semibold text-primary-dark hover:underline">View all articles</Link>}

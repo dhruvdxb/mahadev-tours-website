@@ -87,7 +87,7 @@ export default function MediaViewer({ slides, start = 0, close }: {
       if(!video && ["+","=","-","0"].includes(e.key)) magnify(e.key==="0"?1:zoom+(e.key==="-"?-0.5:0.5));
     }}>
     <div className="flex shrink-0 items-center justify-between gap-4 px-4 py-2 sm:px-7 sm:py-4">
-      <div className="min-w-0"><h2 className="truncate text-lg font-bold">{title}</h2>
+      <div className="min-w-0"><div role="heading" aria-level={2} className="truncate text-lg font-bold">{title}</div>
         {caption && <p className="truncate text-sm text-slate-300">{caption}</p>}</div>
       <button className={button} aria-label="Close viewer" onClick={close}><X/></button>
     </div>

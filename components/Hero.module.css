@@ -1,18 +1,73 @@
-.current {
-  z-index: 2;
+.scene {
+  min-height:clamp(560px,44.8vw,746px); display:grid; position:relative; isolation:isolate;
+  background:#102f34; color:white;
 }
-
-.previous {
-  z-index: 1;
+.scenery,.slide,.scene::before { position:absolute; inset:0; z-index:-2; overflow:hidden }
+.slide { opacity:0; transition:opacity .78s ease; z-index:0 }
+.slide[data-active=true] { opacity:1 }
+.slide img { object-fit:cover; object-position:var(--position) }
+/* Leave sky between the temple flag and the navigation. */
+.slide:first-child { --space:clamp(30px,calc(114px - 3.65vw),72px); top:var(--space); overflow:visible }
+.slide:first-child::before {
+  content:""; position:absolute; inset:1px 0 auto; height:16px;
+  background:url('/banners/somnath.webp') center top / 100% auto;
+  transform-origin:center top; transform:scaleY(-5);
 }
-
-@media (prefers-reduced-motion: no-preference) {
-  .incoming {
-    animation: reveal 500ms ease-in-out;
-  }
+.scene::before {
+  content:""; z-index:-1;
+  background:linear-gradient(180deg,#041b21b8,rgba(8,25,31,.11) 27%,transparent 53%,#001c2026 68%,#00161ab8),
+             linear-gradient(90deg,#192220b8,#0f1d1f80 31%,#0b1c2114 63%,transparent 85%);
 }
-
-@keyframes reveal {
-  from { opacity: 0; }
-  to { opacity: 1; }
+.intro,.controls { width:var(--wrap); max-width:1340px; margin-inline:auto }
+.intro { align-self:center; padding:calc(var(--bar) + 32px) 0 calc(var(--lift) + 110px) }
+.kicker,.controls,.place,.pips,.pips button { display:flex; align-items:center }
+.kicker {
+  color:#ffdda0; gap:12px; letter-spacing:.21em; margin-bottom:18px;
+  font-size:.76rem; font-weight:690; text-transform:uppercase;
+}
+.intro h1 { font:400 clamp(4.85rem,6.37vw,7rem)/.993 var(--serif); letter-spacing:-.059em }
+.intro em { color:var(--gold); letter-spacing:-.061em }
+.intro p {
+  margin-top:24px; max-width:452px; font-size:clamp(1.05rem,1.27vw,1.23rem);
+  text-wrap:pretty; line-height:1.55; font-weight:420; text-shadow:0 1px 5px #0005;
+}
+.controls { position:absolute; bottom:calc(var(--lift) + 32px); inset-inline:0; gap:11px }
+.place { gap:7px; font-size:.89rem; font-weight:540; margin-left:auto; margin-right:12px; text-shadow:0 1px 7px #071f26aa }
+.place svg { flex:none }
+.pips { margin-left:-7px }
+.pips button { padding:15px 7px }
+.pips span { background:#ffffff90; width:8px; height:8px; border-radius:12px; transition:width .25s }
+.pips button[aria-pressed=true] span { width:35px; background:var(--gold) }
+.toggle,.step { display:grid; place-items:center; width:44px; height:44px; flex:none; border-radius:50% }
+.step { border:1px solid #ffffff80; backdrop-filter:blur(6px); background:#ffffff0b }
+.step:hover,.toggle:hover { background:#ffffff34 }
+@media(max-width:1023px) {
+  .scene { min-height:552px }
+  .intro h1 { font-size:clamp(4rem,7.9vw,5rem) }
+  .intro p { max-width:373px }
+}
+@media(max-width:800px) {
+  .scene { min-height:568px }
+  .scene::before { background:linear-gradient(180deg,#001b21b0,#0521273b 32%,#001a20ad 77%,#012125b8),linear-gradient(90deg,#021e25a6,#0c19201a 86%) }
+  .slide:first-child { --space:58px }
+  .slide:first-child::before { background-size:max(100%,910px) auto; background-position:88% 0 }
+  .intro p { max-width:335px }
+  .controls { bottom:calc(var(--lift) + 25px) }
+  .place { font-size:.82rem; margin-right:3px }
+}
+@media(max-width:650px) {
+  .scene { min-height:clamp(596px,135vw,670px) }
+  .slide img { object-position:var(--phone) center }
+  .intro { padding:calc(var(--bar) + 24px) 0 calc(var(--lift) + 85px) }
+  .intro h1 { font-size:clamp(2.7rem,12.55vw,4.5rem); line-height:1.065 }
+  .intro p { font-size:1rem; line-height:1.48; max-width:320px; margin-top:20px }
+  .kicker { font-size:.6875rem; letter-spacing:.17em; margin-bottom:16px; gap:9px }
+  .kicker svg { width:28px }
+  .controls { bottom:calc(var(--lift) + 21px); gap:7px }
+  .pips { display:none }
+  .place { order:-1; margin-left:0; margin-right:auto; font-size:.81rem; gap:5px }
+  .step,.toggle { width:39px; height:39px }
+}
+@media(prefers-reduced-motion:reduce) {
+  .slide,.pips span { transition:none }
 }

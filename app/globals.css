@@ -44,15 +44,6 @@
   }
 }
 
-/* The original artwork is a transparent silhouette. Its parent sets the ink. */
-.brand-emblem {
-  display: block;
-  aspect-ratio: 300 / 178;
-  background-color: currentColor;
-  -webkit-mask: url("/mahadevlogo.png") center top / 100% auto no-repeat;
-  mask: url("/mahadevlogo.png") center top / 100% auto no-repeat;
-}
-
 @media print {
   :root {
     --color-background: white;

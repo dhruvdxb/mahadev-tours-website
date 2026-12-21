@@ -23,14 +23,14 @@ function clean<T extends Summary>(p:T):T{
   if(/^\/banners\/[a-z]+\.webp$/.test(p.image))return p;
   throw Error("Invalid cover");
 }
-export async function getSocial(){
+export const getSocial=cache(async function getSocial(){
   try{
     const {links}=await fetchJournal<{links:Links}>({social:"1"});
     const valid={...defaults};
     for(const key of networks)valid[key]=typeof links[key]==="string"&&isProfile(key,links[key])?links[key]:"";
     return valid;
   }catch{return defaults}
-}
+});
 export async function getArticles(page=1,home=false){
   try{
     const {posts,more}=await fetchJournal<{posts:Summary[];more:boolean}>({page:String(page),limit:home?"3":"9"});

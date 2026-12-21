@@ -82,8 +82,8 @@ export default function Reviews({reviews,home=false,unavailable}:{reviews:Review
   const Wrapper=home?"section":"main", Heading=home?"h2":"h1";
   const average=reviews.reduce((sum,r)=>sum+r.rating,0)/reviews.length;
   const control="grid size-11 cursor-pointer place-items-center rounded-full border border-primary/30 bg-white text-primary-dark transition-colors hover:bg-teal-50 disabled:cursor-default disabled:opacity-40";
-  return <Wrapper aria-label="Traveller reviews" className={home?"bg-background py-16":"min-h-screen bg-background pt-32 pb-28 md:pt-36"}>
-    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+  return <Wrapper aria-label="Traveller reviews" className={home?"bg-[#f0f7f5] py-16":"min-h-screen bg-background pt-32 pb-28 md:pt-36"}>
+    <div className={home?"mx-auto w-[var(--wrap)] max-w-[1340px]":"mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"}>
       <div className="mb-7 flex flex-wrap items-center justify-between gap-5">
         <div>
           <Heading className={"font-extrabold tracking-tight "+(home?"text-3xl md:text-4xl":"text-4xl md:text-5xl")}>Traveller reviews</Heading>
