@@ -14,7 +14,6 @@ const deep = rgb(0.02, 0.25, 0.26);
 const ink = rgb(0.07, 0.15, 0.22);
 const body = rgb(0.19, 0.26, 0.32);
 const pale = rgb(0.94, 0.97, 0.96);
-const rule = rgb(0.82, 0.88, 0.87);
 const gold = rgb(1, 0.78, 0.42);
 const white = rgb(1, 1, 1);
 
@@ -77,6 +76,11 @@ function wrapLines(value: string, maxWidth: number, font: PDFFont, size: number)
     if (line) lines.push(line);
   }
   return lines;
+}
+
+export function activitiesForDay(text: string) {
+  return normalize(text).split(/[\n•●▪]+|;\s+|(?<=[!?।])\s+|(?<!\b(?:Mr|Ms|Mrs|Dr|St|No|Rs|Mt|Nr|a\.m|p\.m|[A-Z]|[0-9]{1,2})\.)(?<=\.)\s+(?=[A-Z])/gu)
+    .map(row=>row.trim().replace(/^(?:[-–—*]|\d{1,2}[.)])\s+/,"").trim()).filter(Boolean);
 }
 
 export async function buildItineraryPdf(
@@ -244,39 +248,51 @@ export async function buildItineraryPdf(
 
   const days = pkg.itinerary ?? [];
   if (days.length) {
-    newPage("DAILY ITINERARY");
-    const dayWidth = 72;
-    const x = margin + dayWidth;
-    const textWidth = full - dayWidth;
-    const blocks = days.map(day => ({
-      day: wrapLines(day.day, dayWidth - 12, bold, 10),
-      title: wrapLines(day.title, textWidth, bold, 12.5),
-      details: wrapLines(day.details, textWidth, regular, 10.5),
-    }));
     const section = "DAILY ITINERARY";
+    newPage(section);
     const heading = (departure ? departure + "   /   " : "") + pkg.duration;
     flow(wrapLines(heading, full, bold, 11), margin, 11, 15, bold, teal, section);
-    y += 17;
-    for (const block of blocks) {
-      const labelHeight = Math.max(block.day.length * 13, block.title.length * 16);
-      const total = labelHeight + 9 + block.details.length * 14 + 24;
-      // Avoid splitting a day when it will fit on the next page.
-      ensure(total <= bottom - top ? total : labelHeight + 42, section);
-      box(margin, y, full, 0.7, rule);
-      box(margin, y - 1, 28, 2.5, gold);
-      y += 12;
-      // For very long headings, stack the day label so both can flow across pages.
-      if (labelHeight > bottom - y) {
-        flow(block.day, margin, 10, 13, bold, teal, section);
-        flow(block.title, x, 12.5, 16, bold, ink, section);
-      } else {
-        block.day.forEach((row, i) => line(row, margin, y + i * 13, 10, bold, teal));
-        block.title.forEach((row, i) => line(row, x, y + i * 16, 12.5, bold, ink));
-        y += labelHeight;
+    y += 16;
+    const leading = 15.5;
+    for (const day of days) {
+      const label = wrapLines(day.day.toUpperCase(), 68, bold, 10.5);
+      const title = wrapLines(day.title, full - 104, bold, 13);
+      const activities = activitiesForDay(day.details).map(item => wrapLines(item,full-42,regular,11));
+      const h = Math.max(36, 19 + 16*title.length, 19 + 14*label.length);
+      const total = h + 24 + activities.reduce((sum,item)=>sum+item.length*leading+5,0);
+      // Keep a whole day together if possible, otherwise keep at least the
+      // first activity with its title. Never strand the section introduction.
+      const first = Math.min(3,activities[0]?.length??0)*leading;
+      if (y > top+50) ensure(total<=bottom-top?total:Math.min(h+first+16,100),section);
+      function continuation(){
+        newPage(section);
+        line(day.day+"  /  continued",margin,y,11,bold,teal);
+        y+=23;
       }
-      y += 5;
-      flow(block.details, x, 10.5, 14, regular, body, section);
-      y += 13;
+      if (h+first+12<=bottom-y) {
+        box(margin,y,full,h,pale);
+        box(margin,y,84,h,deep);
+        box(margin,y,3,h,gold);
+        label.forEach((row,i)=>line(row,margin+11,y+(h-label.length*14)/2+i*14,10.5,bold,white));
+        title.forEach((row,i)=>line(row,margin+95,y+(h-title.length*16)/2+i*16,13,bold,deep));
+        y+=h;
+      } else {
+        flow(label,margin,10.5,14,bold,teal,section);
+        flow(title,margin,13,17,bold,deep,section);
+      }
+      y+=10;
+      for(const rows of activities){
+        const space=rows.length*leading;
+        if(y+Math.min(space,leading*2)>bottom || (space<=bottom-top-23 && y+space>bottom && space<bottom-top-h-10)) continuation();
+        rows.forEach((row,i)=>{
+          if(y+leading>bottom) continuation();
+          if(i===0) line("•",margin+12,y-1,13,bold,teal);
+          line(row,margin+28,y,11,regular,body);
+          y+=leading;
+        });
+        y+=5;
+      }
+      y+=14;
     }
   } else {
     detail("Itinerary", "Contact Mahadev Tour & Travels for the day-by-day plan.");

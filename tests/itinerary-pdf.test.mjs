@@ -46,3 +46,9 @@ test("paginates long descriptions and day details, including unbroken text", asy
   assert.ok(pdf.getPageCount() >= 6);
   for (const page of pdf.getPages()) assert.equal(page.node.Annots()?.size() ?? 0, 0);
 });
+
+import { activitiesForDay } from "../lib/itinerary-pdf.ts";
+test("activities respect times, Indian scripts, abbreviations, numbered and bulleted entries",()=>{
+ assert.deepEqual(activitiesForDay("1. Leave at 7.30 a.m. from St. Mary Road. Reach Dwarka.\n• Lunch; Temple visit\r\n- Return"),["Leave at 7.30 a.m. from St. Mary Road.","Reach Dwarka.","Lunch","Temple visit","Return"]);
+ assert.deepEqual(activitiesForDay("દર્શન\n• ભોજન\n"),["દર્શન","ભોજન"]);
+});

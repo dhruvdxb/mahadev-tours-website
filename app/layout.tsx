@@ -1,3 +1,4 @@
+import {getSocial} from "@/lib/journal";
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
   ...shareMetadata(),
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
@@ -35,7 +36,7 @@ export default function RootLayout({
           {children}
         </div>
 
-        <Footer />
+        <Footer links={await getSocial()} />
 
         {/* Floating WhatsApp Button */}
         <FloatingWhatsApp />

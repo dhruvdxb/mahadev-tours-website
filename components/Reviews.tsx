@@ -1,164 +1,117 @@
 "use client";
 
-import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import Link from "next/link";
 import Image from "next/image";
-import { Star, X } from "lucide-react";
-
+import { useEffect, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight, Expand, Star } from "lucide-react";
 import type { Review } from "@/lib/showcase";
+import MediaViewer from "./MediaViewer";
 
-const colours = ["bg-purple-600","bg-green-700","bg-blue-500","bg-slate-800","bg-orange-500","bg-pink-600","bg-teal-600","bg-red-500"];
-const colour = (r: Review) => colours[(r.id - 1) % colours.length];
+const profile = "https://www.google.com/maps/place/MAHADEV+TOUR+AND+TRAVELS/@21.2094019,72.7773896,852m/data=!3m1!1e3!4m6!3m5!1s0x3be04d70f233be9f:0x9c6cca38321ca64b!8m2!3d21.2100477!4d72.7775711!16s%2Fg%2F11n48s133_";
+function Rating({value}:{value:number}){
+  return <span className="inline-flex gap-1" role="img" aria-label={value+" out of 5 stars"}>
+    {[1,2,3,4,5].map(n=><Star key={n} size={18} className={n<=Math.round(value)?"fill-amber-400 text-amber-400":"text-gray-300"}/>)}
+  </span>;
+}
 
-export default function Reviews({ reviews, home = false, unavailable }: {
-  reviews: Review[]; home?: boolean; unavailable?: boolean;
-}) {
-  const [selectedReview, setSelectedReview] = useState<Review | null>(null);
-  if (home && !reviews.length) return null;
-  const Wrapper = home ? "section" : "main";
-  const Heading = home ? "h2" : "h1";
-  return (
-    <Wrapper className={home ? "py-16 bg-background" : "min-h-screen bg-background pt-36 pb-24 relative"}>
-      <div className="container mx-auto px-4 lg:px-8 max-w-7xl">
-        <div className="flex items-center justify-between mb-10">
-          <Heading className="text-3xl md:text-4xl font-extrabold text-foreground tracking-tight">Reviews</Heading>
-          {home && <a href="/reviews" className="text-sm font-bold text-foreground hover:underline">View All</a>}
+function Card({r,open}:{r:Review;open:()=>void}){
+  const [more,setMore]=useState(false);
+  const [failed,setFailed]=useState(false);
+  const [noAvatar,hideAvatar]=useState(false);
+  const [long,setLong]=useState(false);
+  const content=useRef<HTMLParagraphElement>(null);
+  useEffect(()=>{
+    const el=content.current!;
+    const check=()=>{if(!more)setLong(el.scrollHeight>el.clientHeight+1)};
+    const observer=new ResizeObserver(check);
+    observer.observe(el); check();
+    return ()=>observer.disconnect();
+  },[more]);
+  return <article className="flex min-w-0 flex-col overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-sm">
+    <div className="flex items-center gap-4 px-5 pt-6 sm:px-6">
+      <div className="relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-full bg-teal-50 text-xl font-extrabold text-primary-dark">
+        {r.avatar && !noAvatar?<Image src={r.avatar} alt="" unoptimized fill className="object-cover" onError={()=>hideAvatar(true)}/>:
+          r.name.trim().split(/\s+/).slice(0,2).map(word=>word.charAt(0)).join("").toUpperCase()}
+      </div>
+      <div className="min-w-0">
+        <h3 className="text-lg font-bold tracking-tight wrap-anywhere">{r.name}</h3>
+        <p className="text-sm font-medium text-primary-dark wrap-anywhere">{r.tripName}</p>
+      </div>
+    </div>
+    <div className="flex flex-wrap items-center gap-3 px-5 pt-5 sm:px-6">
+      <Rating value={r.rating}/>
+      {r.reviewDate && <time dateTime={r.reviewDate} className="text-sm text-gray-600">{new Date(r.reviewDate).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"})}</time>}
+    </div>
+    <div className="flex-1 px-5 pt-3 pb-5 sm:px-6">
+      <p ref={content} className={"leading-relaxed whitespace-pre-line text-gray-700 wrap-anywhere "+(more?"":"line-clamp-5")}>{r.text}</p>
+      {long && <button aria-expanded={more} onClick={()=>setMore(!more)} className="mt-2 cursor-pointer text-sm font-bold text-primary-dark hover:underline">{more?"Show less":"Read more"}</button>}
+    </div>
+    {r.image && !failed && <button className="group relative m-3 mt-auto aspect-[3/2] cursor-zoom-in overflow-hidden rounded-2xl bg-gray-100" onClick={open}
+      aria-haspopup="dialog" aria-label={"Open trip photo by "+r.name}>
+      <Image fill alt={r.tripName} src={r.image} unoptimized={r.image.startsWith("https://")} sizes="(max-width:720px) 90vw, (max-width:1023px) 45vw, 380px"
+        className="object-cover motion-safe:transition-transform motion-safe:duration-300 group-hover:scale-[1.03]" onError={()=>setFailed(true)}/>
+      <span className="absolute right-3 bottom-3 rounded-full bg-black/65 p-2.5 text-white"><Expand size={18}/></span>
+    </button>}
+  </article>;
+}
+
+export default function Reviews({reviews,home=false,unavailable}:{reviews:Review[];home?:boolean;unavailable?:boolean}){
+  const track=useRef<HTMLDivElement>(null);
+  const [photo,setPhoto]=useState<number|null>(null);
+  const [bounds,setBounds]=useState({left:false,right:false});
+  useEffect(()=>{
+    const el=track.current;
+    if(!el)return;
+    function sync(){
+      if(el)setBounds({left:el.scrollLeft>2,right:el.scrollLeft+el.clientWidth<el.scrollWidth-2});
+    }
+    sync();
+    const observer=new ResizeObserver(sync);
+    observer.observe(el);
+    el.addEventListener("scroll",sync);
+    return ()=>{observer.disconnect();el.removeEventListener("scroll",sync)};
+  },[reviews.length]);
+  function step(dir:number){
+    const el=track.current;
+    if(!el||el.children.length<2)return;
+    const width=el.children[1].getBoundingClientRect().left-el.children[0].getBoundingClientRect().left;
+    el.scrollBy({left:width*dir,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
+  }
+  if(home&&!reviews.length)return null;
+  const photos=reviews.filter(r=>r.image);
+  const Wrapper=home?"section":"main", Heading=home?"h2":"h1";
+  const average=reviews.reduce((sum,r)=>sum+r.rating,0)/reviews.length;
+  const control="grid size-11 cursor-pointer place-items-center rounded-full border border-primary/30 bg-white text-primary-dark transition-colors hover:bg-teal-50 disabled:cursor-default disabled:opacity-40";
+  return <Wrapper aria-label="Traveller reviews" className={home?"bg-background py-16":"min-h-screen bg-background pt-32 pb-28 md:pt-36"}>
+    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="mb-7 flex flex-wrap items-center justify-between gap-5">
+        <div>
+          <Heading className={"font-extrabold tracking-tight "+(home?"text-3xl md:text-4xl":"text-4xl md:text-5xl")}>Traveller reviews</Heading>
+          {reviews.length>0&&<div className="mt-3 flex flex-wrap items-center gap-2.5 text-sm text-gray-600">
+            <strong className="text-xl text-primary-dark">{average.toFixed(1)}</strong><Rating value={average}/><span>{reviews.length} {home?"featured ":""}{reviews.length===1?"review":"reviews"}</span>
+          </div>}
         </div>
-        {!reviews.length && <p className="text-muted-foreground">{unavailable ? "Reviews are temporarily unavailable. Please try again." : "No reviews have been published yet."}</p>}
-
-        {/* Combined Review Cards Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {reviews.map((review, index) => (
-            <motion.div
-              key={review.id}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: Math.min(index, 5) * 0.05 }}
-              className="bg-card rounded-2xl overflow-hidden border border-border shadow-sm hover:shadow-lg transition-all duration-300 flex flex-col h-full"
-            >
-              {/* Top Photo */}
-              {review.image && <div className="relative h-48 w-full bg-muted">
-                <Image
-                  src={review.image}
-                  unoptimized={review.image.startsWith("https://")}
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                  alt={review.tripName}
-                  fill
-                  className="object-cover"
-                />
-              </div>}
-
-              {/* Bottom Content */}
-              <div className="p-5 flex flex-col flex-grow">
-                {/* Star Rating */}
-                <div className="flex gap-1 mb-3">
-                  {[...Array(5)].map((_, i) => (
-                    <Star
-                      key={i}
-                      className={`w-4 h-4 ${i < review.rating ? "text-amber-400 fill-amber-400" : "text-muted-foreground/30 fill-transparent"}`}
-                    />
-                  ))}
-                </div>
-
-                {/* Review Text */}
-                <div className="mb-4 flex-grow">
-                  <p className="text-sm text-foreground leading-relaxed line-clamp-4">
-                    {review.text}
-                  </p>
-                  <button
-                    // Open the modal when clicked
-                    onClick={() => setSelectedReview(review)}
-                    className="text-xs text-muted-foreground font-medium mt-1 hover:text-primary transition-colors"
-                  >
-                    Read more...
-                  </button>
-                </div>
-
-                {/* User Profile Footer */}
-                <div className="flex items-center gap-3 mt-4 pt-4 border-t border-border/40">
-                  <div className={`w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-lg shrink-0 ${colour(review)}`}>
-                    {review.name.slice(0, 1).toUpperCase()}
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-foreground text-sm leading-tight">
-                      {review.name}
-                    </h4>
-                    <p className="text-xs text-muted-foreground mt-0.5">
-                      {review.tripName}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-          ))}
+        <div className="flex items-center gap-3">
+          {home&&<Link href="/reviews" className="mr-2 font-semibold text-primary-dark hover:underline">All reviews</Link>}
+          {(bounds.left||bounds.right)&&<>
+            <button className={control} onClick={()=>step(-1)} disabled={!bounds.left} aria-label="Previous review"><ChevronLeft/></button>
+            <button className={control} onClick={()=>step(1)} disabled={!bounds.right} aria-label="Next review"><ChevronRight/></button>
+          </>}
         </div>
       </div>
-
-      {/* --- MODAL OVERLAY --- */}
-      <AnimatePresence>
-        {selectedReview && (
-          <>
-            {/* Dark Background Backdrop */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setSelectedReview(null)}
-              className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[60] flex items-center justify-center p-4 md:p-6"
-            >
-              {/* Modal Box (Forced Light Theme) */}
-              <motion.div
-                initial={{ opacity: 0, scale: 0.95, y: 20 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.95, y: 20 }}
-                onClick={(e) => e.stopPropagation()}
-                className="bg-card w-full max-w-xl max-h-[85vh] rounded-[2rem] p-6 md:p-8 shadow-2xl relative flex flex-col"
-              >
-                {/* Close Button */}
-                <button
-                  aria-label="Close review"
-                  onClick={() => setSelectedReview(null)}
-                  className="absolute top-6 right-6 text-muted-foreground hover:text-slate-800 transition-colors bg-muted hover:bg-border p-2 rounded-full"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-
-                {/* Modal Header: User Info */}
-                <div className="flex items-center gap-4 mb-6 pr-12">
-                  <div className={`w-14 h-14 rounded-full flex items-center justify-center text-white font-bold text-xl shrink-0 ${colour(selectedReview)}`}>
-                    {selectedReview.name.slice(0, 1).toUpperCase()}
-                  </div>
-                  <div>
-                    <h3 className="font-bold text-slate-900 text-lg leading-tight">
-                      {selectedReview.name}
-                    </h3>
-                    <p className="text-sm text-slate-500">
-                      {selectedReview.tripName}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Modal Stars */}
-                <div className="flex gap-1 mb-4">
-                  {[...Array(5)].map((_, i) => (
-                    <Star
-                      key={i}
-                      className={`w-5 h-5 ${i < selectedReview.rating ? "text-amber-400 fill-amber-400" : "text-slate-200 fill-slate-200"}`}
-                    />
-                  ))}
-                </div>
-
-                {/* Scrollable Full Review Text */}
-                <div className="overflow-y-auto pr-2 custom-scrollbar">
-                  <p className="text-slate-700 leading-relaxed text-[15px]">
-                    {selectedReview.text}
-                  </p>
-                </div>
-              </motion.div>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
-    </Wrapper>
-  );
+      {!reviews.length?<p>{unavailable?"Reviews are temporarily unavailable. Please try again.":"No reviews have been published yet."}</p>:
+        <div ref={track} role="region" aria-roledescription="carousel" aria-label="Customer experiences" tabIndex={0}
+          onKeyDown={e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();step(e.key==="ArrowRight"?1:-1)}}}
+          className="grid auto-cols-[100%] grid-flow-col snap-x snap-mandatory gap-5 overflow-x-auto overscroll-x-contain pb-3 [scrollbar-width:thin] sm:auto-cols-[calc((100%_-_20px)/2)] lg:auto-cols-[calc((100%_-_40px)/3)]">
+          {reviews.map(r=><div key={r.id} className="grid min-w-0 snap-start"><Card r={r} open={()=>setPhoto(photos.indexOf(r))}/></div>)}
+        </div>}
+      <div className="mt-7 text-center">
+        <a href={profile} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center gap-3 rounded-full border border-gray-200 bg-white px-6 py-3 font-semibold text-primary-dark shadow-sm transition-colors hover:border-primary">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21"><path fill="#4285f4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.09-1.92 3.27-4.75 3.27-8.1Z"/><path fill="#34a853" d="M12 23c2.97 0 5.46-.98 7.29-2.65l-3.57-2.77c-.98.66-2.23 1.05-3.72 1.05-2.86 0-5.29-1.93-6.16-4.53H2.15v2.86A11 11 0 0 0 12 23Z"/><path fill="#fbbc05" d="M5.84 14.1a6.6 6.6 0 0 1 0-4.2V7.04H2.15a11 11 0 0 0 0 9.92Z"/><path fill="#ea4335" d="M12 5.37c1.62 0 3.06.56 4.21 1.64l3.15-3.16A10.6 10.6 0 0 0 12 1a11 11 0 0 0-9.85 6.04L5.84 9.9A6.5 6.5 0 0 1 12 5.37Z"/></svg>
+          View All Google Reviews
+        </a>
+      </div>
+      {photo!==null&&<MediaViewer start={photo} close={()=>setPhoto(null)} slides={photos.map(r=>({src:r.image,title:r.tripName,caption:r.name}))}/>}
+    </div>
+  </Wrapper>
 }

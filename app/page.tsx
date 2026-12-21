@@ -1,3 +1,4 @@
+import Posts from "@/components/Posts";
 import TripGallery from "@/components/TripGallery";
 import { getGallery } from "@/lib/gallery";
 import { getShowcase } from "@/lib/showcase";
@@ -24,6 +25,7 @@ export default async function Home() {
       <VehicleRental vehicles={vehicles.filter(v => v.featured)} />
       <TripGallery albums={gallery.albums} home />
       <Reviews reviews={reviews.filter(r => r.featured)} home />
+      <Posts home />
       <CTA />
       <StatsBanner/>
     </>
