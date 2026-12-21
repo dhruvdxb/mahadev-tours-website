@@ -1,72 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
+import MediaViewer from "./MediaViewer";
 import Link from "next/link";
-import { ArrowRight, ChevronLeft, ChevronRight, Film, Images, MapPin, Play, X } from "lucide-react";
+import { ArrowRight, Film, Images, MapPin, Play } from "lucide-react";
 import type { TripAlbum } from "@/lib/gallery";
 
 const isClip = (url: string) => url.endsWith(".mp4");
 const dateLabel = (date: string) => new Date(date).toLocaleDateString("en-IN", {
   day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
 });
-
-function AlbumViewer({ album, close }: { album: TripAlbum; close: () => void }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  const [position, setPosition] = useState(0);
-  const [failed, setFailed] = useState("");
-  const count = album.media.length;
-  const url = album.media[position];
-  const move = (amount: number) => setPosition(n => (n + amount + count) % count);
-
-  useEffect(() => {
-    const dialog = ref.current!;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    dialog.showModal();
-    return () => {
-      dialog.close();
-      document.body.style.overflow = previous;
-    };
-  }, []);
-
-  return (
-    <dialog ref={ref} aria-label={album.title} onCancel={close}
-      onClick={e => { if (e.target === e.currentTarget) close(); }}
-      onKeyDown={e => {
-        if (e.target instanceof HTMLVideoElement) return;
-        if (e.key === "ArrowLeft") move(-1);
-        if (e.key === "ArrowRight") move(1);
-      }}
-      className="fixed inset-0 m-auto w-full max-w-5xl max-h-[95dvh] rounded-2xl bg-[#0b1c20] p-0 text-white shadow-2xl backdrop:bg-black/80 sm:w-[92vw]">
-      <div className="flex items-center justify-between gap-4 px-4 py-3 sm:px-6">
-        <div className="min-w-0">
-          <h2 className="text-lg font-bold wrap-anywhere">{album.title}</h2>
-          <p className="text-sm text-slate-300 wrap-anywhere">{[album.location, dateLabel(album.date)].filter(Boolean).join(" · ")}</p>
-        </div>
-        <button aria-label="Close album" className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full bg-white/10 hover:bg-white/20" onClick={close}><X /></button>
-      </div>
-      <div className="flex h-[min(60dvh,680px)] items-center justify-center bg-black">
-        {failed === url ? <p role="status">This file is unavailable.</p> : isClip(url) ? (
-          <video key={url} src={url} controls playsInline preload="metadata" aria-label={album.title + " video " + (position + 1)}
-            className="size-full object-contain" onError={() => setFailed(url)} />
-        ) : (
-          // Direct URLs let unpublishing revoke access without an image optimisation cache.
-          // eslint-disable-next-line @next/next/no-img-element
-          <img key={url} src={url} alt={album.title + " photo " + (position + 1)}
-            className="size-full object-contain" onError={() => setFailed(url)} />
-        )}
-      </div>
-      <div className="flex items-center justify-center gap-5 px-4 py-3">
-        {count > 1 && <button className="grid size-11 cursor-pointer place-items-center rounded-full bg-white/10 hover:bg-white/20" aria-label="Previous item" onClick={() => move(-1)}><ChevronLeft /></button>}
-        <span aria-live="polite" className="min-w-24 text-center text-sm font-medium tabular-nums">
-          {isClip(url) ? "Video" : "Photo"} {position + 1} of {count}
-        </span>
-        {count > 1 && <button className="grid size-11 cursor-pointer place-items-center rounded-full bg-white/10 hover:bg-white/20" aria-label="Next item" onClick={() => move(1)}><ChevronRight /></button>}
-      </div>
-      {album.description && <p className="mx-auto max-w-3xl px-6 pb-5 text-center text-sm leading-relaxed text-slate-200 whitespace-pre-line wrap-anywhere">{album.description}</p>}
-    </dialog>
-  );
-}
 
 function AlbumCard({ album, open }: { album: TripAlbum; open: () => void }) {
   const [coverFailed, setCoverFailed] = useState(false);
@@ -144,7 +87,10 @@ export default function TripGallery({ albums, home = false, unavailable }: {
             {albums.map(album => <AlbumCard key={album.id} album={album} open={() => setSelected(album)} />)}
           </div>
         ) : <EmptyGallery unavailable={unavailable} />}
-        {selected && <AlbumViewer album={selected} close={() => setSelected(null)} />}
+        {selected && <MediaViewer close={() => setSelected(null)} slides={selected.media.map(src => ({
+          src, title: selected.title, description: selected.description,
+          caption: [selected.location, dateLabel(selected.date)].filter(Boolean).join(" · "),
+        }))} />}
       </div>
     </Wrapper>
   );

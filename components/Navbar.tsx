@@ -26,6 +26,7 @@ const NAV_ITEMS: NavItem[] = [
   { name: 'Vehicles', href: '/vehicles' },
   { name: 'Gallery', href: '/gallery' },
   { name: 'Reviews', href: '/reviews' },
+  { name: 'Blog', href: '/blog' },
   { name: 'Contact', href: '/contact' },
 ];
 
@@ -70,7 +71,7 @@ export default function Navbar({ home }: { home?: HomeActions }) {
 
   return (
     <header ref={header} className={home ? styles.header : "fixed inset-x-0 top-0 z-50 bg-brand text-primary-foreground shadow-[0_3px_16px_rgba(7,51,50,0.14)]"}>
-      <div className={home ? styles.bar : "mx-auto flex h-20 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-4 lg:px-8"}>
+      <div className={home ? styles.bar : "mx-auto flex h-20 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:grid lg:grid-cols-[auto_1fr_auto] lg:gap-4 lg:px-8"}>
         <Link
           href="/"
           aria-label="Mahadev Tour & Travels — Home"
@@ -79,7 +80,7 @@ export default function Navbar({ home }: { home?: HomeActions }) {
           <BrandLogo className="w-[105px] sm:w-[136px]" />
         </Link>
 
-        <nav aria-label="Primary" className={home ? styles.nav : "hidden items-center gap-5 lg:flex xl:gap-8"}>
+        <nav aria-label="Primary" className={home ? styles.nav : "hidden items-center justify-center gap-4 lg:flex xl:gap-8"}>
           {NAV_ITEMS.map(({ name, href }) => {
             const current = currentLink(pathname, href);
             return (

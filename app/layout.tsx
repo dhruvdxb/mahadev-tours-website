@@ -1,3 +1,4 @@
+import { getSocial } from "@/lib/journal";
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
   ...shareMetadata(),
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
@@ -25,7 +26,7 @@ export default function RootLayout({
       data-scroll-behavior="smooth"
     >
       <body className={inter.className}>
-        <SiteFrame>{children}</SiteFrame>
+        <SiteFrame links={await getSocial()}>{children}</SiteFrame>
       </body>
     </html>
   );

@@ -1,9 +1,11 @@
 "use client";
 
-import { useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import Image from "next/image";
+import { useRef, useSyncExternalStore, type ReactNode } from "react";
+import Reviews from "./Reviews";
+import SocialLinks from "./SocialLinks";
+import type { Links } from "@/lib/site-links";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, Heart, Images, Star, X } from "lucide-react";
+import { Heart, X } from "lucide-react";
 import type { Catalogue } from "@/lib/tour-feed";
 import type { Review } from "@/lib/showcase";
 import { officeAddress, primary, secondary, whatsapp } from "@/lib/contact";
@@ -47,44 +49,7 @@ function toggle(id: number) {
   window.dispatchEvent(new Event(changed));
 }
 
-function TravellerReviews({ reviews }: { reviews: Review[] }) {
-  const [index, setIndex] = useState(0);
-  const review = reviews[index % reviews.length];
-  if (!review) return null;
-  const move = (step: number) => setIndex((index + step + reviews.length) % reviews.length);
-  return (
-    <section className={s.reviews} aria-labelledby="reviews-title">
-      <div className={`${s.wrap} ${s.story}`}>
-        <div className={s.photo}>
-          <Image src={review.image || "/banners/madhavpur.webp"} alt={review.tripName} fill
-            unoptimized={review.image.startsWith("https://")} sizes="(max-width:800px) 90vw, 44vw" />
-          <Link href="/gallery"><Images size={19} />View gallery</Link>
-        </div>
-        <div className={s.voice}>
-          <h2 className={s.eyebrow} id="reviews-title">Traveller reviews</h2>
-          <div aria-live="polite">
-            <div className={s.stars} role="img" aria-label={`${review.rating} out of 5 stars`}>
-              {Array.from({ length: review.rating }, (_, i) => <Star key={i} size={18} fill="currentColor" />)}
-            </div>
-            <blockquote>“{review.text}”</blockquote>
-            <div className={s.byline}>
-              <div><strong>{review.name}</strong><p>{review.tripName}</p></div>
-              {reviews.length > 1 && (
-                <div className={s.steps}>
-                  <button aria-label="Previous review" onClick={() => move(-1)}><ChevronLeft /></button>
-                  <button aria-label="Next review" onClick={() => move(1)}><ChevronRight /></button>
-                </div>
-              )}
-            </div>
-          </div>
-          <Link href="/reviews" className={s.all}>All reviews</Link>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function HomeFooter({ openSaved }: { openSaved: () => void }) {
+function HomeFooter({ openSaved, links }: { links: Links; openSaved: () => void }) {
   return (
     <footer className={s.footer}>
       <div className={s.wrap}>
@@ -92,6 +57,7 @@ function HomeFooter({ openSaved }: { openSaved: () => void }) {
           <div>
             <Link href="/"><BrandLogo className="w-[184px]" /></Link>
             <p>Surat, Gujarat</p>
+            <SocialLinks links={links} />
           </div>
           <div>
             <h3>Explore</h3>
@@ -99,6 +65,7 @@ function HomeFooter({ openSaved }: { openSaved: () => void }) {
             <Link href="/vehicles">Vehicles</Link>
             <Link href="/gallery">Gallery</Link>
             <Link href="/reviews">Reviews</Link>
+            <Link href="/blog">Blog</Link>
             <button onClick={openSaved} aria-haspopup="dialog">Saved tours</button>
           </div>
           <div>
@@ -122,8 +89,8 @@ function HomeFooter({ openSaved }: { openSaved: () => void }) {
   );
 }
 
-export default function Home({ catalogue, reviews, children }: {
-  catalogue: Catalogue & { unavailable?: boolean }; reviews: Review[]; children: ReactNode;
+export default function Home({ catalogue, reviews, links, children }: {
+  catalogue: Catalogue & { unavailable?: boolean }; reviews: Review[]; links: Links; children: ReactNode;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const ids = parseSaved(useSyncExternalStore(subscribe, readSaved, () => null));
@@ -138,10 +105,10 @@ export default function Home({ catalogue, reviews, children }: {
         <Hero />
         <Packages tourPackages={catalogue.packages} featured={catalogue.featured}
           unavailable={catalogue.unavailable} saved={ids} toggle={toggle} />
-        <TravellerReviews reviews={reviews} />
+        <Reviews home reviews={reviews} />
         {children}
       </main>
-      <HomeFooter openSaved={openSaved} />
+      <HomeFooter links={links} openSaved={openSaved} />
       <dialog ref={dialog} className={s.saved} aria-labelledby="saved-title"
         onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
         <div>

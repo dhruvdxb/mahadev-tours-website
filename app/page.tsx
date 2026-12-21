@@ -2,6 +2,8 @@ import { Fraunces } from "next/font/google";
 import { getGallery } from "@/lib/gallery";
 import { getShowcase } from "@/lib/showcase";
 import { getTours } from "@/lib/get-tours";
+import { getSocial } from "@/lib/journal";
+import Posts from "@/components/Posts";
 import Home from "@/components/Home";
 import TripGallery from "@/components/TripGallery";
 import VehicleRental from "@/components/VehicleRental";
@@ -17,14 +19,15 @@ const fraunces = Fraunces({
 });
 
 export default async function HomePage() {
-  const [catalogue, { vehicles, reviews }, gallery] = await Promise.all([
-    getTours(), getShowcase(), getGallery(true),
+  const [catalogue, { vehicles, reviews }, gallery, links] = await Promise.all([
+    getTours(), getShowcase(), getGallery(true), getSocial(),
   ]);
   return (
     <div className={`${fraunces.variable} ${s.home}`}>
-      <Home catalogue={catalogue} reviews={reviews.filter(r => r.featured)}>
+      <Home links={links} catalogue={catalogue} reviews={reviews.filter(r => r.featured)}>
         <VehicleRental vehicles={vehicles.filter(v => v.featured)} />
         <TripGallery albums={gallery.albums} home />
+        <Posts home />
         <Services />
         <StatsBanner />
         <CTA />

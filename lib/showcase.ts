@@ -2,7 +2,7 @@ type Entry = { id: number; name: string; image: string; featured: boolean };
 export type Vehicle = Entry & {
   capacity: string; description: string; features: string[]; badge: string; recommended: string;
 };
-export type Review = Entry & { tripName: string; rating: number; text: string };
+export type Review = Entry & { avatar?: string; reviewDate?: string; tripName: string; rating: number; text: string };
 type Showcase = { vehicles: Vehicle[]; reviews: Review[]; unavailable?: boolean };
 const origin = "https://mahadev-tours-client.floralimage128.chatgpt.site";
 
@@ -36,7 +36,13 @@ export async function getShowcase(): Promise<Showcase> {
       reviews: reviews.map(r => {
         if (!Number.isInteger(r.rating) || r.rating < 1 || r.rating > 5 ||
             typeof r.text !== "string" || typeof r.tripName !== "string") throw new Error("Invalid review");
-        return withPhoto(r);
+        const review = withPhoto(r);
+        if (review.avatar) {
+          if (/^\/api\/showcase\/[a-f0-9-]{36}\.webp$/.test(review.avatar)) review.avatar = origin + review.avatar;
+          else delete review.avatar;
+        }
+        if (review.reviewDate && !/^\d{4}-\d{2}-\d{2}$/.test(review.reviewDate)) delete review.reviewDate;
+        return review;
       }),
     };
   } catch (e) {

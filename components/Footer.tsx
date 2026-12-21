@@ -1,11 +1,13 @@
 "use client";
 
 import { officeAddress, primary, secondary } from "@/lib/contact";
+import SocialLinks from "./SocialLinks";
+import type { Links } from "@/lib/site-links";
 import Link from "next/link";
 import BrandLogo from "./BrandLogo";
 import { MapPin, Phone } from "lucide-react";
 
-export default function Footer() {
+export default function Footer({links}:{links:Links}) {
   const currentYear = new Date().getFullYear();
 
   return (
@@ -34,6 +36,7 @@ export default function Footer() {
                 </div>
               </div>
             </div>
+            <SocialLinks links={links}/>
           </div>
 
           {/* Column 2: Explore (Quick Links) */}
@@ -51,6 +54,9 @@ export default function Footer() {
               </li>
               <li>
                 <Link href="/gallery" className="hover:text-primary-foreground transition-colors underline-offset-4 hover:underline">Our Gallery</Link>
+              </li>
+              <li>
+                <Link href="/blog" className="hover:underline">Blog</Link>
               </li>
               <li>
                 <Link href="/reviews" className="hover:text-primary-foreground transition-colors underline-offset-4 hover:underline">Reviews</Link>
