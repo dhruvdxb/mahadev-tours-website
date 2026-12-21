@@ -1,141 +1,142 @@
 "use client";
 
-import { whatsapp } from "@/lib/contact";
-import { motion } from "framer-motion";
-import { Calendar, Bus, Utensils, Info, ArrowRight } from "lucide-react";
+import { useRef, useState } from "react";
+import { CalendarDays, ChevronDown, Clock3, Compass, Heart, MapPin, Search, type LucideIcon } from "lucide-react";
 import Link from "next/link";
-import { PackageMeta, PackagePoster } from "@/components/PackagePoster";
+import Image from "next/image";
 import type { TourPackage } from "@/data/packages";
+import { destinationName, landscape, popularTours, tourResults, tripLength, type Filters } from "@/lib/home-tours";
+import { whatsapp } from "@/lib/contact";
+import s from "./Packages.module.css";
+import h from "./Home.module.css";
 
-export default function Packages({ tourPackages, featured }: {
-  tourPackages: TourPackage[];
-  featured: number[];
+function Choice({ name, label, prompt, icon: Icon, values }: {
+  name: keyof Filters; label: string; prompt: string; icon: LucideIcon; values: string[];
 }) {
-  const displayedPackages = [
-    ...featured.flatMap(id => tourPackages.filter(t => t.id === id)),
-    ...tourPackages.filter(t => !featured.includes(t.id)),
-  ].slice(0, 3);
-  if (!displayedPackages.length) return null;
+  const options = [...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
+  return (
+    <label className={s.choice}>
+      <Icon size={25} strokeWidth={1.75} aria-hidden="true" />
+      <span>{label}</span>
+      <select name={name} aria-label={label} defaultValue="">
+        <option value="">{prompt}</option>
+        {options.map(value => <option key={value} value={value}>{value}</option>)}
+      </select>
+      <ChevronDown size={17} aria-hidden="true" />
+    </label>
+  );
+}
+
+function TourCard({ tour, saved, toggle }: { tour: TourPackage; saved: boolean; toggle: () => void }) {
+  const photo = landscape(tour.title);
+  return (
+    <article className={s.trip}>
+      <div className={s.pic} data-poster={!photo}>
+        <Image alt="" src={photo ?? tour.image} unoptimized fill sizes="(max-width:650px) 90vw, 33vw" />
+        <span className={s.meta}><Clock3 size={15} />{tripLength(tour.duration)}</span>
+        <button className={s.heart} onClick={toggle} aria-label={`Save tour, ${tour.title}`} aria-pressed={saved}>
+          <Heart size={19} fill={saved ? "currentColor" : "none"} />
+        </button>
+      </div>
+      <div className={s.body}>
+        <div className={s.location}><MapPin size={15} />{destinationName(tour.location)}</div>
+        <h3><Link href={`/packages/${tour.id}`}>{tour.title}</Link></h3>
+        {tour.departureDates?.length ? (
+          <div className={s.date}><CalendarDays size={15} />{tour.departureDates[0]}</div>
+        ) : null}
+        <div className={s.price}>
+          <span>From <strong>₹{tour.price.startingFrom.toLocaleString("en-IN")}</strong> / person</span>
+          <span>View itinerary</span>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+type Props = {
+  tourPackages: TourPackage[]; featured: number[]; unavailable?: boolean;
+  saved: number[]; toggle: (id: number) => void;
+};
+
+export default function Packages({ tourPackages, featured, unavailable, saved, toggle }: Props) {
+  const form = useRef<HTMLFormElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const [search, setSearch] = useState<Filters | null>(null);
+  const tours = search ? tourResults(tourPackages, search) : popularTours(tourPackages, featured);
+  const filtered = search && Object.values(search).some(Boolean);
+
+  function showResults(filters: Filters | null) {
+    setSearch(filters);
+    requestAnimationFrame(() => {
+      heading.current?.focus({ preventScroll: true });
+      heading.current?.scrollIntoView({ block: "start" });
+    });
+  }
+
+  function reset() {
+    form.current?.reset();
+    showResults(null);
+  }
+
+  if (!tourPackages.length) return (
+    <section id="tours" className={`${h.wrap} ${s.empty}`} role="status">
+      <h2>{unavailable ? "Tours are temporarily unavailable" : "New departures are coming soon"}</h2>
+      <p>Contact our team for the latest dates and fares.</p>
+      <a className={h.action} href={whatsapp}>Ask on WhatsApp</a>
+      {unavailable && <button className={h.all} onClick={() => window.location.reload()}>Try again</button>}
+    </section>
+  );
 
   return (
-    <section className="py-24 bg-background">
-      <div className="container mx-auto px-4 md:px-8 max-w-7xl">
-        
-        {/* Section Header */}
-        <div className="flex flex-col md:flex-row justify-between items-end mb-12 gap-6">
+    <div className={h.wrap} id="tours">
+      <form ref={form} role="search" aria-label="Find your tour" className={s.finder}
+        onSubmit={event => {
+          event.preventDefault();
+          const data = new FormData(event.currentTarget);
+          showResults({
+            destination: String(data.get("destination")),
+            category: String(data.get("category")),
+            duration: String(data.get("duration")),
+          });
+        }}>
+        <Choice name="destination" label="Destination" prompt="All destinations" icon={MapPin}
+          values={tourPackages.map(tour => destinationName(tour.location))} />
+        <Choice name="category" label="Tour type" prompt="All tour types" icon={Compass}
+          values={tourPackages.flatMap(tour => tour.categories)} />
+        <Choice name="duration" label="Duration" prompt="Any duration" icon={Clock3}
+          values={tourPackages.map(tour => tripLength(tour.duration))} />
+        <button type="submit" className={h.action}><Search size={21} />Find tours</button>
+      </form>
+      <section className={s.picks} aria-labelledby="results">
+        <div className={h.headline}>
           <div>
-            <h2 className="text-3xl md:text-5xl font-extrabold tracking-tight text-gray-900 mb-4">
-              Upcoming Departures
+            <p className={h.eyebrow}>{filtered ? "Search results" : "Plan your trip"}</p>
+            <h2 id="results" ref={heading} tabIndex={-1} aria-live="polite">
+              {filtered ? `${tours.length} tour${tours.length === 1 ? "" : "s"} found` : search ? "All tours" : "Popular tours"}
             </h2>
-            <p className="text-muted-foreground text-lg max-w-2xl">
-              Explore our handpicked spiritual journeys and getaways.
-            </p>
           </div>
+          {search ? <button className={h.all} onClick={reset}>{filtered ? "Clear filters" : "Show fewer"}</button>
+            : <button className={h.all} onClick={() => {
+              form.current?.reset();
+              showResults({ destination: "", category: "", duration: "" });
+            }}>View all tours</button>}
         </div>
-
-        {/* Dynamic Grid: Maps through the 3 specific packages */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {displayedPackages.map((pkg, index) => {
-            const whatsappMessage = encodeURIComponent(`Hello Ajay Patel, I want to enquire about ${pkg.title}${pkg.departureDates?.length === 1 ? " departing on " + pkg.departureDates[0] : ""}.`);
-            const whatsappLink = `${whatsapp}?text=${whatsappMessage}`;
-
-            return (
-              <motion.div
-                key={pkg.id}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: index * 0.05 }}
-                className="group bg-card rounded-[2rem] border border-border overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col h-full"
-              >
-                <Link href={`/packages/${pkg.id}`} className="block shrink-0">
-                  <PackagePoster pkg={pkg} sizes="(min-width: 1280px) 360px, (min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw" />
-                </Link>
-
-                <div className="flex flex-grow flex-col px-6 pb-6 pt-4">
-                  <PackageMeta pkg={pkg} />
-                  {/* Title (Forced to min-height so 1-line titles match 2-line titles) */}
-                  <h3 className="text-xl font-bold text-gray-900 leading-tight mb-3 group-hover:text-primary transition-colors line-clamp-2 min-h-[3.5rem] shrink-0">
-                    <Link href={`/packages/${pkg.id}`}>{pkg.title}</Link>
-                  </h3>
-
-                  {/* Optional Description (Forced to 2 lines max) */}
-                  {pkg.description && (
-                    <p className="text-sm text-muted-foreground mb-4 line-clamp-2 shrink-0">
-                      {pkg.description}
-                    </p>
-                  )}
-
-                  {/* Details List */}
-                  <div className="space-y-2.5 mb-6 bg-background/80 p-4 rounded-2xl border border-border shrink-0">
-                    <div className="flex items-start gap-2.5 text-sm text-gray-700">
-                      <Calendar className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-                      <span className="font-medium line-clamp-1" title={pkg.departureDates?.join(", ")}>
-                        {pkg.departureDates?.join(", ") || "Contact for dates"}
-                      </span>
-                    </div>
-                    
-                    <div className="flex items-start gap-2.5 text-sm text-gray-700">
-                      <Bus className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-                      <span className="line-clamp-1">{pkg.vehicle}</span>
-                    </div>
-                    
-                    <div className="flex items-start gap-2.5 text-sm text-gray-700">
-                      <Utensils className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-                      <span className="line-clamp-1" title={pkg.inclusions.join(", ")}>{pkg.inclusions.join(", ")}</span>
-                    </div>
-
-                    {/* Optional Notes */}
-                    {pkg.notes && (
-                      <div className="flex items-start gap-2.5 text-xs text-muted-foreground pt-1">
-                        <Info className="w-4 h-4 shrink-0" />
-                        <span className="italic line-clamp-1" title={pkg.notes}>{pkg.notes}</span>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Pricing and CTA (Forced to bottom, properly aligned) */}
-                  <div className="mt-auto pt-2 flex items-center justify-between gap-3">
-                    <div className="min-w-0 flex-1">
-                      <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold mb-0.5">
-                        Starting From
-                      </p>
-                      <p className="text-2xl font-black text-primary">
-                        ₹{pkg.price.startingFrom.toLocaleString("en-IN")}
-                      </p>
-                      {/* Truncated price details so it stays on one line */}
-                      <p className="text-xs text-muted-foreground font-medium mt-0.5 truncate pr-2" title={pkg.price.details}>
-                        {pkg.price.details}
-                      </p>
-                    </div>
-
-                    <Link
-                      href={whatsappLink}
-                      target="_blank"
-                      className="shrink-0 bg-primary text-white px-5 py-3 rounded-xl text-sm font-bold shadow-md hover:bg-primary-dark transition-colors whitespace-nowrap"
-                    >
-                      Book on WhatsApp
-                    </Link>
-                  </div>
-
-                </div>
-              </motion.div>
-            );
-          })}
-        </div>
-
-        {/* View All Packages Button */}
-        <div className="mt-16 flex justify-center">
-          <Link
-            href="/packages"
-            className="group flex items-center gap-2 bg-transparent border-2 border-primary text-primary px-8 py-3.5 rounded-full text-base font-bold hover:bg-primary hover:text-white transition-all duration-300 hover:scale-105"
-          >
-            View All Packages
-            <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-          </Link>
-        </div>
-
-      </div>
-    </section>
+        {tours.length ? (
+          <div className={s.cards}>
+            {tours.map(t => <TourCard key={t.id} tour={t} saved={saved.includes(t.id)} toggle={() => toggle(t.id)} />)}
+          </div>
+        ) : (
+          <div className={s.empty}>
+            <h3>No tours match these filters</h3>
+            <p>Try a different destination or trip length.</p>
+            <button className={h.action} onClick={() => {
+              form.current?.reset();
+              setSearch(null);
+              form.current?.querySelector("select")?.focus();
+            }}>Start again</button>
+          </div>
+        )}
+      </section>
+    </div>
   );
 }
