@@ -8,10 +8,10 @@ import { MapPin, Phone, Mail, Clock } from "lucide-react";
 export default function Contact() {
   return (
     <div className="min-h-screen bg-background pt-36 pb-16">
-      <div className="container mx-auto px-4 md:px-8 max-w-7xl">
+      <div className="page-wrap">
         
         {/* Page Header */}
-        <div className="text-center max-w-2xl mx-auto mb-16">
+        <div className="page-intro"><p className="page-kicker">Plan your journey</p>
           <motion.h1 
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -39,7 +39,7 @@ export default function Contact() {
             className="lg:col-span-1 space-y-6"
           >
             {/* Address Card */}
-            <div className="bg-card border border-border p-6 rounded-2xl shadow-sm flex items-start gap-4 hover:shadow-md transition-shadow group">
+            <div className="editorial-card bg-card border border-border p-6 rounded-2xl shadow-sm flex items-start gap-4 hover:shadow-md transition-shadow group">
               <div className="bg-muted p-3 rounded-xl text-primary shrink-0 group-hover:bg-primary group-hover:text-white transition-colors">
                 <MapPin className="w-6 h-6" />
               </div>
@@ -52,7 +52,7 @@ export default function Contact() {
             </div>
 
             {/* Phone Card */}
-            <div className="bg-card border border-border p-6 rounded-2xl shadow-sm flex items-start gap-4 hover:shadow-md transition-shadow group">
+            <div className="editorial-card bg-card border border-border p-6 rounded-2xl shadow-sm flex items-start gap-4 hover:shadow-md transition-shadow group">
               <div className="bg-muted p-3 rounded-xl text-primary shrink-0 group-hover:bg-primary group-hover:text-white transition-colors">
                 <Phone className="w-6 h-6" />
               </div>
@@ -74,7 +74,7 @@ export default function Contact() {
             </div>
 
             {/* Email Card (FIXED: Reduced font size so whole email fits on one line without truncation) */}
-            <div className="bg-card border border-border p-6 rounded-2xl shadow-sm flex items-start gap-4 hover:shadow-md transition-shadow group">
+            <div className="editorial-card bg-card border border-border p-6 rounded-2xl shadow-sm flex items-start gap-4 hover:shadow-md transition-shadow group">
               <div className="bg-muted p-3 rounded-xl text-primary shrink-0 group-hover:bg-primary group-hover:text-white transition-colors">
                 <Mail className="w-6 h-6" />
               </div>
@@ -83,7 +83,7 @@ export default function Contact() {
                 <p className="text-muted-foreground text-sm mb-2">Drop us a line anytime.</p>
                 <a 
                   href="mailto:mahadevtourandtravels.surat@gmail.com" 
-                  className="text-primary font-bold hover:underline text-xs sm:text-[13px] block whitespace-nowrap"
+                  className="text-primary font-bold hover:underline text-xs sm:text-[13px] block wrap-anywhere"
                 >
                   mahadevtourandtravels.surat@gmail.com
                 </a>
@@ -91,7 +91,7 @@ export default function Contact() {
             </div>
 
             {/* Business Hours Card */}
-            <div className="bg-card border border-border p-6 rounded-2xl shadow-sm flex items-start gap-4 hover:shadow-md transition-shadow group">
+            <div className="editorial-card bg-card border border-border p-6 rounded-2xl shadow-sm flex items-start gap-4 hover:shadow-md transition-shadow group">
               <div className="bg-muted p-3 rounded-xl text-primary shrink-0 group-hover:bg-primary group-hover:text-white transition-colors">
                 <Clock className="w-6 h-6" />
               </div>
