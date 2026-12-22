@@ -1,5 +1,4 @@
 import { pageSeo } from "@/lib/seo";
-import FaqList from "@/components/FaqList";
 import { getGallery } from "@/lib/gallery";
 import { getShowcase } from "@/lib/showcase";
 import { getTours } from "@/lib/get-tours";
@@ -28,7 +27,6 @@ export default async function HomePage() {
         <Posts home />
         <Services />
         <StatsBanner />
-        <section className={`${s.wrap} py-12 md:py-16`}><p className={s.eyebrow}>Before you travel</p><h2 className="mb-6">Frequently asked questions</h2><FaqList /></section>
         <CTA />
       </Home>
     </div>
