@@ -22,6 +22,7 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   { name: 'Home', href: '/' },
+  { name: 'About', href: '/about' },
   { name: 'Tour Packages', href: '/packages' },
   { name: 'Vehicles', href: '/vehicles' },
   { name: 'Gallery', href: '/gallery' },
@@ -80,7 +81,7 @@ export default function Navbar({ home }: { home?: HomeActions }) {
           <BrandLogo className="w-[105px] sm:w-[136px]" />
         </Link>
 
-        <nav aria-label="Primary" className={home ? styles.nav : "hidden items-center justify-center gap-4 lg:flex xl:gap-8"}>
+        <nav aria-label="Primary" className={home ? styles.nav : "hidden items-center justify-center gap-3 lg:flex xl:gap-5"}>
           {NAV_ITEMS.map(({ name, href }) => {
             const current = currentLink(pathname, href);
             return (
@@ -88,7 +89,7 @@ export default function Navbar({ home }: { home?: HomeActions }) {
                 key={href}
                 href={href}
                 aria-current={current}
-                className="group relative inline-flex h-12 items-center whitespace-nowrap rounded-sm text-[15px] font-medium focus-visible:outline-2 focus-visible:outline-offset-4"
+                className="group relative inline-flex h-12 items-center whitespace-nowrap rounded-sm text-[14px] font-medium focus-visible:outline-2 focus-visible:outline-offset-4"
               >
                 {name}
                 <span
@@ -180,6 +181,7 @@ export default function Navbar({ home }: { home?: HomeActions }) {
                 <ChevronRight className="size-4" aria-hidden="true" />
               </Link>
             ))}
+            <Link href="/faq" onNavigate={() => drawer.current?.close()} className="flex items-center justify-between rounded-xl px-4 py-3.5 text-base font-medium hover:bg-muted">FAQs <ChevronRight className="size-4" /></Link>
           </nav>
           <div className="mt-auto flex flex-col gap-3 border-t border-border p-5">
             <a href={primary.href} className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border px-2 text-center text-sm font-medium text-primary-dark">

@@ -23,6 +23,8 @@ export default function Footer({ openSaved, links }: { links: Links; openSaved?:
             <Link href="/gallery">Gallery</Link>
             <Link href="/reviews">Reviews</Link>
             <Link href="/blog">Blog</Link>
+            <Link href="/about">About us</Link>
+            <Link href="/faq">FAQs</Link>
             {openSaved ? <button onClick={openSaved} aria-haspopup="dialog">Saved tours</button> : <Link href="/#saved-tours">Saved tours</Link>}
           </div>
           <div>
