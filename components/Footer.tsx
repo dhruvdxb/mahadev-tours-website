@@ -14,7 +14,6 @@ export default function Footer({ openSaved, links }: { links: Links; openSaved?:
         <div className={s.columns}>
           <div>
             <Link href="/"><BrandLogo className="w-[184px]" /></Link>
-            <p>Surat, Gujarat</p>
             <SocialLinks links={links} />
           </div>
           <div>
