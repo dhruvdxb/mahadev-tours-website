@@ -60,7 +60,7 @@ export default function PackageDetail({ pkg, tourPackages }: {
   const [expandedFaq, setExpandedFaq] = useState<number | null>(0);
   const [isGalleryOpen, setIsGalleryOpen] = useState(false);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
-  const packageGallery = pkg.gallery || [pkg.image];
+  const packageGallery = pkg.gallery?.length ? pkg.gallery : [pkg.image];
 
   // Helper Functions
   const toggleDay = (day: string) => setExpandedDay(expandedDay === day ? null : day);
@@ -101,7 +101,7 @@ export default function PackageDetail({ pkg, tourPackages }: {
           <h2 className="font-bold">{d.day} · {d.title}</h2><p>{d.details}</p>
         </div>)}
       </article>
-      <div className="container mx-auto px-4 max-w-6xl print:hidden">
+      <div className="page-wrap print:hidden">
 
         {/* Top Navigation Tabs */}
         <div className="flex gap-6 border-b border-border mb-8 pb-4 text-sm font-semibold text-muted-foreground overflow-x-auto whitespace-nowrap">
@@ -115,7 +115,7 @@ export default function PackageDetail({ pkg, tourPackages }: {
         <div className="flex flex-col lg:flex-row gap-8">
 
           {/* LEFT COLUMN - Main Content */}
-          <div className="w-full lg:w-2/3 flex flex-col gap-6">
+          <div className="w-full min-w-0 lg:flex-[2] flex flex-col gap-6">
 
             <button
               type="button"
@@ -130,7 +130,7 @@ export default function PackageDetail({ pkg, tourPackages }: {
             </button>
 
             {/* Header Card */}
-            <div className="bg-card rounded-2xl p-6 md:p-8 shadow-sm border border-border">
+            <div className="editorial-card bg-card rounded-2xl p-6 md:p-8 shadow-sm border border-border">
               <div className="flex items-center gap-2 mb-3">
                 <span className="bg-muted text-gray-600 text-xs font-bold px-2 py-1 rounded">
                   {pkg.categories[0]}
@@ -144,7 +144,7 @@ export default function PackageDetail({ pkg, tourPackages }: {
               </h1>
 
               <div className="flex flex-wrap items-center justify-between gap-4">
-                <div className="flex items-center gap-4 text-sm text-gray-600">
+                <div className="flex flex-wrap items-center gap-4 text-sm text-gray-600">
                   <span className="flex items-center gap-1.5 bg-background border border-border px-3 py-1.5 rounded-lg">
                     <Map className="w-4 h-4 text-primary" /> {pkg.location}
                   </span>
@@ -170,9 +170,10 @@ export default function PackageDetail({ pkg, tourPackages }: {
               </div>
             </div>
 
-            <section id="dates" className="scroll-mt-28 bg-card rounded-2xl p-6 md:p-8 shadow-sm border border-border">
+            <section id="dates" className="scroll-mt-28 editorial-card bg-card rounded-2xl p-6 md:p-8 shadow-sm border border-border">
               {pkg.description && <p className="mb-5 text-gray-700">{pkg.description}</p>}
               <h2 className="text-xl font-bold mb-4">Departure dates</h2>
+              {!pkg.departureDates?.length && <p className="mb-3 text-muted-foreground">Contact us for upcoming departure dates.</p>}
               <div className="flex flex-wrap gap-2">
                 {pkg.departureDates?.map(date => (
                   <button key={date} aria-pressed={departure === date} onClick={() => setDeparture(date)}
@@ -186,8 +187,8 @@ export default function PackageDetail({ pkg, tourPackages }: {
             </section>
 
             {/* Inclusions Card */}
-            <div id="inclusions" className="scroll-mt-28 bg-card rounded-2xl p-6 md:p-8 shadow-sm border border-border">
-              <h3 className="font-bold text-lg mb-4 text-gray-900">What’s Included</h3>
+            <div id="inclusions" className="scroll-mt-28 editorial-card bg-card rounded-2xl p-6 md:p-8 shadow-sm border border-border">
+              <h2 className="font-bold text-lg mb-4 text-gray-900">What’s Included</h2>
               {!pkg.inclusions.length && <p>Contact us for the inclusions.</p>}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-5 gap-x-4">
                 {pkg.inclusions.map((inclusion, idx) => (
@@ -197,15 +198,15 @@ export default function PackageDetail({ pkg, tourPackages }: {
                      inclusion.toLowerCase().includes("meal") || inclusion.toLowerCase().includes("breakfast") ? <Utensils className="w-5 h-5 text-muted-foreground" /> :
                      inclusion.toLowerCase().includes("leader") ? <UserCheck className="w-5 h-5 text-muted-foreground" /> :
                      <Map className="w-5 h-5 text-muted-foreground" />}
-                    {inclusion} Included
+                    {inclusion}
                   </div>
                 ))}
               </div>
             </div>
 
             {/* Itinerary Accordion Card */}
-            {pkg.itinerary && (
-              <div id="itinerary" className="scroll-mt-28 bg-card rounded-2xl p-6 md:p-8 shadow-sm border border-border">
+            {!!pkg.itinerary?.length && (
+              <div id="itinerary" className="scroll-mt-28 editorial-card bg-card rounded-2xl p-6 md:p-8 shadow-sm border border-border">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
                   <h2 className="text-2xl font-bold text-gray-900">Itinerary</h2>
                   <div className="flex flex-wrap gap-2">
@@ -221,15 +222,16 @@ export default function PackageDetail({ pkg, tourPackages }: {
                   </div>
                 </div>
 
-                <div className="flex flex-col gap-3">
+                <div className="flex flex-col gap-4 border-l-2 border-teal-100 pl-4 sm:pl-6">
                   {pkg.itinerary.map((day) => (
                     <div key={day.day} className="border border-border rounded-xl overflow-hidden bg-background/50">
                       <button
+                        aria-expanded={expandedDay === day.day}
                         onClick={() => toggleDay(day.day)}
                         className="w-full flex items-center justify-between p-4 text-left hover:bg-muted/50 transition-colors"
                       >
                         <div className="flex items-center gap-4 font-bold text-gray-900">
-                          <span className="bg-gray-700 text-white px-3 py-1 rounded-md text-sm shadow-sm">
+                          <span className="bg-primary text-white px-3 py-1 rounded-full shrink-0 text-sm shadow-sm">
                             {day.day}
                           </span>
                           {day.title}
@@ -238,7 +240,7 @@ export default function PackageDetail({ pkg, tourPackages }: {
                       </button>
 
                       {expandedDay === day.day && (
-                        <div className="p-4 pt-0 pl-20 text-gray-600 text-sm leading-relaxed">
+                        <div className="p-4 pt-0 sm:pl-20 text-gray-600 text-sm leading-relaxed whitespace-pre-line">
                           {day.details}
                         </div>
                       )}
@@ -249,7 +251,7 @@ export default function PackageDetail({ pkg, tourPackages }: {
             )}
 
             {/* FAQs Section */}
-            <div className="bg-card rounded-2xl p-6 md:p-8 shadow-sm border border-border">
+            <div className="editorial-card bg-card rounded-2xl p-6 md:p-8 shadow-sm border border-border">
               <div className="flex items-center gap-3 mb-6">
                 <div className="bg-muted p-2 rounded-lg">
                   <HelpCircle className="w-6 h-6 text-primary" />
@@ -261,6 +263,7 @@ export default function PackageDetail({ pkg, tourPackages }: {
                 {generalFaqs.map((faq, index) => (
                   <div key={index} className="border border-border rounded-xl overflow-hidden">
                     <button
+                      aria-expanded={expandedFaq === index}
                       onClick={() => toggleFaq(index)}
                       className={`w-full flex items-center justify-between p-4 text-left transition-colors ${
                         expandedFaq === index ? "bg-muted/60" : "hover:bg-background"
@@ -292,7 +295,7 @@ export default function PackageDetail({ pkg, tourPackages }: {
           </div>
 
           {/* RIGHT COLUMN - Sticky Sidebar (Hidden on Mobile) */}
-          <div className="hidden lg:block w-full lg:w-1/3">
+          <div className="hidden lg:block w-full min-w-0 lg:flex-1">
             <div className="sticky top-28 flex flex-col gap-6">
 
               {/* Pricing & Booking Card */}
@@ -320,10 +323,8 @@ export default function PackageDetail({ pkg, tourPackages }: {
                     <span className="font-semibold text-gray-900">{pkg.duration}</span>
                   </div>
 
-                  <Link href={whatsappLink} target="_blank">
-                    <button className="w-full bg-primary hover:bg-primary-dark text-white font-bold py-3.5 rounded-xl transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5 text-lg">
+                  <Link href={whatsappLink} target="_blank" rel="noopener noreferrer" className="block text-center w-full bg-primary hover:bg-primary-dark text-white font-bold py-3.5 rounded-xl transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5 text-lg">
                       Send Enquiry
-                    </button>
                   </Link>
                 </div>
               </div>
