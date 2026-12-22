@@ -39,7 +39,7 @@
 .steps { display:flex; gap:11px }
 .steps button,.saved button { display:grid; place-items:center; width:44px; height:44px; flex:none; border-radius:50%; border:1px solid #b9cfcb; color:var(--teal) }
 .steps button:hover,.saved button:hover { background:#d8e9e6 }
-.footer { background:#063f40; color:white; padding:50px 0 26px }
+.footer { --wrap:86.8%; --bar:92px; --gold:#ffda95; line-height:1.55; background:#063f40; color:white; padding:50px 0 26px }
 .columns { display:grid; align-items:start; grid-template-columns:1fr .8fr 1.25fr 1.1fr; gap:5%; margin-bottom:46px }
 .columns>div { display:flex; flex-direction:column; align-items:flex-start; gap:9px; font-size:.936rem; color:#d2e5e3 }
 .columns h3 { font-size:1rem; font-weight:700; color:white; margin-bottom:6px }
@@ -56,10 +56,12 @@
 .savedRow span { display:block }
 .savedRow button { color:#bd3d43 }
 @media(max-width:1180px) {
+  .footer { --wrap:90% }
   .home { --wrap:90%; --bar:84px; --lift:48px }
   .columns { gap:4% }
 }
 @media(max-width:1023px) {
+  .footer { --wrap:90.6% }
   .home { --wrap:90.6%; --bar:78px }
   .columns { grid-template-columns:1fr 1fr; gap:35px }
   .story { gap:5% }
@@ -71,6 +73,7 @@
   .voice { padding-bottom:0 }
 }
 @media(max-width:650px) {
+  .footer { --wrap:89.6%; padding-bottom:100px }
   .home { --wrap:89.6%; --lift:110px; --bar:72px }
   .headline { gap:8px; margin-bottom:19px }
   .home h2:not(.eyebrow) { font-size:clamp(1.7rem,7.8vw,2.25rem) }

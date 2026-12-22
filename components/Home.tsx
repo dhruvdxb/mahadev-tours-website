@@ -1,20 +1,17 @@
 "use client";
 
-import { useRef, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
 import Reviews from "./Reviews";
-import SocialLinks from "./SocialLinks";
+import Footer from "./Footer";
 import type { Links } from "@/lib/site-links";
 import Link from "next/link";
 import { Heart, X } from "lucide-react";
 import type { Catalogue } from "@/lib/tour-feed";
 import type { Review } from "@/lib/showcase";
-import { officeAddress, primary, secondary, whatsapp } from "@/lib/contact";
 import { parseSaved } from "@/lib/home-tours";
 import Navbar from "./Navbar";
-import BrandLogo from "./BrandLogo";
 import Hero from "./Hero";
 import Packages from "./Packages";
-import WhatsAppIcon from "./WhatsAppIcon";
 import s from "./Home.module.css";
 
 const storageKey = "mahadev.savedTours";
@@ -49,46 +46,6 @@ function toggle(id: number) {
   window.dispatchEvent(new Event(changed));
 }
 
-function HomeFooter({ openSaved, links }: { links: Links; openSaved: () => void }) {
-  return (
-    <footer className={s.footer}>
-      <div className={s.wrap}>
-        <div className={s.columns}>
-          <div>
-            <Link href="/"><BrandLogo className="w-[184px]" /></Link>
-            <p>Surat, Gujarat</p>
-            <SocialLinks links={links} />
-          </div>
-          <div>
-            <h3>Explore</h3>
-            <Link href="/packages">Tour packages</Link>
-            <Link href="/vehicles">Vehicles</Link>
-            <Link href="/gallery">Gallery</Link>
-            <Link href="/reviews">Reviews</Link>
-            <Link href="/blog">Blog</Link>
-            <button onClick={openSaved} aria-haspopup="dialog">Saved tours</button>
-          </div>
-          <div>
-            <h3>Visit us</h3>
-            <address className="not-italic">{officeAddress}</address>
-            <Link href="/contact">Contact us</Link>
-          </div>
-          <div>
-            <h3>Plan a trip</h3>
-            <a href={primary.href}>{primary.label}</a>
-            <a href={secondary.href}>{secondary.label}</a>
-            <a className={s.chat} href={whatsapp}><WhatsAppIcon size={20} />WhatsApp us</a>
-          </div>
-        </div>
-        <div className={s.base}>
-          <span>© {new Date().getFullYear()} Mahadev Tour &amp; Travels</span>
-          <Link href="/terms-and-conditions">Terms &amp; Conditions</Link>
-        </div>
-      </div>
-    </footer>
-  );
-}
-
 export default function Home({ catalogue, reviews, links, children }: {
   catalogue: Catalogue & { unavailable?: boolean }; reviews: Review[]; links: Links; children: ReactNode;
 }) {
@@ -96,6 +53,10 @@ export default function Home({ catalogue, reviews, links, children }: {
   const ids = parseSaved(useSyncExternalStore(subscribe, readSaved, () => null));
   const saved = catalogue.packages.filter(t => ids.includes(t.id));
   const openSaved = () => dialog.current?.showModal();
+
+  useEffect(() => {
+    if (window.location.hash === "#saved-tours") dialog.current?.showModal();
+  }, []);
 
   return (
     <>
@@ -108,7 +69,7 @@ export default function Home({ catalogue, reviews, links, children }: {
         <Reviews home reviews={reviews} />
         {children}
       </main>
-      <HomeFooter links={links} openSaved={openSaved} />
+      <Footer links={links} openSaved={openSaved} />
       <dialog ref={dialog} className={s.saved} aria-labelledby="saved-title"
         onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
         <div>
