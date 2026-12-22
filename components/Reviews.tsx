@@ -105,7 +105,7 @@ export default function Reviews({reviews, home=false, unavailable}: {
 
   return <Wrapper aria-label="Traveller reviews" className={home ? s.section : s.page}>
     <div className={s.wrap}>
-      <Heading className="sr-only">Traveller reviews</Heading>
+      {home ? <Heading className="sr-only">Traveller reviews</Heading> : <div className="page-intro"><p className="page-kicker">Travel with confidence</p><Heading>Traveller reviews</Heading><p>Stories and experiences shared by our travellers.</p></div>}
       <div className={s.summary}>
         <a href={profile} target="_blank" rel="noopener noreferrer">
           <GoogleMark/>Google Reviews<ArrowUpRight size={17} aria-hidden="true"/>

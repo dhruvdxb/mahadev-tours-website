@@ -10,10 +10,10 @@ import type { Vehicle } from "@/lib/showcase";
 export default function Fleet({ fleet, unavailable }: { fleet: Vehicle[]; unavailable?: boolean }) {
   return (
     <main className="min-h-screen bg-background pt-32 pb-20">
-      <div className="container mx-auto px-4 md:px-8 max-w-7xl">
+      <div className="page-wrap">
 
         {/* Header Section */}
-        <div className="text-center max-w-3xl mx-auto mb-16">
+        <div className="page-intro"><p className="page-kicker">Private hire</p>
           <motion.h1
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -46,7 +46,7 @@ export default function Fleet({ fleet, unavailable }: { fleet: Vehicle[]; unavai
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-30px" }}
                 transition={{ duration: 0.6, delay: Math.min(index, 4) * 0.1 }}
-                className="bg-card rounded-[2rem] border border-border shadow-sm hover:shadow-lg transition-all duration-300 p-6 md:p-8 flex flex-col lg:flex-row gap-8 lg:gap-12 items-center group"
+                className="editorial-card bg-card rounded-[2rem] border border-border shadow-sm hover:shadow-lg transition-all duration-300 p-6 md:p-8 flex flex-col lg:flex-row gap-8 lg:gap-12 items-center group"
               >
 
                 {/* Left Side: Image */}
@@ -54,7 +54,7 @@ export default function Fleet({ fleet, unavailable }: { fleet: Vehicle[]; unavai
                   <img
                     src={vehicle.image}
                     alt={vehicle.name}
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-105"
                   />
                   {/* Floating Badge */}
                   {vehicle.badge && <div className="absolute top-4 left-4 bg-card/90 backdrop-blur-md text-gray-900 text-xs font-bold px-4 py-2 rounded-full shadow-sm">

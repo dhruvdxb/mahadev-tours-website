@@ -88,3 +88,9 @@
   .page .controls button:first-child { justify-self:end }
   .page .controls button:last-child { justify-self:start }
 }
+
+.page .wrap { width:86.8%; max-width:1340px; }
+.page { background:#fff; }
+.page .card blockquote p { font-family:var(--font-fraunces),Georgia,serif; font-weight:400; }
+@media(max-width:1180px){.page .wrap{width:90%}}
+@media(max-width:650px){.page .wrap{width:89.6%}}

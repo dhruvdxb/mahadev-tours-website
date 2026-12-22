@@ -18,7 +18,7 @@ function AlbumCard({ album, open }: { album: TripAlbum; open: () => void }) {
   const photos = album.media.length - videos;
   return (
     <button onClick={open} aria-haspopup="dialog" aria-label={"Open album — " + album.title}
-      className="group flex w-full cursor-pointer flex-col overflow-hidden rounded-3xl border border-border bg-white text-left shadow-sm transition-shadow hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
+      className="group editorial-card flex w-full cursor-pointer flex-col overflow-hidden rounded-3xl border border-border bg-white text-left shadow-sm transition-shadow hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
       <span className="relative grid aspect-[3/2] w-full place-items-center overflow-hidden bg-slate-100 text-primary-dark">
         {coverFailed ? <Images size={36} /> : isClip(cover) ? (
           <>
@@ -36,7 +36,7 @@ function AlbumCard({ album, open }: { album: TripAlbum; open: () => void }) {
           <time dateTime={album.date} className="shrink-0">{dateLabel(album.date)}</time>
           {album.location && <span className="flex min-w-0 items-center gap-1 text-primary-dark"><MapPin size={15} className="shrink-0" /><span className="truncate">{album.location}</span></span>}
         </span>
-        <span className="mt-2 mb-5 text-xl leading-snug font-bold tracking-tight text-slate-900 wrap-anywhere">{album.title}</span>
+        <span className="mt-2 mb-5 editorial-title text-xl leading-snug font-bold tracking-tight text-slate-900 wrap-anywhere">{album.title}</span>
         <span className="mt-auto flex flex-wrap items-center gap-4 border-t border-border pt-4 text-sm font-medium text-slate-600">
           {photos > 0 && <span className="inline-flex items-center gap-2"><Images size={17} />{photos} {photos === 1 ? "photo" : "photos"}</span>}
           {videos > 0 && <span className="inline-flex items-center gap-2"><Film size={17} />{videos} {videos === 1 ? "video" : "videos"}</span>}
@@ -74,9 +74,10 @@ export default function TripGallery({ albums, home = false, unavailable }: {
   const Heading = home ? "h2" : "h1";
   return (
     <Wrapper className={home ? "bg-white py-16" : "min-h-screen bg-background pt-32 pb-24 md:pt-36"}>
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-4 md:mb-10">
+      <div className={home ? "mx-auto w-[var(--wrap)] max-w-[1340px]" : "page-wrap"}>
+        <div className={home ? "mb-8 flex flex-wrap items-center justify-between gap-4 md:mb-10" : "page-intro"}>
           <div>
+            {!home && <p className="page-kicker">Travel memories</p>}
             <Heading className={home ? "text-3xl font-extrabold tracking-tight md:text-4xl" : "text-4xl font-extrabold tracking-tight text-slate-900 md:text-5xl"}>Our Gallery</Heading>
             {albums.length > 0 && <p className="mt-3 text-base text-slate-600 md:text-lg">Photos and videos from our recent trips.</p>}
           </div>
