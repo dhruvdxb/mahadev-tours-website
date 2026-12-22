@@ -1,3 +1,5 @@
+import { siteUrl, pageSeo } from "@/lib/seo";
+import JsonLd from "@/components/JsonLd";
 import { cache } from "react";
 import { notFound } from "next/navigation";
 import { getTours } from "@/lib/get-tours";
@@ -19,7 +21,7 @@ const loadPackage = cache(async (id: string) => {
 
 export async function generateMetadata({ params }: Props) {
   const { pkg } = await loadPackage((await params).id);
-  return pkg ? shareMetadata(pkg) : {};
+  return pkg ? {...pageSeo("/packages/"+pkg.id,pkg.title,`${pkg.location} · ${pkg.duration} · From ₹${pkg.price.startingFrom.toLocaleString("en-IN")}`),...shareMetadata(pkg),alternates:{canonical:siteUrl+"/packages/"+pkg.id}} : {robots:{index:false}};
 }
 
 export default async function PackagePage({ params }: Props) {
@@ -31,5 +33,5 @@ export default async function PackagePage({ params }: Props) {
       <a className="inline-block mt-4 font-bold text-primary hover:underline" href={`/packages/${id}`}>Try again</a>
     </main>
   );
-  return <PackageDetail key={id} pkg={pkg} tourPackages={packages} />;
+  return <><JsonLd data={{"@context":"https://schema.org","@type":"TouristTrip",name:pkg.title,description:pkg.description||`${pkg.duration} tour to ${pkg.location}`,url:siteUrl+"/packages/"+pkg.id,provider:{"@id":siteUrl+"/#agency"},touristType:pkg.categories,offers:{"@type":"Offer",price:pkg.price.startingFrom,priceCurrency:"INR",url:siteUrl+"/packages/"+pkg.id}}}/><PackageDetail key={id} pkg={pkg} tourPackages={packages} /></>;
 }
