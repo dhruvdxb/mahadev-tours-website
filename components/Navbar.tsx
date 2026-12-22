@@ -22,12 +22,10 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   { name: 'Home', href: '/' },
-  { name: 'About', href: '/about' },
   { name: 'Tour Packages', href: '/packages' },
   { name: 'Vehicles', href: '/vehicles' },
   { name: 'Gallery', href: '/gallery' },
   { name: 'Reviews', href: '/reviews' },
-  { name: 'Blog', href: '/blog' },
   { name: 'Contact', href: '/contact' },
 ];
 
