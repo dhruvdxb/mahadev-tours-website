@@ -1,11 +1,12 @@
 import { getSocial } from "@/lib/journal";
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Inter, Fraunces } from "next/font/google";
 import "./globals.css";
 import SiteFrame from "@/components/SiteFrame";
 import { shareMetadata } from "@/lib/share-metadata";
 
-const inter = Inter({ subsets: ["latin"] });
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+const fraunces = Fraunces({ weight: "400", style: ["normal", "italic"], subsets: ["latin"], variable: "--font-fraunces" });
 
 export const metadata: Metadata = {
   title: "Mahadev Tour & Travels",
@@ -25,7 +26,7 @@ export default async function RootLayout({
       style={{ colorScheme: "light" }}
       data-scroll-behavior="smooth"
     >
-      <body className={inter.className}>
+      <body className={`${inter.className} ${inter.variable} ${fraunces.variable}`}>
         <SiteFrame links={await getSocial()}>{children}</SiteFrame>
       </body>
     </html>
