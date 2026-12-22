@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { siteUrl } from "@/lib/seo";
 import Link from "next/link";
 import {
   BusFront, CalendarDays, ChevronDown, ChevronRight, ClipboardCheck,
@@ -8,6 +9,7 @@ import { cancellationTerms } from "@/lib/booking-terms";
 import { primary, whatsapp } from "@/lib/contact";
 
 export const metadata: Metadata = {
+  alternates:{canonical:siteUrl+"/terms-and-conditions"},
   title: "Terms & Conditions | Mahadev Tour & Travels",
   description: "Read our tour booking, seat allocation, cancellation and advance refund policies. Find out what to confirm before booking a tour or hiring a vehicle in Surat.",
 };
