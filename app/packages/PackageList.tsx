@@ -29,10 +29,10 @@ export default function PackageList({ tourPackages, unavailable }: { tourPackage
 
   return (
     <main className="min-h-screen bg-background pt-36 pb-16">
-      <div className="container mx-auto px-4 lg:px-8 max-w-7xl">
+      <div className="page-wrap">
 
         {/* Header */}
-        <div className="mb-12">
+        <div className="page-intro"><p className="page-kicker">Plan your trip</p>
           <h1 className="text-4xl md:text-5xl font-extrabold text-gray-900 mb-4 tracking-tight">
             Explore Packages
           </h1>
@@ -45,7 +45,7 @@ export default function PackageList({ tourPackages, unavailable }: { tourPackage
 
           {/* SIDEBAR FILTERS */}
           <aside className="w-full lg:w-1/4 shrink-0">
-            <div className="bg-card rounded-3xl p-6 border border-border shadow-sm sticky top-28">
+            <div className="editorial-card bg-card rounded-3xl p-6 border border-border shadow-sm sticky top-28">
               <div className="flex items-center gap-2 mb-6">
                 <SlidersHorizontal className="w-5 h-5 text-gray-900" />
                 <h3 className="text-lg font-bold text-gray-900">Filters</h3>
@@ -93,7 +93,7 @@ export default function PackageList({ tourPackages, unavailable }: { tourPackage
           </aside>
 
           {/* MAIN GRID */}
-          <div className="w-full lg:w-3/4">
+          <div className="w-full min-w-0 flex-1">
 
             {unavailable ? (
               <div className="text-center py-20 bg-card rounded-3xl border border-border" role="status">
@@ -124,7 +124,7 @@ export default function PackageList({ tourPackages, unavailable }: { tourPackage
                       initial={{ opacity: 0, y: 15 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.4, delay: index * 0.05 }}
-                      className="group bg-card rounded-[2rem] border border-border overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col h-full"
+                      className="group editorial-card bg-card rounded-[2rem] border border-border overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col h-full"
                     >
                       <Link href={`/packages/${pkg.id}`} className="block shrink-0">
                         <PackagePoster pkg={pkg} sizes="(min-width: 1280px) 400px, (min-width: 1024px) 36vw, (min-width: 768px) 50vw, 100vw" />
@@ -134,7 +134,7 @@ export default function PackageList({ tourPackages, unavailable }: { tourPackage
                         <PackageMeta pkg={pkg} />
                         {/* Title (Forced to min-height so 1-line titles match 2-line titles) */}
                         <Link href={`/packages/${pkg.id}`} className="shrink-0">
-                          <h3 className="text-xl font-bold text-gray-900 leading-tight mb-3 group-hover:text-primary transition-colors line-clamp-2 min-h-[3.5rem]">
+                          <h3 className="editorial-title text-gray-900 mb-3 group-hover:text-primary transition-colors line-clamp-2 min-h-[3.5rem]">
                             {pkg.title}
                           </h3>
                         </Link>
