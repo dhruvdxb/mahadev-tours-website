@@ -72,3 +72,24 @@
   .site-typography h1 { font-size: clamp(1.7rem, 7.8vw, 2.25rem); }
   .site-typography h2 { font-size: clamp(1.5rem, 6vw, 2rem); }
 }
+
+/* Shared public-page design system, based on the homepage. */
+.site-typography {
+ --color-background:#fff; --color-card:#fff; --color-muted:#f2f7f6;
+ --color-border:#dfe7e6; --color-primary:#006e64; --color-primary-dark:#045752;
+ --color-muted-foreground:#55696b; --color-gray-900:#0a3031; --color-slate-900:#0a3031;
+ --page-width:86.8%; color:#0a3031; background:white; line-height:1.55;
+}
+.site-typography .page-wrap { width:var(--page-width); max-width:1340px; margin-inline:auto; }
+.site-typography .page-intro { background:#f2f7f6; border:1px solid #dfe7e6; border-radius:20px; padding:clamp(24px,4vw,56px); margin-bottom:clamp(28px,4vw,52px); text-align:left; max-width:none; }
+.site-typography .page-kicker { display:flex; align-items:center; gap:11px; margin-bottom:12px; color:#006e64; font-size:.745rem; font-weight:690; letter-spacing:.175em; text-transform:uppercase; }
+.site-typography .page-kicker::before { content:""; width:25px; height:2px; background:#d9973f; }
+.site-typography .page-intro h1 { margin-bottom:12px; }
+.site-typography .page-intro p:not(.page-kicker) { max-width:65ch; }
+.site-typography .editorial-card { border-radius:20px; border-color:#dce6e4; box-shadow:0 6px 11px #0d3f3709; }
+.site-typography .editorial-card:hover { box-shadow:0 10px 28px #083d3713; }
+.site-typography .editorial-title { font-family:var(--font-fraunces),Georgia,serif; font-weight:400; font-size:clamp(1.34rem,1.72vw,1.77rem); letter-spacing:-.038em; line-height:1.2; }
+.site-typography :is(a,button,input,select,textarea):focus-visible { outline:3px solid #e6a443; outline-offset:3px; }
+@media(max-width:1180px){.site-typography{--page-width:90%}}
+@media(max-width:1023px){.site-typography{--page-width:90.6%}}
+@media(max-width:650px){.site-typography{--page-width:89.6%}.site-typography .page-intro{padding:24px 18px}}
