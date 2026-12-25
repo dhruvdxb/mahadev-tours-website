@@ -1,6 +1,6 @@
 .header {
   position:fixed; inset:0 0 auto; z-index:50;
-  color:#123c3b; background:#fff;
+  color:#123c3b; background:#f1f8f6;
   box-shadow:0 1px 0 #113b3917,0 4px 18px #063f400a;
 }
 .bar,.nav,.quick { display:flex; align-items:center }
