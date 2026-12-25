@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, ChevronLeft, ChevronRight, Expand, Star } from "lucide-react";
 import type { Review } from "@/lib/showcase";
 import MediaViewer from "./MediaViewer";
+import SponsorBanner from "./SponsorBanner";
 import s from "./Reviews.module.css";
 
 const profile = "https://www.google.com/maps/place/MAHADEV+TOUR+AND+TRAVELS/@21.2094019,72.7773896,852m/data=!3m1!1e3!4m6!3m5!1s0x3be04d70f233be9f:0x9c6cca38321ca64b!8m2!3d21.2100477!4d72.7775711!16s%2Fg%2F11n48s133_";
@@ -138,7 +139,8 @@ export default function Reviews({reviews, home=false, unavailable}: {
         <a href={profile} target="_blank" rel="noopener noreferrer">View All Google Reviews<ArrowUpRight size={17} aria-hidden="true"/></a>
         {canScroll && <button onClick={() => step(1)} disabled={!bounds.right} aria-label="Next review"><ChevronRight size={20}/></button>}
       </div>
-      {home && <Link className={s.all} href="/reviews">All traveller reviews</Link>}
+      {home ? <Link className={s.all} href="/reviews">All traveller reviews</Link>
+        : <SponsorBanner slot="reviews" />}
       {photo !== null && <MediaViewer start={photo} close={() => setPhoto(null)}
         slides={photos.map(r => ({src:r.image,title:r.tripName,caption:r.name}))}/>}
     </div>

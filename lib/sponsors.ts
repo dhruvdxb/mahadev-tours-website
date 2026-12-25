@@ -1,5 +1,4 @@
-const aboveFooterPages = ["reviews", "vehicles", "gallery"] as const;
-export const slots = ["home", "packages", "details", "blog", ...aboveFooterPages, "footer"] as const;
+export const slots = ["home", "packages", "details", "blog", "reviews", "vehicles", "gallery"] as const;
 export type Placement = typeof slots[number];
 export type Sponsor = {
   advertiser: string;
@@ -23,11 +22,14 @@ export function readSponsors(input: unknown, now = Date.now()): Sponsor[] {
   if (!input || typeof input !== "object" || !("sponsors" in input) || !Array.isArray(input.sponsors)) return [];
   return input.sponsors.flatMap(row => {
     if (!row || typeof row !== "object" || "state" in row || "revision" in row) return [];
-    const { advertiser, alt, url, expiresAt, placements } = row;
+    const { advertiser, alt, url, expiresAt } = row;
+    if (!Array.isArray(row.placements)) return [];
+    // Ignore a retired placement in cached feeds without losing valid page bookings.
+    const placements = row.placements.filter((slot: unknown) => slot !== "footer");
     if (typeof advertiser !== "string" || !advertiser.trim() || advertiser.length > 100 ||
         typeof alt !== "string" || !alt.trim() || alt.length > 200 ||
         !Number.isSafeInteger(expiresAt) || expiresAt <= now ||
-        !Array.isArray(placements) || !placements.length || placements.some(s => !slots.includes(s)) ||
+        !placements.length || placements.some((slot: Placement) => !slots.includes(slot)) ||
         typeof url !== "string" || url.length > 2048 || !/^https:\/\//i.test(url) || /[\s\\]/.test(url)) return [];
     let link: URL;
     try { link = new URL(url); } catch { return []; }
@@ -40,25 +42,18 @@ export function readSponsors(input: unknown, now = Date.now()): Sponsor[] {
 }
 
 export function placementFor(path: string): Placement | null {
-  if (path === "/") return "home";
-  if (path === "/packages") return "packages";
-  if (path.startsWith("/packages/")) return "details";
-  if (path === "/blog" || path.startsWith("/blog/")) return "blog";
-  return aboveFooterPages.find(page => path === "/" + page || path === "/" + page + "/") ?? null;
+  const page = path.replace(/\/$/, "");
+  if (page === "") return "home";
+  if (page === "/packages") return "packages";
+  if (page.startsWith("/packages/")) return "details";
+  if (page === "/blog" || page.startsWith("/blog/")) return "blog";
+  if (page === "/reviews") return "reviews";
+  if (page === "/vehicles") return "vehicles";
+  if (page === "/gallery") return "gallery";
+  return null;
 }
 
 export function sponsorsFor(items: Sponsor[], slot: Placement, path: string) {
-  if (path === "/admin" || path.startsWith("/admin/")) return [];
-  const primary = placementFor(path);
-  // These pages share the single banner after the content in SiteFrame.
-  // Show page bookings first, then rotate in other site-wide campaigns.
-  if (primary && aboveFooterPages.some(page => page === primary)) {
-    if (slot !== "footer") return [];
-    const targeted = items.filter(item => item.placements.includes(primary));
-    const general = items.filter(item => item.placements.includes("footer") && !item.placements.includes(primary));
-    return [...targeted, ...general];
-  }
-  // A sponsor booked in both positions gets the in-content spot on this page.
-  return items.filter(item => item.placements.includes(slot) &&
-    !(slot === "footer" && primary && item.placements.includes(primary)));
+  if (placementFor(path) !== slot) return [];
+  return items.filter(item => item.placements.includes(slot));
 }

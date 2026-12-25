@@ -6,13 +6,16 @@
   color: #0a3031;
   line-height: 1.4;
 }
-.panel:is([data-placement=home], [data-placement=footer]) {
+.panel[data-placement=home] {
   width: min(var(--wrap, 89.6%), 1060px);
   margin-inline: auto;
   padding-bottom: clamp(32px,4vw,60px);
   scroll-margin-top: 110px;
 }
-.panel[data-placement=footer] { padding-top: 32px }
+.panel:is([data-placement=reviews], [data-placement=vehicles], [data-placement=gallery]) {
+  max-width: 1060px;
+  margin: 32px auto 0;
+}
 .panel[data-placement=blog] { margin-top: 32px }
 .card {
   overflow: hidden;
