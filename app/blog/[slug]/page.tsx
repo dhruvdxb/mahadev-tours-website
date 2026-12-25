@@ -1,3 +1,4 @@
+import SponsorBanner from "@/components/SponsorBanner";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Image from "next/image";
@@ -42,6 +43,7 @@ export default async function BlogDetail({params}:Props){
      <div className="mx-auto max-w-3xl text-lg leading-relaxed text-gray-700"><ArticleText body={post.body}/>
        <Link href="/packages" className="mt-9 inline-block rounded-full bg-primary px-6 py-3 text-base font-semibold text-white hover:bg-primary-dark">Explore tour packages</Link>
      </div>
+     <SponsorBanner slot="blog" />
    </article>
  </main>;
 }
