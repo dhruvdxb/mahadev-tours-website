@@ -39,10 +39,17 @@ function Card({r, open}: {r: Review; open: () => void}) {
 
   return <article className={s.card}>
     <div className={s.top}>
-      <Rating value={r.rating}/>
-      {r.reviewDate && <time dateTime={r.reviewDate}>
-        {new Date(r.reviewDate).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"})}
-      </time>}
+      <div className="flex flex-1 flex-wrap items-center gap-x-3 gap-y-1">
+        <Rating value={r.rating}/>
+        {r.reviewDate && <time dateTime={r.reviewDate}>
+          {new Date(r.reviewDate).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"})}
+        </time>}
+      </div>
+      <a href={profile} target="_blank" rel="noopener noreferrer"
+        aria-label="View Mahadev Tour & Travels on Google Maps"
+        className="-m-1.5 shrink-0 rounded-full p-1.5 focus-visible:outline-2">
+        <GoogleMark/>
+      </a>
     </div>
     <span aria-hidden="true" className={s.quote}>“</span>
     <blockquote>
