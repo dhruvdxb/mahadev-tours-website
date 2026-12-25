@@ -134,10 +134,7 @@ export async function buildItineraryPdf(
     page = pdf.addPage(PageSizes.A4);
     y = top;
     box(0, 0, width, 78, teal);
-    if (logo) {
-      box(margin, 17, 86, 44, white);
-      photo(logo, margin + 3, 20, 80, 38);
-    }
+    if (logo) photo(logo, margin, 9, 86, 60);
     const nameX = logo ? 142 : margin;
     if (logo) box(131, 17, 0.7, 44, rgb(0.28, 0.58, 0.55));
     line(brand, nameX, 20, 16, bold, white);

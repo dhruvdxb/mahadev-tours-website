@@ -8,7 +8,7 @@ export default function BrandLogo({ className }: { className: string }) {
       width={686}
       height={310}
       unoptimized
-      className={`block h-auto rounded-lg bg-white p-1 ${className}`}
+      className={`block h-auto ${className}`}
     />
   );
 }
