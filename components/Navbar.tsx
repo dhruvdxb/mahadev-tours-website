@@ -26,6 +26,7 @@ const NAV_ITEMS: NavItem[] = [
   { name: 'Vehicles', href: '/vehicles' },
   { name: 'Gallery', href: '/gallery' },
   { name: 'Reviews', href: '/reviews' },
+  { name: 'Blog', href: '/blog' },
   { name: 'Contact', href: '/contact' },
 ];
 
