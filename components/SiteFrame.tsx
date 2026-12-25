@@ -1,6 +1,5 @@
 "use client";
 
-import SponsorBanner from "@/components/SponsorBanner";
 import { usePathname } from "next/navigation";
 import type { Links } from "@/lib/site-links";
 import Navbar from "./Navbar";
@@ -16,7 +15,6 @@ export default function SiteFrame({ children, links }: { children: React.ReactNo
     <>
       <Navbar />
       <div className={pathname.startsWith("/admin") ? "min-h-screen" : "min-h-screen site-typography"}>{children}</div>
-      <SponsorBanner slot="footer" />
       <Footer links={links} />
       <FloatingWhatsApp />
       <FloatingContact />

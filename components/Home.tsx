@@ -71,7 +71,6 @@ export default function Home({ catalogue, reviews, links, children }: {
         <Reviews home reviews={reviews} />
         {children}
       </main>
-      <SponsorBanner slot="footer" />
       <Footer links={links} openSaved={openSaved} />
       <dialog ref={dialog} className={s.saved} aria-labelledby="saved-title"
         onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>

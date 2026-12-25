@@ -23,9 +23,9 @@ Sign in to the [client dashboard](https://mahadev-tours-client.floralimage128.ch
 
 The client service publishes active campaigns and their WebP artwork through a read-only `/api/partners?v=2` feed. Dates include the final day in India. The campaign name is internal. Visitors see the advertiser name and banner. No admin credentials or Google advertising account are required.
 
-In **Ads → Placements**, select **Reviews**, **Vehicles** or **Gallery** individually or together. The banner appears below the page content, above the footer. Page campaigns appear first, followed by any other **Above footer** campaigns in the same rotation. Leave **Above footer** unchecked to limit a campaign to the pages you select.
+In **Ads → Placements**, choose one or more pages for each campaign. Available placements are Homepage, Tour packages, Package details, Blog, Reviews, Vehicles and Gallery. The last three show their banner below the corresponding content on their own pages. The homepage only shows campaigns assigned to Homepage.
 
-The website refreshes campaigns every minute while visible. Multiple advertisers rotate every eight seconds with pause and manual controls. A campaign selected for both the current page and the footer appears once. An empty or unavailable feed leaves no placeholder.
+The website refreshes campaigns every minute while visible. Multiple advertisers on a page rotate in a single banner every eight seconds with pause and manual controls. An empty or unavailable feed leaves no placeholder.
 
 ### Publish a trip album
 

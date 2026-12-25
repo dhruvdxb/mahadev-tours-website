@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import MediaViewer from "./MediaViewer";
+import SponsorBanner from "./SponsorBanner";
 import Link from "next/link";
 import { ArrowRight, Film, Images, MapPin, Play } from "lucide-react";
 import type { TripAlbum } from "@/lib/gallery";
@@ -88,6 +89,7 @@ export default function TripGallery({ albums, home = false, unavailable }: {
             {albums.map(album => <AlbumCard key={album.id} album={album} open={() => setSelected(album)} />)}
           </div>
         ) : <EmptyGallery unavailable={unavailable} />}
+        {!home && <SponsorBanner slot="gallery" />}
         {selected && <MediaViewer close={() => setSelected(null)} slides={selected.media.map(src => ({
           src, title: selected.title, description: selected.description,
           caption: [selected.location, dateLabel(selected.date)].filter(Boolean).join(" · "),
