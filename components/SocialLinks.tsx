@@ -9,9 +9,9 @@ const brands={
 };
 const labels={facebook:"Facebook",instagram:"Instagram",whatsapp:"WhatsApp",youtube:"YouTube"};
 export default function SocialLinks({links}:{links:Links}){
-  return <div className="mt-2 flex flex-wrap gap-3">
+  return <div className="flex flex-wrap gap-2">
     {networks.map(key=>links[key]?<a key={key} href={links[key]} target="_blank" rel="noopener noreferrer" aria-label={labels[key]}
-      className="grid size-11 place-items-center rounded-full border border-white/40 text-white transition-colors hover:bg-white hover:text-brand focus-visible:outline-2">
+      className="grid size-11 place-items-center rounded-full border border-teal-800/20 text-teal-800 transition-colors hover:bg-teal-100 focus-visible:outline-2">
       {brands[key]}
     </a>:null)}
   </div>;

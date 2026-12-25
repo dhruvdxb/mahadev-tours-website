@@ -30,9 +30,9 @@ async function encodePhoto(src: string, signal: AbortSignal) {
 
 export async function itineraryArtwork(pkg: TourPackage, signal: AbortSignal) {
   const sources = Array.from(new Set([pkg.image, ...(pkg.gallery ?? [])].filter(Boolean))).slice(0, 2);
-  // Embed the client-supplied artwork directly, without drawing over it.
+  // pdf-lib requires PNG. This lossless copy has the same pixels as the web logo.
   const [logo, ...images] = await Promise.all([
-    fetch("/mahadevlogo.png", { signal })
+    fetch("/mahadevlogo.png?v=31d5513", { signal })
       .then(async response => response.ok ? new Uint8Array(await response.arrayBuffer()) : undefined)
       .catch(() => undefined),
     ...sources.map(src => encodePhoto(src, signal).catch(() => undefined)),

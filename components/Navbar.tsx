@@ -38,16 +38,6 @@ function currentLink(pathname: string, href: string) {
 type HomeActions = { savedCount: number; openSaved: () => void };
 
 export default function Navbar({ home }: { home?: HomeActions }) {
-  const header = useRef<HTMLElement>(null);
-  const isHome = Boolean(home);
-  useEffect(() => {
-    if (!isHome) return;
-    const update = () => header.current?.classList.toggle(styles.solid, window.scrollY > 24);
-    update();
-    window.addEventListener('scroll', update, { passive: true });
-    return () => window.removeEventListener('scroll', update);
-  }, [isHome]);
-
   const pathname = usePathname();
   const drawer = useRef<HTMLDialogElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -69,8 +59,8 @@ export default function Navbar({ home }: { home?: HomeActions }) {
   }, [menuOpen]);
 
   return (
-    <header ref={header} className={home ? styles.header : "fixed inset-x-0 top-0 z-50 bg-brand text-primary-foreground shadow-[0_3px_16px_rgba(7,51,50,0.14)]"}>
-      <div className={home ? styles.bar : "mx-auto flex h-20 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:grid lg:grid-cols-[auto_1fr_auto] lg:gap-4 lg:px-8"}>
+    <header className={styles.header}>
+      <div className={styles.bar}>
         <Link
           href="/"
           aria-label="Mahadev Tour & Travels — Home"
@@ -79,7 +69,7 @@ export default function Navbar({ home }: { home?: HomeActions }) {
           <BrandLogo className="w-[105px] sm:w-[136px]" />
         </Link>
 
-        <nav aria-label="Primary" className={home ? styles.nav : "hidden items-center justify-center gap-3 lg:flex xl:gap-5"}>
+        <nav aria-label="Primary" className={styles.nav}>
           {NAV_ITEMS.map(({ name, href }) => {
             const current = currentLink(pathname, href);
             return (
@@ -87,21 +77,15 @@ export default function Navbar({ home }: { home?: HomeActions }) {
                 key={href}
                 href={href}
                 aria-current={current}
-                className="group relative inline-flex h-12 items-center whitespace-nowrap rounded-sm text-[14px] font-medium focus-visible:outline-2 focus-visible:outline-offset-4"
+                className="relative inline-flex h-12 items-center whitespace-nowrap rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4"
               >
                 {name}
-                <span
-                  aria-hidden="true"
-                  className={`absolute bottom-0.5 left-1/2 h-[3px] w-6 -translate-x-1/2 rounded-full transition-colors motion-reduce:transition-none ${
-                    current ? 'bg-[#ffcf80]' : 'bg-transparent group-hover:bg-white/60'
-                  }`}
-                />
               </Link>
             );
           })}
         </nav>
 
-        <div className={home ? styles.quick : "flex items-center justify-end gap-2 lg:gap-3"}>
+        <div className={styles.quick}>
           {home ? (
             <button type="button" className={styles.saved} onClick={home.openSaved} aria-haspopup="dialog"
               aria-label={`Saved tours, ${home.savedCount}`}>
@@ -112,7 +96,7 @@ export default function Navbar({ home }: { home?: HomeActions }) {
             <a
               href={primary.href}
               aria-label="Call Mahadev Tour & Travels"
-              className="hidden size-11 items-center justify-center rounded-full border border-white/35 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 sm:flex"
+              className={`${styles.phone} hidden focus-visible:outline-2 focus-visible:outline-offset-2 sm:flex`}
             >
               <Phone className="size-[18px]" aria-hidden="true" />
             </a>
@@ -122,7 +106,7 @@ export default function Navbar({ home }: { home?: HomeActions }) {
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Chat with us on WhatsApp"
-            className="inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-white px-4 text-sm font-semibold text-primary-dark hover:bg-teal-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white lg:px-5"
+            className={`${styles.contact} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary`}
           >
             <WhatsAppIcon size={19} />
             <span>WhatsApp<span className="hidden sm:inline"> Us</span></span>
@@ -137,7 +121,7 @@ export default function Navbar({ home }: { home?: HomeActions }) {
             aria-haspopup="dialog"
             aria-expanded={menuOpen}
             aria-controls="mobile-nav-drawer"
-            className="flex size-11 items-center justify-center rounded-full hover:bg-white/10 focus-visible:outline-2 lg:hidden"
+            className="flex size-11 items-center justify-center rounded-full hover:bg-teal-50 focus-visible:outline-2 lg:hidden"
           >
             <Menu aria-hidden="true" />
           </button>
@@ -155,13 +139,13 @@ export default function Navbar({ home }: { home?: HomeActions }) {
         className="fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-[88%] max-w-[380px] bg-white p-0 text-foreground shadow-2xl backdrop:bg-black/40"
       >
         <div className="flex min-h-full flex-col">
-          <div className="flex h-20 shrink-0 items-center justify-between bg-brand px-5 text-white">
+          <div className="flex h-20 shrink-0 items-center justify-between border-b border-teal-900/10 bg-white px-5 text-teal-950">
             <BrandLogo className="w-[125px]" />
             <button
               type="button"
               aria-label="Close menu"
               onClick={() => drawer.current?.close()}
-              className="flex size-11 items-center justify-center rounded-full hover:bg-white/10 focus-visible:outline-2"
+              className="flex size-11 items-center justify-center rounded-full hover:bg-teal-50 focus-visible:outline-2"
             >
               <X aria-hidden="true" />
             </button>

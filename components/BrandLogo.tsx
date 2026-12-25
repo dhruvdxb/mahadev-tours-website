@@ -3,10 +3,10 @@ import Image from "next/image";
 export default function BrandLogo({ className }: { className: string }) {
   return (
     <Image
-      src="/mahadevlogo.png"
+      src="/mahadev-tour.webp"
       alt="Mahadev Tour and Travels"
       width={686}
-      height={313}
+      height={310}
       unoptimized
       className={`block h-auto ${className}`}
     />
