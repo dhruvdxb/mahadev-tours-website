@@ -44,7 +44,7 @@ export default function Footer({ openSaved, links }: { links: Links; openSaved?:
       </div>
       <div className={s.legal}>
         <div className={`${s.wrap} ${s.base} ${openSaved ? "" : s.withContact}`}>
-          <span>© {new Date().getFullYear()} Mahadev Tour &amp; Travels</span>
+          <span>© {new Date().getFullYear()} Mahadev Tour &amp; Travels. All rights reserved.</span>
           <Link href="/terms-and-conditions">Terms &amp; Conditions</Link>
         </div>
       </div>
