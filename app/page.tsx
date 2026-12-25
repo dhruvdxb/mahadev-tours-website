@@ -12,7 +12,11 @@ import StatsBanner from "@/components/StatsBanner";
 import CTA from "@/components/CTA";
 import s from "@/components/Home.module.css";
 
-export const metadata=pageSeo("/","Tour packages and vehicle hire in Surat","Explore pilgrimage tours, family trips and private vehicle hire with Mahadev Tour & Travels in Surat.");
+export const metadata = pageSeo(
+  "/",
+  "Tour Packages & Vehicle Hire",
+  "Plan pilgrimage tours, family holidays and weekend trips from Surat with Mahadev Tour & Travels. Compare tour dates and prices or hire a private vehicle."
+);
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {

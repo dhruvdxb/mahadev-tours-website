@@ -4,12 +4,12 @@ import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, ChevronLeft, ChevronRight, Expand, Star } from "lucide-react";
+import { googleMapsProfile as profile } from "@/lib/contact";
 import type { Review } from "@/lib/showcase";
 import MediaViewer from "./MediaViewer";
 import SponsorBanner from "./SponsorBanner";
 import s from "./Reviews.module.css";
 
-const profile = "https://www.google.com/maps/place/MAHADEV+TOUR+AND+TRAVELS/@21.2094019,72.7773896,852m/data=!3m1!1e3!4m6!3m5!1s0x3be04d70f233be9f:0x9c6cca38321ca64b!8m2!3d21.2100477!4d72.7775711!16s%2Fg%2F11n48s133_";
 function GoogleMark() {
   return <svg aria-hidden="true" viewBox="0 0 24 24" width="32" height="32"><path fill="#4285f4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.09-1.92 3.27-4.75 3.27-8.1Z"/><path fill="#34a853" d="M12 23c2.97 0 5.46-.98 7.29-2.65l-3.57-2.77c-.98.66-2.23 1.05-3.72 1.05-2.86 0-5.29-1.93-6.16-4.53H2.15v2.86A11 11 0 0 0 12 23Z"/><path fill="#fbbc05" d="M5.84 14.1a6.6 6.6 0 0 1 0-4.2V7.04H2.15a11 11 0 0 0 0 9.92Z"/><path fill="#ea4335" d="M12 5.37c1.62 0 3.06.56 4.21 1.64l3.15-3.16A10.6 10.6 0 0 0 12 1a11 11 0 0 0-9.85 6.04L5.84 9.9A6.5 6.5 0 0 1 12 5.37Z"/></svg>;
 }

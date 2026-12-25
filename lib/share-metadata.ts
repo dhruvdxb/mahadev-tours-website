@@ -1,9 +1,6 @@
 import type { Metadata } from "next";
 import type { TourPackage } from "../data/packages";
-
-const origin = new URL(
-  process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://mahadev-tours-website.vercel.app"
-).origin;
+import { siteUrl as origin } from "./site-url.mjs";
 
 export function packageShareUrl(id: number) {
   // Give new shares a fresh URL where the original logo preview was cached.
@@ -30,7 +27,10 @@ export function shareMetadata(tour?: TourPackage): Metadata {
     description: `${tour.location} · ${tour.duration} · From ₹${tour.price.startingFrom.toLocaleString("en-IN")}`,
   } : {};
   return {
-    openGraph: { type: "website", siteName: "Mahadev Tour & Travels", ...details, images },
+    openGraph: {
+      type: "website", siteName: "Mahadev Tour & Travels", ...details, images,
+      url: tour ? `${origin}/packages/${tour.id}` : undefined,
+    },
     twitter: { card: "summary_large_image", ...details, images },
   };
 }
