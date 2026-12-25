@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readSponsors, sponsorOrigin, sponsorsFor } from "../lib/sponsors.ts";
+import { placementFor, readSponsors, sponsorOrigin, sponsorsFor } from "../lib/sponsors.ts";
 
 const now = Date.parse("2026-12-25T00:00:00+05:30");
 const banner = {
@@ -41,4 +41,30 @@ test("rotate all eligible advertisers and suppress repeat footer placements", ()
   }
   assert.deepEqual(sponsorsFor(ads, "footer", "/reviews"), ads);
   assert.deepEqual(sponsorsFor(ads, "footer", "/admin"), []);
+});
+
+test("page campaigns share one rotation with footer campaigns only on selected pages", () => {
+  const pages = ["reviews", "vehicles", "gallery"];
+  for (const page of pages) {
+    const path = "/" + page;
+    const ads = parse(
+      { ...banner, advertiser: "General", placements: ["footer"] },
+      { ...banner, advertiser: "Selected", placements: [page] },
+      { ...banner, advertiser: "Both", placements: [page, "footer"] },
+    );
+    const [general, selected, both] = ads;
+    assert.equal(ads.length, 3);
+    assert.equal(placementFor(path), page);
+    assert.deepEqual(sponsorsFor(ads, "footer", path), [selected, both, general]);
+    assert.deepEqual(sponsorsFor([selected], "footer", path + "/"), [selected]);
+    assert.deepEqual(sponsorsFor([], "footer", path), []);
+    for (const other of pages.filter(p => p !== page)) {
+      assert.deepEqual(sponsorsFor(ads, "footer", "/" + other), [general, both]);
+    }
+    for (const other of ["/", "/packages", "/about", "/blog/post", "/admin", path + "-copy"]) {
+      assert.deepEqual(sponsorsFor([selected], "footer", other), []);
+    }
+  }
+  const shared = parse({ ...banner, placements: pages });
+  for (const page of pages) assert.deepEqual(sponsorsFor(shared, "footer", "/" + page), shared);
 });

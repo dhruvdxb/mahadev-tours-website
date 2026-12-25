@@ -1,4 +1,5 @@
-export const slots = ["home", "packages", "details", "blog", "footer"] as const;
+const aboveFooterPages = ["reviews", "vehicles", "gallery"] as const;
+export const slots = ["home", "packages", "details", "blog", ...aboveFooterPages, "footer"] as const;
 export type Placement = typeof slots[number];
 export type Sponsor = {
   advertiser: string;
@@ -43,12 +44,20 @@ export function placementFor(path: string): Placement | null {
   if (path === "/packages") return "packages";
   if (path.startsWith("/packages/")) return "details";
   if (path === "/blog" || path.startsWith("/blog/")) return "blog";
-  return null;
+  return aboveFooterPages.find(page => path === "/" + page || path === "/" + page + "/") ?? null;
 }
 
 export function sponsorsFor(items: Sponsor[], slot: Placement, path: string) {
   if (path === "/admin" || path.startsWith("/admin/")) return [];
   const primary = placementFor(path);
+  // These pages share the single banner after the content in SiteFrame.
+  // Show page bookings first, then rotate in other site-wide campaigns.
+  if (primary && aboveFooterPages.some(page => page === primary)) {
+    if (slot !== "footer") return [];
+    const targeted = items.filter(item => item.placements.includes(primary));
+    const general = items.filter(item => item.placements.includes("footer") && !item.placements.includes(primary));
+    return [...targeted, ...general];
+  }
   // A sponsor booked in both positions gets the in-content spot on this page.
   return items.filter(item => item.placements.includes(slot) &&
     !(slot === "footer" && primary && item.placements.includes(primary)));

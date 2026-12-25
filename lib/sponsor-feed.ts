@@ -2,7 +2,7 @@ import { readSponsors, sponsorOrigin, type Sponsor } from "./sponsors";
 
 export async function getSponsors(): Promise<Sponsor[]> {
   try {
-    const response = await fetch(sponsorOrigin + "/api/partners", {
+    const response = await fetch(sponsorOrigin + "/api/partners?v=2", {
       cache: "no-store", credentials: "omit", redirect: "error", signal: AbortSignal.timeout(2500),
     });
     if (!response.ok) return [];
