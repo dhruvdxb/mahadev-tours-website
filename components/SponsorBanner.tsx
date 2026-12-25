@@ -97,7 +97,6 @@ function Rotation({ choices, slot }: { choices: Sponsor[]; slot: Placement }) {
           <picture key={item.desktop} className={styles.banner}>
             {item.mobile && !failed.includes(item.mobile) && <source media="(max-width: 640px)" srcSet={item.mobile}/>}
             {/* The admin already supplies optimised WebP artwork in two formats. */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={item.desktop} alt={item.alt} loading="lazy" decoding="async"
               onError={e => {
                 const failedUrl = e.currentTarget.currentSrc === item.mobile ? item.mobile : item.desktop;
