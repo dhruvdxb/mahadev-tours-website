@@ -7,7 +7,7 @@ export type Summary = {
 };
 type Article = Summary & {body:string;seoTitle:string;description:string};
 const origin="https://mahadev-tours-client.floralimage128.chatgpt.site";
-export const website=new URL(process.env.NEXT_PUBLIC_SITE_URL?.trim()||"https://mahadev-tours-website.vercel.app").origin;
+export { siteUrl as website } from "./site-url.mjs";
 const slugFormat=/^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 async function fetchJournal<T>(args:Record<string,string>):Promise<T>{
   const response=await fetch(origin+"/api/journal?"+new URLSearchParams(args),{

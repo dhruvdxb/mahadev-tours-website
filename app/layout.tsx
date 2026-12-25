@@ -1,6 +1,6 @@
-import { siteUrl } from "@/lib/seo";
+import { brand, siteUrl } from "@/lib/seo";
 import JsonLd from "@/components/JsonLd";
-import { officeAddress, primary } from "@/lib/contact";
+import { googleMapsProfile, office, primary } from "@/lib/contact";
 import { getSponsors } from "@/lib/sponsor-feed";
 import { SponsorProvider } from "@/components/SponsorBanner";
 import { getSocial } from "@/lib/journal";
@@ -15,7 +15,8 @@ const fraunces = Fraunces({ weight: "400", style: ["normal", "italic"], subsets:
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "Mahadev Tour & Travels",
+  title: brand,
+  verification: { google: process.env.GOOGLE_SITE_VERIFICATION?.trim() || undefined },
   description: "Premium travel experiences and spiritual journeys across India.",
   ...shareMetadata(),
 };
@@ -34,7 +35,19 @@ export default async function RootLayout({
       data-scroll-behavior="smooth"
     >
       <body className={`${inter.className} ${inter.variable} ${fraunces.variable}`}>
-        <JsonLd data={{"@context":"https://schema.org","@type":"TravelAgency","@id":siteUrl+"/#agency",name:"Mahadev Tour & Travels",url:siteUrl,telephone:primary.href.replace("tel:",""),address:{"@type":"PostalAddress",streetAddress:officeAddress,addressLocality:"Surat",addressRegion:"Gujarat",addressCountry:"IN"}}}/>
+        <JsonLd data={{
+          "@context": "https://schema.org",
+          "@type": "TravelAgency",
+          "@id": siteUrl + "/#agency",
+          name: brand,
+          url: siteUrl + "/",
+          logo: siteUrl + "/mahadev-tour.webp",
+          image: siteUrl + "/share/somnath.jpg",
+          telephone: primary.href.replace("tel:", ""),
+          address: { "@type": "PostalAddress", ...office },
+          hasMap: googleMapsProfile,
+          sameAs: [links.facebook, links.instagram, links.youtube].filter(Boolean),
+        }} />
         <SponsorProvider initial={sponsors}>
           <SiteFrame links={links}>{children}</SiteFrame>
         </SponsorProvider>

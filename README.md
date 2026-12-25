@@ -1,6 +1,6 @@
 # Mahadev Tour & Travels
 
-[Website](https://mahadev-tours-website.vercel.app) · [Tour packages](https://mahadev-tours-website.vercel.app/packages) · [Our Gallery](https://mahadev-tours-website.vercel.app/gallery) · [Package publishing guide](ADMIN.md)
+[Website](https://www.mahadevtourandtravelssurat.in) · [Tour packages](https://www.mahadevtourandtravelssurat.in/packages) · [Our Gallery](https://www.mahadevtourandtravelssurat.in/gallery) · [Package publishing guide](ADMIN.md)
 
 Mahadev Tour & Travels is a travel agency in Surat, Gujarat. Visitors can compare trips and departure dates, download a branded itinerary PDF, browse vehicles and completed trips, and enquire by form, phone or WhatsApp.
 
@@ -58,7 +58,8 @@ Set local overrides in `.env.local` and deployment values in the Vercel project.
 | --- | --- |
 | `MAHADEV_USE_ADMIN` | Leave unset or set to `true` for the public tour catalogue. Only `false` selects the legacy package data. Check dates and fares before using it. This switch affects packages only. |
 | `MAHADEV_ADMIN_URL` | Optional HTTPS origin of the owner dashboard on `*.chatgpt.site`. Use the origin alone. If unset, `/admin` returns 404. |
-| `NEXT_PUBLIC_SITE_URL` | Public origin used in package sharing links, without a trailing slash. Defaults to `https://mahadev-tours-website.vercel.app`. |
+| `NEXT_PUBLIC_SITE_URL` | Optional local development override. Production and previews use `https://www.mahadevtourandtravelssurat.in` for canonical links, the sitemap, robots.txt and shared links. |
+| `GOOGLE_SITE_VERIFICATION` | Optional Google Search Console HTML verification token. Use just the content value from the HTML tag for the www URL-prefix property. |
 
 The public catalogue needs no token. The old `MAHADEV_CATALOG_TOKEN` is unused. Keep admin passwords and service keys out of this repository.
 
