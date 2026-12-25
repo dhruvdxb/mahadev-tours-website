@@ -1,5 +1,6 @@
 "use client";
 
+import SponsorBanner from "@/components/SponsorBanner";
 import ItineraryPdf from "@/components/ItineraryPdf";
 import { whatsapp } from "@/lib/contact";
 import { packageShareUrl } from "@/lib/share-metadata";
@@ -249,6 +250,8 @@ export default function PackageDetail({ pkg, tourPackages }: {
                 </div>
               </div>
             )}
+
+            <SponsorBanner slot="details" />
 
             {/* FAQs Section */}
             <div className="editorial-card bg-card rounded-2xl p-6 md:p-8 shadow-sm border border-border">

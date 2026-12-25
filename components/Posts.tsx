@@ -1,3 +1,4 @@
+import SponsorBanner from "@/components/SponsorBanner";
 import Link from "next/link";
 import Image from "next/image";
 import { getArticles } from "@/lib/journal";
@@ -33,6 +34,7 @@ export default async function Posts({home=false,page=1}:{home?:boolean;page?:num
           </div>
         </article>)}
       </div>:<p className="rounded-2xl border border-border bg-muted p-8 text-gray-600">{unavailable?"Articles are temporarily unavailable. Please try again shortly.":"No articles have been published here yet."}</p>}
+      {!home && <SponsorBanner slot="blog" />}
       {!home&&(more||page>1)&&<nav className="mt-8 flex gap-8 font-bold text-primary-dark" aria-label="Blog pages">
         {page>1&&<Link href={"/blog?page="+(page-1)}>Newer articles</Link>}
         {more&&<Link href={"/blog?page="+(page+1)}>Older articles</Link>}

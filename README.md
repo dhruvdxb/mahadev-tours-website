@@ -16,7 +16,14 @@ Sign in to the [client dashboard](https://mahadev-tours-client.floralimage128.ch
 | Vehicles | Update photos, capacity and features. Mark a vehicle as featured to include it on the homepage. | `/vehicles` |
 | Reviews | Manage traveller feedback and choose featured reviews for the homepage. | `/reviews` |
 | Gallery | Publish albums from completed trips. | `/gallery` and the homepage |
+| Ads | Add an advertiser, HTTPS or WhatsApp link, banner, image description, placements and dates. Enable the campaign. | Check the selected pages. Homepage ads appear between tours and reviews. |
 | Enquiries | Read contact form submissions and mark follow-ups as contacted. | Private admin inbox |
+
+### Sponsored placements
+
+The client service publishes active campaigns and their WebP artwork through a read-only `/api/partners` feed. Dates include the final day in India. The campaign name is internal. Visitors see the advertiser name and banner. No admin credentials or Google advertising account are required.
+
+The website refreshes campaigns every minute while visible. Multiple advertisers rotate every eight seconds with pause and manual controls. A campaign selected for both the current page and the footer appears once. An empty or unavailable feed leaves no placeholder.
 
 ### Publish a trip album
 

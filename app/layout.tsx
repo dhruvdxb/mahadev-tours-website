@@ -1,6 +1,8 @@
 import { siteUrl } from "@/lib/seo";
 import JsonLd from "@/components/JsonLd";
 import { officeAddress, primary } from "@/lib/contact";
+import { getSponsors } from "@/lib/sponsor-feed";
+import { SponsorProvider } from "@/components/SponsorBanner";
 import { getSocial } from "@/lib/journal";
 import type { Metadata } from "next";
 import { Inter, Fraunces } from "next/font/google";
@@ -23,6 +25,7 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const [links, sponsors] = await Promise.all([getSocial(), getSponsors()]);
   return (
     <html
       lang="en"
@@ -32,7 +35,9 @@ export default async function RootLayout({
     >
       <body className={`${inter.className} ${inter.variable} ${fraunces.variable}`}>
         <JsonLd data={{"@context":"https://schema.org","@type":"TravelAgency","@id":siteUrl+"/#agency",name:"Mahadev Tour & Travels",url:siteUrl,telephone:primary.href.replace("tel:",""),address:{"@type":"PostalAddress",streetAddress:officeAddress,addressLocality:"Surat",addressRegion:"Gujarat",addressCountry:"IN"}}}/>
-        <SiteFrame links={await getSocial()}>{children}</SiteFrame>
+        <SponsorProvider initial={sponsors}>
+          <SiteFrame links={links}>{children}</SiteFrame>
+        </SponsorProvider>
       </body>
     </html>
   );

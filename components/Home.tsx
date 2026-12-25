@@ -1,5 +1,6 @@
 "use client";
 
+import SponsorBanner from "@/components/SponsorBanner";
 import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
 import Reviews from "./Reviews";
 import Footer from "./Footer";
@@ -66,9 +67,11 @@ export default function Home({ catalogue, reviews, links, children }: {
         <Hero />
         <Packages tourPackages={catalogue.packages} featured={catalogue.featured}
           unavailable={catalogue.unavailable} saved={ids} toggle={toggle} />
+        <SponsorBanner slot="home" />
         <Reviews home reviews={reviews} />
         {children}
       </main>
+      <SponsorBanner slot="footer" />
       <Footer links={links} openSaved={openSaved} />
       <dialog ref={dialog} className={s.saved} aria-labelledby="saved-title"
         onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>

@@ -1,0 +1,54 @@
+.panel {
+  container-type: inline-size;
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: 0;
+  color: #0a3031;
+  line-height: 1.4;
+}
+.panel:is([data-placement=home], [data-placement=footer]) {
+  width: min(var(--wrap, 89.6%), 1060px);
+  margin-inline: auto;
+  padding-bottom: clamp(32px,4vw,60px);
+  scroll-margin-top: 110px;
+}
+.panel[data-placement=footer] { padding-top: 32px }
+.panel[data-placement=blog] { margin-top: 32px }
+.card {
+  overflow: hidden;
+  border: 1px solid #d7e6e3;
+  border-radius: 20px;
+  background: #f2f7f6;
+  box-shadow: 0 5px 14px #0d3f3708;
+}
+.link {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  color: inherit;
+  text-decoration: none;
+}
+.banner {
+  display: grid;
+  place-items: center;
+  background: #e4efec;
+  min-width: 0;
+}
+.banner img { width: 100%; height: clamp(165px, 34.6cqi, 320px); object-fit: contain }
+.copy { display: flex; flex-direction: column; justify-content: center; align-items: start; gap: 14px; padding: clamp(18px,3.3cqi,40px) }
+.label { display: flex; gap: 9px; align-items: center; font-size: .75rem; color: #00675f; font-weight: 700; letter-spacing: .15em; text-transform: uppercase }
+.label::before { content: ""; width: 23px; height: 2px; background: #cf8f34 }
+.copy strong { font: 400 clamp(1.48rem, 3.8cqi, 2.6rem)/1.1 var(--font-fraunces), Georgia, serif; letter-spacing: -.035em; overflow-wrap: anywhere; max-width: 100% }
+.action { display: inline-flex; border-radius: 30px; padding: 11px 18px; font-size: .91rem; font-weight: 630; color: white; background: #006e64 }
+.link:hover .action { background: #064442 }
+.link:focus-visible { outline: 3px solid #ca832a; outline-offset: -4px }
+.controls { display: flex; align-items: center; justify-content: center; gap: 7px; border-top: 1px solid #d7e6e3; background: white; font-size: .88rem; font-variant-numeric: tabular-nums }
+.controls button { display: grid; place-items: center; width: 42px; height: 42px; color: #00675f; cursor: pointer }
+.controls svg { width: 18px; height: 18px }
+.controls button:hover { background: #edf6f3 }
+@media(prefers-reduced-motion: reduce) { .controls .pause { display: none } }
+@container (max-width: 580px) {
+  .link { grid-template-columns: minmax(0,1fr) }
+  .banner img { height: clamp(145px,56.25cqi,320px) }
+  .copy { padding: 20px; gap: 12px }
+}
+@media print { .panel { display: none !important } }
