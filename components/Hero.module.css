@@ -6,13 +6,7 @@
 .slide { opacity:0; transition:opacity .78s ease; z-index:0 }
 .slide[data-active=true] { opacity:1 }
 .slide img { object-fit:cover; object-position:var(--position) }
-/* Leave sky between the temple flag and the navigation. */
-.slide:first-child { --space:clamp(30px,calc(114px - 3.65vw),72px); top:var(--space); overflow:visible }
-.slide:first-child::before {
-  content:""; position:absolute; inset:1px 0 auto; height:16px;
-  background:url('/banners/somnath.webp') center top / 100% auto;
-  transform-origin:center top; transform:scaleY(-5);
-}
+.scenery { top:var(--bar) }
 .scene::before {
   content:""; z-index:-1;
   background:linear-gradient(180deg,#041b21b8,rgba(8,25,31,.11) 27%,transparent 53%,#001c2026 68%,#00161ab8),
@@ -49,8 +43,6 @@
 @media(max-width:800px) {
   .scene { min-height:568px }
   .scene::before { background:linear-gradient(180deg,#001b21b0,#0521273b 32%,#001a20ad 77%,#012125b8),linear-gradient(90deg,#021e25a6,#0c19201a 86%) }
-  .slide:first-child { --space:58px }
-  .slide:first-child::before { background-size:max(100%,910px) auto; background-position:88% 0 }
   .intro p { max-width:335px }
   .controls { bottom:calc(var(--lift) + 25px) }
   .place { font-size:.82rem; margin-right:3px }
