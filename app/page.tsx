@@ -1,4 +1,5 @@
-import { pageSeo } from "@/lib/seo";
+import { brand, pageSeo, siteUrl } from "@/lib/seo";
+import JsonLd from "@/components/JsonLd";
 import { getGallery } from "@/lib/gallery";
 import { getShowcase } from "@/lib/showcase";
 import { getTours } from "@/lib/get-tours";
@@ -25,6 +26,15 @@ export default async function HomePage() {
   ]);
   return (
     <div className={s.home}>
+      <JsonLd data={{
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "@id": siteUrl + "/#website",
+        url: siteUrl + "/",
+        name: brand,
+        alternateName: "Mahadev Tour and Travels",
+        publisher: { "@id": siteUrl + "/#agency" },
+      }} />
       <Home links={links} catalogue={catalogue} reviews={reviews.filter(r => r.featured)}>
         <VehicleRental vehicles={vehicles.filter(v => v.featured)} />
         <TripGallery albums={gallery.albums} home />
