@@ -30,8 +30,19 @@
 .pic { position:relative; aspect-ratio:1.72; background:#ecf3f2; border-radius:20px 20px 0 0; overflow:hidden }
 .pic img { object-fit:cover; object-position:center 22%; transition:transform .55s }
 .trip:hover .pic[data-poster=false] img { transform:scale(1.035) }
-.pic[data-poster=true] { aspect-ratio:1.55 }
-.pic[data-poster=true] img { object-fit:contain; padding:58px 8px 6px }
+.pic[data-poster=true] { aspect-ratio:1.72; background:#fff }
+.pic[data-poster=true] img { object-fit:contain; object-position:center; padding:0 }
+/* Keep poster text clear of the controls by placing them in the card body. */
+.trip:has(.pic[data-poster=true]) .pic { overflow:visible; margin-bottom:48px }
+.trip:has(.pic[data-poster=true]) .pic img { border-radius:20px 20px 0 0 }
+.pic[data-poster=true] .meta { top:calc(100% + 9px); left:16px }
+.pic[data-poster=true] .heart { top:calc(100% + 4px); right:14px }
+/* Reserve the same control-row height on photographic cards for aligned content. */
+.trip:has(.pic[data-poster=false]) .pic { margin-bottom:48px; overflow:visible }
+.pic[data-poster=false] img { border-radius:20px 20px 0 0; clip-path:inset(0 round 20px 20px 0 0) }
+.pic[data-poster=false] .meta { top:calc(100% + 9px) }
+.pic[data-poster=false] .heart { top:calc(100% + 4px) }
+.trip:hover .pic[data-poster=false] img { transform:none }
 .meta,.location,.date,.price { display:flex; align-items:center; gap:6px }
 .meta {
   position:absolute; left:16px; top:16px; padding:6px 11px; border-radius:50px;
