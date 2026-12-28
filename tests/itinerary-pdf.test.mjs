@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { PDFDocument, PageSizes } from "pdf-lib";
+import { decodePDFRawStream, PDFDocument, PageSizes } from "pdf-lib";
 import { buildItineraryPdf, itineraryFilename } from "../lib/itinerary-pdf.ts";
 
 const tour = {
@@ -36,6 +36,23 @@ test("handles a missing itinerary and photos without adding a blank page", async
   const pdf = await generate({ ...tour, departureDates: [], itinerary: undefined, pickup: undefined });
   assert.equal(pdf.getPageCount(), 1);
   assert.equal(pdf.getSubject(), "Tour itinerary");
+});
+
+test("keeps each admin fare with its label and prints both amounts equally prominently", async () => {
+  const fares = [{ label: "Lower Berth", price: 5501 }, { label: "Upper Berth", price: 5001 }];
+  const pdf = await generate({ ...tour, price: { ...tour.price, fares } });
+  const stream = pdf.getPage(0).node.Contents().lookup(0);
+  const content = Buffer.from(decodePDFRawStream(stream).decode()).toString();
+  const lines = Array.from(content.matchAll(/BT\s+[^]*?\/(\S+) ([\d.]+) Tf[^]*?<([A-F\d]+)> Tj/g),
+    ([, font, size, value]) => ({ font, size: Number(size), text: Buffer.from(value, "hex").toString() }));
+  const amounts = lines.filter(line => line.text.startsWith("INR "));
+  assert.deepEqual(amounts.map(a => a.text), ["INR 5,501", "INR 5,001"]);
+  assert.equal(amounts[0].size, amounts[1].size);
+  amounts.forEach((amount, i) => {
+    assert.ok(amount.size >= 18);
+    assert.match(amount.font, /Bold/);
+    assert.equal(lines[lines.indexOf(amount) - 1].text, fares[i].label.toUpperCase());
+  });
 });
 
 test("paginates long descriptions and day details, including unbroken text", async () => {

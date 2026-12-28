@@ -2,6 +2,8 @@
 
 import SponsorBanner from "@/components/SponsorBanner";
 import ItineraryPdf from "@/components/ItineraryPdf";
+import BrandLogo from "@/components/BrandLogo";
+import FareOptions from "@/components/FareOptions";
 import { whatsapp } from "@/lib/contact";
 import { packageShareUrl } from "@/lib/share-metadata";
 import { useState } from "react";
@@ -89,12 +91,14 @@ export default function PackageDetail({ pkg, tourPackages }: {
     <main className="min-h-screen bg-background pt-28 pb-32 lg:pb-16 text-gray-900 relative print:pt-0 print:pb-0">
       {pdfOpen && <ItineraryPdf pkg={pkg} departure={departure} onClose={() => setPdfOpen(false)} />}
       <article className="tour-printout hidden print:block">
+        <BrandLogo className="mb-4 w-40" />
         <h1 className="text-2xl font-bold">{pkg.title}</h1>
         <p>Mahadev Tour &amp; Travels</p>
         <p className="my-3">{pkg.location} · {pkg.vehicle} · {pkg.duration}</p>
         <p>{departure}</p>
         {pkg.pickup && <p>Pickup at {pkg.pickup}</p>}
-        <p>From ₹{pkg.price.startingFrom.toLocaleString("en-IN")} · {pkg.price.details}</p>
+        <p className="text-lg font-bold">{pkg.price.fares && pkg.price.fares.length > 1 ? pkg.price.details :
+          `From ₹${pkg.price.startingFrom.toLocaleString("en-IN")} · ${pkg.price.details}`}</p>
         <p className="mt-3">{pkg.description}</p>
         <p>{pkg.inclusions.join(", ")}</p>
         <p>{pkg.notes}</p>
@@ -143,6 +147,12 @@ export default function PackageDetail({ pkg, tourPackages }: {
               <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-6 leading-tight">
                 {pkg.title}
               </h1>
+
+              {pkg.price.fares && pkg.price.fares.length > 1 && (
+                <div className="mb-5 lg:hidden">
+                  <FareOptions fares={pkg.price.fares} />
+                </div>
+              )}
 
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div className="flex flex-wrap items-center gap-4 text-sm text-gray-600">
@@ -310,16 +320,25 @@ export default function PackageDetail({ pkg, tourPackages }: {
                 )}
 
                 <div className="p-6">
-                  <div className="flex justify-between items-start mb-6">
-                    <span className="text-muted-foreground font-medium">Starting from</span>
-                    <div className="text-right">
-                      <div className="text-3xl font-black text-gray-900">₹ {pkg.price.startingFrom.toLocaleString("en-IN")}</div>
+                  {pkg.price.fares && pkg.price.fares.length > 1 ? (
+                    <div className="mb-6">
+                      <FareOptions fares={pkg.price.fares} />
                       {pkg.price.oldPrice && (
-                        <div className="text-muted-foreground line-through text-sm font-medium">₹ {pkg.price.oldPrice.toLocaleString("en-IN")}</div>
+                        <div className="mt-2 text-right text-sm text-muted-foreground line-through">₹ {pkg.price.oldPrice.toLocaleString("en-IN")}</div>
                       )}
-                      <div className="text-muted-foreground text-xs mt-1">{pkg.price.details}</div>
                     </div>
-                  </div>
+                  ) : (
+                    <div className="flex justify-between items-start mb-6">
+                      <span className="text-muted-foreground font-medium">Starting from</span>
+                      <div className="text-right">
+                        <div className="text-3xl font-black text-gray-900">₹ {pkg.price.startingFrom.toLocaleString("en-IN")}</div>
+                        {pkg.price.oldPrice && (
+                          <div className="text-muted-foreground line-through text-sm font-medium">₹ {pkg.price.oldPrice.toLocaleString("en-IN")}</div>
+                        )}
+                        <div className="mt-1 text-base font-medium text-slate-700 [overflow-wrap:anywhere]">{pkg.price.details}</div>
+                      </div>
+                    </div>
+                  )}
 
                   <div className="border-t border-border pt-4 mb-6 text-center text-sm text-gray-600 leading-relaxed">
                     {pkg.location} Package with {pkg.vehicle}<br />

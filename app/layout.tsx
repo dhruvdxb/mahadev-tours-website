@@ -1,4 +1,5 @@
 import { brand, siteUrl } from "@/lib/seo";
+import { brandLogoSrc } from "@/lib/brand";
 import JsonLd from "@/components/JsonLd";
 import { googleMapsProfile, office, primary } from "@/lib/contact";
 import { getSponsors } from "@/lib/sponsor-feed";
@@ -42,7 +43,7 @@ export default async function RootLayout({
           "@id": siteUrl + "/#agency",
           name: brand,
           url: siteUrl + "/",
-          logo: siteUrl + "/mahadev-tour.webp",
+          logo: siteUrl + brandLogoSrc,
           image: siteUrl + "/share/somnath.jpg",
           telephone: primary.href.replace("tel:", ""),
           address: { "@type": "PostalAddress", ...office },

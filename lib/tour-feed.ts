@@ -1,4 +1,4 @@
-import type { TourPackage } from "../data/packages";
+import type { Fare, TourPackage } from "../data/packages";
 
 export type Catalogue = {
   packages: TourPackage[];
@@ -19,7 +19,7 @@ type FeedTour = {
   images: string[];
   oldPrice: number;
   departures: { date: string; time: string; full: boolean }[];
-  fares: { label: string; price: number }[];
+  fares: Fare[];
   itinerary: { day: number; title: string; details: string }[];
 };
 
@@ -56,7 +56,11 @@ export function toCatalogue(feed: { packages: FeedTour[]; featured: number[] }, 
         prettyDate.format(new Date(d.date + "T00:00:00Z")) + (d.time ? " · " + d.time + " IST" : "")),
       vehicle: row.transport,
       inclusions: row.inclusions.split(/[,\n]/).map(s => s.trim()).filter(Boolean),
-      price: { startingFrom, details, ...(row.oldPrice > startingFrom ? { oldPrice: row.oldPrice } : {}) },
+      price: {
+        startingFrom, details,
+        fares: row.fares.map(({ label, price }) => ({ label, price })),
+        ...(row.oldPrice > startingFrom ? { oldPrice: row.oldPrice } : {}),
+      },
       location: row.location,
       categories: row.categories,
       pickup: row.pickup,

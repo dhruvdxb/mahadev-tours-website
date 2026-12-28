@@ -134,9 +134,11 @@ export async function buildItineraryPdf(
     page = pdf.addPage(PageSizes.A4);
     y = top;
     box(0, 0, width, 78, teal);
-    if (logo) photo(logo, margin, 9, 86, 60);
-    const nameX = logo ? 142 : margin;
-    if (logo) box(131, 17, 0.7, 44, rgb(0.28, 0.58, 0.55));
+    if (logo) {
+      box(margin, 7, 134, 64, white);
+      photo(logo, margin + 6, 11, 122, 56);
+    }
+    const nameX = logo ? margin + 150 : margin;
     line(brand, nameX, 20, 16, bold, white);
     line("Surat, Gujarat", nameX, 43, 10.5, regular, white);
     line(section, width - margin - bold.widthOfTextAtSize(section, 10), 31, 10, bold, gold);
@@ -204,21 +206,47 @@ export async function buildItineraryPdf(
     }
   }
   y += 14;
-  const price = "INR " + pkg.price.startingFrom.toLocaleString("en-IN");
-  const fares = wrapLines(pkg.price.details, full - 180, regular, 10.5);
-  const fareHeight = Math.max(56, 24 + fares.length * 14);
-  const inline = fareHeight <= 125;
-  ensure((inline ? fareHeight : 56) + 15);
-  box(margin, y, full, inline ? fareHeight : 56, deep);
-  box(margin, y, 4, inline ? fareHeight : 56, gold);
-  line("STARTING FROM", margin + 16, y + 9, 8.5, bold, gold);
-  line(price, margin + 16, y + 23, 17, bold, white);
-  if (inline) {
-    fares.forEach((row, i) => line(row, margin + 161, y + (fareHeight - fares.length * 14) / 2 + i * 14, 10.5, regular, white));
-    y += fareHeight;
+  const amount = (value: number) => "INR " + value.toLocaleString("en-IN");
+  const fares = pkg.price.fares ?? [];
+  const cellWidth = (full - 10) / 2;
+  const options = fares.map(fare => ({
+    label: wrapLines(fare.label.toUpperCase(), cellWidth - 32, bold, 11),
+    price: amount(fare.price),
+  }));
+  // Keep each pair together and give the lower berth the same weight as the upper.
+  if (options.length > 1 && options.every(f => f.label.length <= 3)) {
+    for (let i = 0; i < options.length; i += 2) {
+      const pair = options.slice(i, i + 2);
+      const rows = Math.max(1, ...pair.map(f => f.label.length));
+      const h = 50 + rows * 14;
+      ensure(h);
+      pair.forEach((fare, index) => {
+        const x = margin + index * (cellWidth + 10);
+        box(x, y, pair.length === 1 ? full : cellWidth, h, deep);
+        box(x, y, 4, h, gold);
+        fare.label.forEach((row, j) => line(row, x + 16, y + 10 + j * 14, 11, bold, gold));
+        line(fare.price, x + 16, y + 15 + rows * 14, 20, bold, white);
+      });
+      y += h + (i + 2 < options.length ? 8 : 0);
+    }
   } else {
-    y += 66;
-    flow(fares, margin, 10.5, 14, regular, body);
+    const details = wrapLines(pkg.price.details, full - 195, bold, 15);
+    const inline = details.length <= 5;
+    const h = inline ? Math.max(64, 22 + details.length * 19) : 64;
+    ensure(h);
+    box(margin, y, full, h, deep);
+    box(margin, y, 4, h, gold);
+    line("STARTING FROM", margin + 16, y + h / 2 - 22, 10, bold, gold);
+    line(amount(pkg.price.startingFrom), margin + 16, y + h / 2 - 4, 18, bold, white);
+    if (inline) {
+      const at = y + (h - details.length * 19) / 2;
+      details.forEach((row, i) => line(row, margin + 178, at + i * 19, 15, bold, white));
+    }
+    y += h;
+    if (!inline) {
+      y += 10;
+      flow(wrapLines(pkg.price.details, full, bold, 15), margin, 15, 19, bold, body);
+    }
   }
   y += 22;
   function detail(label: string, value?: string, column = full) {
