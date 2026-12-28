@@ -17,7 +17,10 @@
 .summary a svg:last-child { margin-left:-7px; color:#696657 }
 .summary a:hover { color:#096c61 }
 .score { gap:14px; padding-left:20px; border-left:1px solid #d5c5ac; font-size:15px; color:#615947 }
-.score strong { color:var(--ink); font:700 clamp(31px,2.45vw,41px)/1 Georgia,serif; font-variant-numeric:lining-nums }
+.score strong {
+  color:var(--ink); font:700 clamp(31px,2.45vw,41px)/1 var(--font-inter),Arial,sans-serif;
+  font-variant-numeric:lining-nums tabular-nums; letter-spacing:-.035em;
+}
 .stars { display:inline-flex; gap:5px; color:#e1dacb; font-size:18px }
 .stars span { display:grid }
 .stars svg { width:1em; height:1em; grid-area:1/1 }

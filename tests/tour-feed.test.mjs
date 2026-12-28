@@ -22,6 +22,7 @@ test("preserves package IDs, tiers, day zero and gallery paths without exposing 
   const [first] = result.packages;
   assert.equal(first.id,12);
   assert.equal(first.price.startingFrom,5400);
+  assert.deepEqual(first.price.fares, tour.fares);
   assert.match(first.price.details,/₹5,900/);
   assert.equal(first.itinerary[0].day,"Day 0");
   assert.deepEqual(first.inclusions,["Breakfast","Stay","Tea"]);

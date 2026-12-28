@@ -1,6 +1,7 @@
 "use client";
 
 import SponsorBanner from "@/components/SponsorBanner";
+import FareOptions from "@/components/FareOptions";
 import { whatsapp } from "@/lib/contact";
 import { Fragment, useState } from "react";
 import { motion } from "framer-motion";
@@ -176,24 +177,27 @@ export default function PackageList({ tourPackages, unavailable }: { tourPackage
                         </div>
 
                         {/* Pricing and CTA (Forced to bottom, properly aligned) */}
-                        <div className="mt-auto pt-2 flex items-center justify-between gap-3">
-                          <div className="min-w-0 flex-1">
-                            <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold mb-0.5">
-                              Starting From
-                            </p>
-                            <p className="text-2xl font-black text-primary">
-                              ₹{pkg.price.startingFrom.toLocaleString("en-IN")}
-                            </p>
-                            {/* Truncated price details so it stays on one line */}
-                            <p className="text-xs text-muted-foreground font-medium mt-0.5 truncate pr-2" title={pkg.price.details}>
-                              {pkg.price.details}
-                            </p>
-                          </div>
+                        <div className="mt-auto flex flex-col gap-3 pt-2">
+                          {pkg.price.fares && pkg.price.fares.length > 1 ? (
+                            <FareOptions fares={pkg.price.fares} />
+                          ) : (
+                            <div className="min-w-0 flex-1">
+                              <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold mb-0.5">
+                                Starting From
+                              </p>
+                              <p className="text-2xl font-black text-primary">
+                                ₹{pkg.price.startingFrom.toLocaleString("en-IN")}
+                              </p>
+                              <p className="mt-0.5 text-sm font-medium text-slate-700 [overflow-wrap:anywhere]">
+                                {pkg.price.details}
+                              </p>
+                            </div>
+                          )}
 
                           <Link
                             href={whatsappLink}
                             target="_blank"
-                            className="shrink-0 bg-primary text-white px-5 py-3 rounded-xl text-sm font-bold shadow-md hover:bg-primary-dark transition-colors whitespace-nowrap"
+                            className="shrink-0 bg-primary text-center text-white px-5 py-3 rounded-xl text-sm font-bold shadow-md hover:bg-primary-dark transition-colors"
                           >
                             Book on WhatsApp
                           </Link>

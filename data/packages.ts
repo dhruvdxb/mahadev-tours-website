@@ -1,5 +1,7 @@
 // data/packages.ts
 
+export type Fare = { label: string; price: number };
+
 export type TourPackage = {
   id: number;
   title: string;
@@ -11,6 +13,7 @@ export type TourPackage = {
   price: {
     startingFrom: number;
     details: string;
+    fares?: Fare[];
     oldPrice?: number;
   };
   location: string;
@@ -25,6 +28,11 @@ export type TourPackage = {
     details: string;
   }[];
 };
+
+const ashtavinayakFares = [
+  { label: "Upper Berth", price: 5400 },
+  { label: "Lower Berth", price: 5900 },
+];
 
 export const tourPackages: TourPackage[] = [
   {
@@ -181,7 +189,11 @@ export const tourPackages: TourPackage[] = [
     departureDates: ["August 13 (Thursday Night)"],
     vehicle: "Sleeper AC Bus",
     inclusions: ["1-time Tea/Breakfast", "2-time Meals", "4-Person Room Stay"],
-    price: { startingFrom: 5400, details: "₹5,400 (Upper Berth) / ₹5,900 (Lower Berth)" },
+    price: {
+      startingFrom: ashtavinayakFares[0].price,
+      details: ashtavinayakFares.map(f => `₹${f.price.toLocaleString("en-IN")} (${f.label})`).join(" / "),
+      fares: ashtavinayakFares,
+    },
     notes: "Sightseeing at own cost. Bus Departure from Lal Ganesh Mandir, Palanpur Patiya, Surat.",
     location: "Maharashtra",
     categories: ["Religious"],

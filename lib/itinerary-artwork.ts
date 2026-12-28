@@ -1,6 +1,7 @@
 import type { TourPackage } from "../data/packages";
+import { brandLogoSrc } from "./brand";
 
-async function encodePhoto(src: string, signal: AbortSignal) {
+async function encodeImage(src: string, signal: AbortSignal, format: "image/jpeg" | "image/png") {
   const url = new URL(src, window.location.href);
   if (url.origin !== location.origin && url.protocol !== "https:") return;
   const response = await fetch(url, { signal, referrerPolicy: "no-referrer" });
@@ -21,7 +22,7 @@ async function encodePhoto(src: string, signal: AbortSignal) {
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
     const blob = await new Promise<Blob | null>(resolve =>
-      canvas.toBlob(resolve, "image/jpeg", 0.88));
+      canvas.toBlob(resolve, format, 0.88));
     if (blob) return new Uint8Array(await blob.arrayBuffer());
   } finally {
     URL.revokeObjectURL(objectURL);
@@ -30,12 +31,10 @@ async function encodePhoto(src: string, signal: AbortSignal) {
 
 export async function itineraryArtwork(pkg: TourPackage, signal: AbortSignal) {
   const sources = Array.from(new Set([pkg.image, ...(pkg.gallery ?? [])].filter(Boolean))).slice(0, 2);
-  // pdf-lib requires PNG. This lossless copy has the same pixels as the web logo.
+  // Convert the current website logo to PNG because pdf-lib cannot embed WebP.
   const [logo, ...images] = await Promise.all([
-    fetch("/mahadevlogo.png?v=31d5513", { signal })
-      .then(async response => response.ok ? new Uint8Array(await response.arrayBuffer()) : undefined)
-      .catch(() => undefined),
-    ...sources.map(src => encodePhoto(src, signal).catch(() => undefined)),
+    encodeImage(brandLogoSrc, signal, "image/png").catch(() => undefined),
+    ...sources.map(src => encodeImage(src, signal, "image/jpeg").catch(() => undefined)),
   ]);
   const photos = images.filter(image => image !== undefined);
   return { logo, photos, incomplete: !logo || photos.length !== sources.length };
