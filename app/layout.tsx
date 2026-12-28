@@ -4,6 +4,7 @@ import { googleMapsProfile, office, primary } from "@/lib/contact";
 import { getSponsors } from "@/lib/sponsor-feed";
 import { SponsorProvider } from "@/components/SponsorBanner";
 import { getSocial } from "@/lib/journal";
+import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
 import { Inter, Fraunces } from "next/font/google";
 import "./globals.css";
@@ -51,6 +52,7 @@ export default async function RootLayout({
         <SponsorProvider initial={sponsors}>
           <SiteFrame links={links}>{children}</SiteFrame>
         </SponsorProvider>
+        <Analytics />
       </body>
     </html>
   );
