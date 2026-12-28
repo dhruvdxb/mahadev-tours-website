@@ -7,6 +7,7 @@ import { SponsorProvider } from "@/components/SponsorBanner";
 import { getSocial } from "@/lib/journal";
 import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
+import Script from "next/script";
 import { Inter, Fraunces } from "next/font/google";
 import "./globals.css";
 import SiteFrame from "@/components/SiteFrame";
@@ -54,6 +55,22 @@ export default async function RootLayout({
           <SiteFrame links={links}>{children}</SiteFrame>
         </SponsorProvider>
         <Analytics />
+        {process.env.NODE_ENV === "production" && (
+          <>
+            <Script id="mahadev-ga4" strategy="afterInteractive">
+              {`if (window.location.hostname === "www.mahadevtourandtravelssurat.in" || window.location.hostname === "mahadevtourandtravelssurat.in") {
+                window.dataLayer = window.dataLayer || [];
+                window.gtag = function(){window.dataLayer.push(arguments);};
+                window.gtag('js', new Date());
+                window.gtag('config', 'G-N44VG2W6XF');
+                var script = document.createElement('script');
+                script.async = true;
+                script.src = 'https://www.googletagmanager.com/gtag/js?id=G-N44VG2W6XF';
+                document.head.appendChild(script);
+              }`}
+            </Script>
+          </>
+        )}
       </body>
     </html>
   );
