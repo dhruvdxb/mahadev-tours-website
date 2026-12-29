@@ -1,8 +1,7 @@
 "use client";
 
-import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import { adChoices, placementFor, slots, type Placement, type Side, type Sponsor } from "@/lib/sponsors";
 import styles from "./SponsorBanner.module.css";
 
@@ -96,62 +95,38 @@ export default function SponsorBanner({ slot, side }: PlacementProps) {
   const path = usePathname();
   const choices = adChoices(items, slot, path, wide, side);
   if (!choices.length) return null;
-  return <Rotation key={JSON.stringify(choices)} choices={choices} slot={slot} side={side}/>;
+  return (
+    <aside id={`sponsor-${slot}${side ? "-" + side : ""}`} data-side={side} className={styles.panel}
+      aria-label={side ? `Sponsored, ${side} sidebar` : "Sponsored"} data-placement={slot}>
+      {choices.map((item, index) => (
+        <SponsorCard key={JSON.stringify([item.desktop, item.mobile, item.url, index])} item={item} side={side} />
+      ))}
+    </aside>
+  );
 }
 
-function Rotation({ choices, slot, side }: PlacementProps & { choices: DisplayAd[] }) {
-  const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const [failed, setFailed] = useState<string[]>([]);
-  const panel = useRef<HTMLElement>(null);
-  const available = choices.filter(sponsor => !failed.includes(sponsor.desktop));
-  const count = available.length;
-  const current = count ? index % count : 0;
-  const item = available[current];
-
-  useEffect(() => {
-    if (paused || count < 2) return;
-    const timer = window.setInterval(() => {
-      const element = panel.current;
-      if (!element || document.hidden || element.matches(":hover, :focus-within") ||
-          window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      const rect = element.getBoundingClientRect();
-      if (rect.top < window.innerHeight && rect.bottom > 0) setIndex(i => (i + 1) % count);
-    }, 8000);
-    return () => clearInterval(timer);
-  }, [count, paused]);
-
-  if (!item) return null;
+// A broken image or fallback belongs only to this campaign.
+function SponsorCard({ item, side }: { item: DisplayAd; side?: Side }) {
+  const [failed, setFailed] = useState<"mobile" | "desktop" | null>(null);
+  if (failed === "desktop") return null;
   return (
-    <aside id={`sponsor-${slot}${side ? "-" + side : ""}`} data-side={side} ref={panel} className={styles.panel} aria-label={side ? `Sponsored, ${side} sidebar` : "Sponsored"} data-placement={slot}>
-      <div className={styles.card}>
-        <a className={styles.link} data-sample={item.sample ? "true" : undefined} href={item.url} target="_blank" rel="sponsored noopener noreferrer">
-          <picture key={item.desktop} className={styles.banner}>
-            {item.mobile && !failed.includes(item.mobile) && <source media={item.position && !side ? "all" : "(max-width: 640px)"} srcSet={item.mobile}/>}
-            {/* The admin already supplies optimised WebP artwork in two formats. */}
-            <img src={item.desktop} alt={item.alt} loading="lazy" decoding="async"
-              onError={e => {
-                const failedUrl = e.currentTarget.currentSrc === item.mobile ? item.mobile : item.desktop;
-                setFailed(list => [...list, failedUrl]);
-              }}/>
-          </picture>
-          <span className={styles.copy}>
-            <span className={styles.label}>{item.sample ? "Sample ad" : "Sponsored"}</span>
-            {item.sample && <span className={styles.location}>{item.advertiser}</span>}
-            <strong>{item.sample || item.advertiser}</strong>
-            <span className={styles.action}>{item.sample
-              ? (item.position === "left" ? "View tours" : "View vehicles")
-              : new URL(item.url).hostname === "wa.me" ? (side ? "WhatsApp" : "Chat on WhatsApp") : "Visit website"}</span>
-          </span>
-        </a>
-        {count > 1 && <div className={styles.controls}>
-          <button type="button" aria-label="Previous sponsor" onClick={() => setIndex((current + count - 1) % count)}><ChevronLeft/></button>
-          <span>{current + 1} / {count}</span>
-          <button type="button" aria-label="Next sponsor" onClick={() => setIndex((current + 1) % count)}><ChevronRight/></button>
-          <button type="button" className={styles.pause} aria-label={paused ? "Resume rotation" : "Pause rotation"}
-            onClick={() => setPaused(p => !p)}>{paused ? <Play/> : <Pause/>}</button>
-        </div>}
-      </div>
-    </aside>
+    <div className={styles.card}>
+      <a className={styles.link} data-sample={item.sample ? "true" : undefined} href={item.url} target="_blank" rel="sponsored noopener noreferrer">
+        <picture className={styles.banner}>
+          {item.mobile && !failed && <source media={item.position && !side ? "all" : "(max-width: 640px)"} srcSet={item.mobile}/>}
+          {/* The admin already supplies optimised WebP artwork in two formats. */}
+          <img src={item.desktop} alt={item.alt} loading="lazy" decoding="async"
+            onError={e => setFailed(item.mobile && e.currentTarget.currentSrc === item.mobile ? "mobile" : "desktop")}/>
+        </picture>
+        <span className={styles.copy}>
+          <span className={styles.label}>{item.sample ? "Sample ad" : "Sponsored"}</span>
+          {item.sample && <span className={styles.location}>{item.advertiser}</span>}
+          <strong>{item.sample || item.advertiser}</strong>
+          <span className={styles.action}>{item.sample
+            ? (item.position === "left" ? "View tours" : "View vehicles")
+            : new URL(item.url).hostname === "wa.me" ? (side ? "WhatsApp" : "Chat on WhatsApp") : "Visit website"}</span>
+        </span>
+      </a>
+    </div>
   );
 }
