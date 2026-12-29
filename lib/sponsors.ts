@@ -61,7 +61,7 @@ export function sponsorsFor(items: Sponsor[], slot: Placement, path: string) {
   return items.filter(item => item.placements.includes(slot));
 }
 
-// When there is no room for the margins, use the page's existing single rotation.
+// Narrow pages render every campaign once in the in-page grid, with no sidebars.
 export function adChoices(items: Sponsor[], slot: Placement, path: string, wide: boolean, side?: Side) {
   if (!wide && side) return [];
   return sponsorsFor(items, slot, path).filter(item => !wide || item.position === side);

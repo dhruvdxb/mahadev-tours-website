@@ -1,11 +1,14 @@
 .panel {
-  container-type: inline-size;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: clamp(16px, 1.6vw, 24px);
   grid-column: 1 / -1;
   width: 100%;
   min-width: 0;
   color: #0a3031;
   line-height: 1.4;
 }
+.panel:empty { display: none }
 .panel[data-placement=home] {
   width: min(var(--wrap, 89.6%), 1060px);
   margin-inline: auto;
@@ -18,6 +21,7 @@
 }
 .panel[data-placement=blog] { margin-top: 32px }
 .card {
+  container-type: inline-size;
   overflow: hidden;
   border: 1px solid #d7e6e3;
   border-radius: 20px;
@@ -26,6 +30,7 @@
 }
 .link {
   display: grid;
+  height: 100%;
   grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
   color: inherit;
   text-decoration: none;
@@ -44,11 +49,6 @@
 .action { display: inline-flex; border-radius: 30px; padding: 11px 18px; font-size: .91rem; font-weight: 630; color: white; background: #006e64 }
 .link:hover .action { background: #064442 }
 .link:focus-visible { outline: 3px solid #ca832a; outline-offset: -4px }
-.controls { display: flex; align-items: center; justify-content: center; gap: 7px; border-top: 1px solid #d7e6e3; background: white; font-size: .88rem; font-variant-numeric: tabular-nums }
-.controls button { display: grid; place-items: center; width: 42px; height: 42px; color: #00675f; cursor: pointer }
-.controls svg { width: 18px; height: 18px }
-.controls button:hover { background: #edf6f3 }
-@media(prefers-reduced-motion: reduce) { .controls .pause { display: none } }
 @container (max-width: 580px) {
   .link { grid-template-columns: minmax(0,1fr) }
   .banner img { height: clamp(145px,56.25cqi,320px) }
@@ -63,7 +63,7 @@
 .link[data-sample] .banner img { object-fit: cover }
 
 @media screen and (min-width: 1280px) and (min-height: 680px) {
-  .layout:has(> .panel[data-side]) {
+  .layout:has(> .panel[data-side]:not(:empty)) {
     --rail: clamp(120px, calc(34vw - 347px), 240px);
     --gap: clamp(14px, 1.35vw, 28px);
     --edge: clamp(12px, 1vw, 20px);
@@ -76,18 +76,22 @@
     column-gap: var(--gap);
     align-items: start;
   }
-  .layout:has(> .panel[data-side=left]) { --left: var(--rail) }
-  .layout:has(> .panel[data-side=right]) { --right: var(--rail) }
-  .layout:has(> .panel[data-side]) > .content {
+  .layout:has(> .panel[data-side=left]:not(:empty)) { --left: var(--rail) }
+  .layout:has(> .panel[data-side=right]:not(:empty)) { --right: var(--rail) }
+  .layout:has(> .panel[data-side]:not(:empty)) > .content {
     display: block; min-width: 0; grid-area: 1 / 2;
     --page-width: 100%; --wrap: 100%;
   }
-  .layout > .panel[data-side] {
-    display: block; grid-area: 1 / 1; justify-self: end;
+  .layout > .panel[data-side]:not(:empty) {
+    display: grid; grid-area: 1 / 1; justify-self: end;
     width: var(--rail); padding: 0; margin: 144px 0 32px;
+  }
+  /* A long stack must scroll with the page so every link remains reachable. */
+  .layout > .panel[data-side]:has(> .card:only-child) {
     position: sticky; top: 108px;
   }
-  .layout > .panel[data-side=right] { grid-column: 3; justify-self: start }
+  .layout > .panel[data-side=right]:not(:empty) { grid-column: 3; justify-self: start }
+  .panel[data-side]:has(> .card + .card) { --room: clamp(340px, 44svh, 460px) }
   .panel[data-side] .card { border-radius: 15px; background: white }
   .panel[data-side] .link { grid-template-columns: minmax(0, 1fr) }
   .panel[data-side] .banner img { height: min(300cqi, calc(var(--room) - 175px)) }
@@ -99,9 +103,6 @@
   .panel[data-side] .label { font-size: .625rem; letter-spacing: .12em }
   .panel[data-side] .label::before { display: none }
   .panel[data-side] .action { font-size: clamp(.72rem, 7.5cqi, .9rem); padding: 9px 10px }
-  .panel[data-side] .controls { display: grid; grid-template-columns: repeat(3,1fr); gap: 0; padding-top: 4px; font-size: .75rem }
-  .panel[data-side] .controls span { grid-area: 1 / 1 / 2 / -1; text-align: center }
-  .panel[data-side] .controls button { width: 100%; height: 34px }
   .panel[data-side] .link[data-sample] { position: relative; isolation: isolate; height: calc(var(--room) - 4px) }
   .panel[data-side] .link[data-sample] .banner { position: absolute; inset: 0; z-index: -1 }
   .panel[data-side] .link[data-sample] img { position: absolute; inset: 0; height: 100%; object-position: 65% center }
@@ -114,5 +115,4 @@
   .panel[data-side] .link[data-sample] strong { font-size: clamp(1.35rem, 15cqi, 2.15rem); -webkit-line-clamp: 4 }
   .panel[data-side] .link[data-sample] .action { background: #fff; color: #07524f }
   .panel[data-side] .link[data-sample]:hover .action { background: #ffe0a7 }
-  .panel[data-side]:has(.controls) .link[data-sample] { height: calc(var(--room) - 60px) }
 }

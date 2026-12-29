@@ -32,7 +32,7 @@ test("malformed fields, admin data and unsafe links do not reach the page", () =
   ]) assert.deepEqual(parse({ ...banner, ...change }, banner), parse(banner));
 });
 
-test("only page bookings enter the rotation, including mixed legacy campaigns", () => {
+test("only page bookings are displayed, including mixed legacy campaigns", () => {
   const routes = {
     home: ["/"], packages: ["/packages", "/packages/"], details: ["/packages/10"],
     blog: ["/blog", "/blog/guide"], reviews: ["/reviews"], vehicles: ["/vehicles"], gallery: ["/gallery"],
@@ -72,7 +72,7 @@ test("shared campaigns appear only on selected pages and never on unrelated page
   }
 });
 
-test("sidebar ads are page-specific and fold into one rotation on smaller screens", () => {
+test("sidebar ads are page-specific and move inline on smaller screens", () => {
   const ads = parse(banner, {...banner,position:"left"}, {...banner,position:"right"},
     {...banner,position:"left",placements:["details"]});
   for (const [i,side] of [undefined,"left","right"].entries()) {
@@ -85,4 +85,25 @@ test("sidebar ads are page-specific and fold into one rotation on smaller screen
 test("legacy positions stay inline, invalid positions and preview overrides are ignored", () => {
   assert.deepEqual(parse({...banner,position:"inline",sample:true}),parse(banner));
   assert.deepEqual(parse({...banner,position:"footer"}, {...banner,position:2}),[]);
+});
+
+test("five bookings keep separate links in the same slot, across slots and on narrow screens", () => {
+  for (const positions of [
+    ["left", "right", "left", "right", "inline"],
+    Array(5).fill("left"), Array(5).fill("right"), Array(5).fill("inline"),
+  ]) {
+    // Even two campaigns using the same artwork must keep their own destination.
+    const ads = parse(...positions.map((position, i) => ({
+      ...banner, position, url: `https://example.org/${i}`,
+    })));
+    for (const wide of [true, false]) {
+      const cards = ["left", "right", undefined].flatMap(side => {
+        const group = adChoices(ads, "home", "/", wide, side);
+        assert.deepEqual(group, ads.filter(ad => (wide ? ad.position : undefined) === side));
+        return group;
+      });
+      assert.equal(cards.length, 5);
+      assert.equal(new Set(cards.map(card => card.url)).size, 5);
+    }
+  }
 });
