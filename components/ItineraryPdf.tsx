@@ -102,7 +102,7 @@ export default function ItineraryPdf({ pkg, departure, onClose }: {
         ) : (
           <>
             {result.incomplete && <p className="text-sm text-amber-800">Some images couldn’t load. All tour details are included.</p>}
-            <a className={action + " bg-primary text-white hover:opacity-90"} download={result.file.name} href={result.url}>
+            <a className={action + " bg-primary text-white hover:opacity-90"} data-itinerary-download="" download={result.file.name} href={result.url}>
               <Download className="size-4" /> Download PDF
             </a>
             {result.canShare && (

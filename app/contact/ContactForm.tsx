@@ -43,6 +43,7 @@ export default function ContactForm() {
       }
       form.reset();
       setSent(true);
+      document.dispatchEvent(new Event("mahadev:enquiry-sent"));
     } catch {
       setError("We couldn’t confirm delivery. Check your connection and try again.");
     } finally {

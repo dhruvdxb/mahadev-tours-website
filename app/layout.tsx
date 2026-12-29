@@ -1,7 +1,7 @@
 import { brand, siteUrl } from "@/lib/seo";
 import { brandLogoSrc } from "@/lib/brand";
 import JsonLd from "@/components/JsonLd";
-import { googleMapsProfile, office, primary } from "@/lib/contact";
+import { googleMapsProfile, office, primary, secondary } from "@/lib/contact";
 import { getSponsors } from "@/lib/sponsor-feed";
 import { SponsorProvider } from "@/components/SponsorBanner";
 import { getSocial } from "@/lib/journal";
@@ -63,6 +63,22 @@ export default async function RootLayout({
                 window.gtag = function(){window.dataLayer.push(arguments);};
                 window.gtag('js', new Date());
                 window.gtag('config', 'G-N44VG2W6XF');
+                // Send only the action name. Never attach customer fields or link contents.
+                function trackAction(name) {
+                  try { window.gtag('event', name, {send_to: 'G-N44VG2W6XF'}); } catch {}
+                }
+                document.addEventListener('click', function(event) {
+                  var link = event.target.closest && event.target.closest('a[href]');
+                  if (!link || event.defaultPrevented) return;
+                  if (link.protocol === 'tel:' && [${JSON.stringify(primary.href)}, ${JSON.stringify(secondary.href)}].includes(link.href)) {
+                    trackAction('phone_click');
+                  } else if (link.origin + link.pathname === ${JSON.stringify(primary.whatsapp)}) {
+                    trackAction('whatsapp_click');
+                  } else if (link.protocol === 'blob:' && link.hasAttribute('data-itinerary-download')) {
+                    trackAction('itinerary_download');
+                  }
+                });
+                document.addEventListener('mahadev:enquiry-sent', function() { trackAction('generate_lead'); });
                 var script = document.createElement('script');
                 script.async = true;
                 script.src = 'https://www.googletagmanager.com/gtag/js?id=G-N44VG2W6XF';
