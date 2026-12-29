@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { adChoices, placementFor, readSponsors, slots, sponsorOrigin, sponsorsFor } from "../lib/sponsors.ts";
+import { adChoices, homeTourAds, placementFor, readSponsors, slots, sponsorOrigin, sponsorsFor } from "../lib/sponsors.ts";
 
 const now = Date.parse("2026-12-25T00:00:00+05:30");
 const banner = {
@@ -106,4 +106,24 @@ test("five bookings keep separate links in the same slot, across slots and on na
       assert.equal(new Set(cards.map(card => card.url)).size, 5);
     }
   }
+});
+
+test("View all tours uses full rows on desktop, phone and tablet without repeating a campaign", () => {
+  const ads = ["A", "B", "C", "D", "E"];
+  for (const [tablet, expected] of [[false, [3, 6, 9]], [true, [4, 8]]]) {
+    const { between, remaining } = homeTourAds(ads, 10, tablet);
+    assert.deepEqual([...between.keys()], expected);
+    assert.deepEqual([...between.values(), ...remaining], ads);
+  }
+  assert.deepEqual([...homeTourAds(ads, 16, false).between.values()], ads);
+  assert.deepEqual([...homeTourAds(["A"], 9, false).between], [[3, "A"]]);
+  assert.equal(homeTourAds([], 9, false).between.size, 0);
+});
+
+test("collapsed and short lists leave campaigns below tours and never insert after the last tour", () => {
+  for (const count of [0, 1, 2, 3]) {
+    assert.deepEqual(homeTourAds(["A"], count, false), { between: new Map(), remaining: ["A"] });
+  }
+  assert.deepEqual([...homeTourAds(["A", "B"], 6, false).between], [[3, "A"]]);
+  assert.deepEqual([...homeTourAds(["A", "B"], 8, true).between], [[4, "A"]]);
 });

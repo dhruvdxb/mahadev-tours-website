@@ -66,3 +66,15 @@ export function adChoices(items: Sponsor[], slot: Placement, path: string, wide:
   if (!wide && side) return [];
   return sponsorsFor(items, slot, path).filter(item => !wide || item.position === side);
 }
+
+// A full-width banner needs a complete row before it and at least one tour after it.
+export function homeTourAds<T>(ads: T[], expandedTours: number, twoColumns: boolean) {
+  const interval = twoColumns ? 4 : 3;
+  const between = new Map<number, T>();
+  for (const ad of ads) {
+    const after = (between.size + 1) * interval;
+    if (after >= expandedTours) break;
+    between.set(after, ad);
+  }
+  return { between, remaining: ads.slice(between.size) };
+}

@@ -9,7 +9,7 @@
   line-height: 1.4;
 }
 .panel:empty { display: none }
-.panel[data-placement=home] {
+.panel[data-placement=home]:not([data-after-tour]) {
   width: min(var(--wrap, 89.6%), 1060px);
   margin-inline: auto;
   padding-bottom: clamp(32px,4vw,60px);
@@ -53,6 +53,17 @@
   .link { grid-template-columns: minmax(0,1fr) }
   .banner img { height: clamp(145px,56.25cqi,320px) }
   .copy { padding: 20px; gap: 12px }
+}
+/* Keep the desktop image-and-copy layout inside the expanded tour list. */
+@container (max-width: 580px) {
+  .panel[data-after-tour] .link { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) }
+  .panel[data-after-tour] .banner { position: relative }
+  .panel[data-after-tour] .banner img { position: absolute; inset: 0; height: 100% }
+  .panel[data-after-tour] .copy { min-width: 0; gap: 9px; padding: clamp(12px, 4cqi, 21px) }
+  .panel[data-after-tour] .label { font-size: .75rem; letter-spacing: .06em }
+  .panel[data-after-tour] .label::before { display: none }
+  .panel[data-after-tour] .copy strong { font-size: clamp(1.15rem, 5cqi, 1.5rem); line-height: 1.16 }
+  .panel[data-after-tour] .action { max-width: 100%; padding: 9px 12px; font-size: .875rem }
 }
 @media print { .panel { display: none !important } }
 

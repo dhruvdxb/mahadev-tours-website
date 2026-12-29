@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { Fragment, useRef, useState, useSyncExternalStore } from "react";
+import { useHomeTourBanners } from "./SponsorBanner";
 import { CalendarDays, ChevronDown, Clock3, Compass, Heart, MapPin, Search, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -53,6 +54,14 @@ function TourCard({ tour, saved, toggle }: { tour: TourPackage; saved: boolean; 
   );
 }
 
+// Match the two-column range in Packages.module.css. Other widths fit three tours per break.
+const tabletGrid = "(650px < width <= 995px)";
+function subscribeGrid(change: () => void) {
+  const query = window.matchMedia(tabletGrid);
+  query.addEventListener("change", change);
+  return () => query.removeEventListener("change", change);
+}
+
 type Props = {
   tourPackages: TourPackage[]; featured: number[]; unavailable?: boolean;
   saved: number[]; toggle: (id: number) => void;
@@ -61,11 +70,13 @@ type Props = {
 export default function Packages({ tourPackages, featured, unavailable, saved, toggle }: Props) {
   const form = useRef<HTMLFormElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
-  const [search, setSearch] = useState<Filters | null>(null);
-  const tours = search ? tourResults(tourPackages, search) : popularTours(tourPackages, featured);
-  const filtered = search && Object.values(search).some(Boolean);
+  const [search, setSearch] = useState<Filters | "all" | null>(null);
+  const tours = search === "all" ? tourPackages : search ? tourResults(tourPackages, search) : popularTours(tourPackages, featured);
+  const filtered = search && search !== "all" && Object.values(search).some(Boolean);
+  const twoColumns = useSyncExternalStore(subscribeGrid, () => window.matchMedia(tabletGrid).matches, () => false);
+  const { afterTour, belowTours } = useHomeTourBanners(search === "all" ? tours.length : 0, twoColumns);
 
-  function showResults(filters: Filters | null) {
+  function showResults(filters: Filters | "all" | null) {
     setSearch(filters);
     requestAnimationFrame(() => {
       heading.current?.focus({ preventScroll: true });
@@ -78,16 +89,14 @@ export default function Packages({ tourPackages, featured, unavailable, saved, t
     showResults(null);
   }
 
-  if (!tourPackages.length) return (
+  const content = !tourPackages.length ? (
     <section id="tours" className={`${h.wrap} ${s.empty}`} role="status">
       <h2>{unavailable ? "Tours are temporarily unavailable" : "New departures are coming soon"}</h2>
       <p>Contact our team for the latest dates and fares.</p>
       <a className={h.action} href={whatsapp}>Ask on WhatsApp</a>
       {unavailable && <button className={h.all} onClick={() => window.location.reload()}>Try again</button>}
     </section>
-  );
-
-  return (
+  ) : (
     <div className={h.wrap} id="tours">
       <form ref={form} role="search" aria-label="Find your tour" className={s.finder}
         onSubmit={event => {
@@ -118,12 +127,17 @@ export default function Packages({ tourPackages, featured, unavailable, saved, t
           {search ? <button className={h.all} onClick={reset}>{filtered ? "Clear filters" : "Show fewer"}</button>
             : <button className={h.all} onClick={() => {
               form.current?.reset();
-              showResults({ destination: "", category: "", duration: "" });
+              showResults("all");
             }}>View all tours</button>}
         </div>
         {tours.length ? (
           <div className={s.cards}>
-            {tours.map(t => <TourCard key={t.id} tour={t} saved={saved.includes(t.id)} toggle={() => toggle(t.id)} />)}
+            {tours.map((t, index) => (
+              <Fragment key={t.id}>
+                <TourCard tour={t} saved={saved.includes(t.id)} toggle={() => toggle(t.id)} />
+                {afterTour(index + 1)}
+              </Fragment>
+            ))}
           </div>
         ) : (
           <div className={s.empty}>
@@ -139,4 +153,5 @@ export default function Packages({ tourPackages, featured, unavailable, saved, t
       </section>
     </div>
   );
+  return <>{content}{belowTours}</>;
 }

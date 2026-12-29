@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { adChoices, placementFor, slots, type Placement, type Side, type Sponsor } from "@/lib/sponsors";
+import { adChoices, homeTourAds, placementFor, slots, type Placement, type Side, type Sponsor } from "@/lib/sponsors";
 import styles from "./SponsorBanner.module.css";
 
 type DisplayAd = Sponsor & { sample?: string };
@@ -90,13 +90,34 @@ export function SponsorLayout({ children }: { children: ReactNode }) {
 }
 
 type PlacementProps = { slot: Placement; side?: Side };
-export default function SponsorBanner({ slot, side }: PlacementProps) {
+function useSponsors(slot: Placement, side?: Side) {
   const {items, wide} = useContext(SponsorContext);
   const path = usePathname();
-  const choices = adChoices(items, slot, path, wide, side);
+  return adChoices(items, slot, path, wide, side);
+}
+
+export default function SponsorBanner({ slot, side }: PlacementProps) {
+  const choices = useSponsors(slot, side);
+  return <SponsorPanel slot={slot} side={side} choices={choices} />;
+}
+
+export function useHomeTourBanners(expandedTours: number, twoColumns: boolean) {
+  const ads = useSponsors("home");
+  const { between, remaining } = homeTourAds(ads, expandedTours, twoColumns);
+  return {
+    afterTour(count: number) {
+      const ad = between.get(count);
+      return ad && <SponsorPanel slot="home" choices={[ad]} after={count} />;
+    },
+    belowTours: <SponsorPanel slot="home" choices={remaining} />,
+  };
+}
+
+function SponsorPanel({ slot, side, choices, after }: PlacementProps & { choices: DisplayAd[]; after?: number }) {
   if (!choices.length) return null;
   return (
-    <aside id={`sponsor-${slot}${side ? "-" + side : ""}`} data-side={side} className={styles.panel}
+    <aside id={`sponsor-${slot}${side ? "-" + side : ""}${after ? "-after-" + after : ""}`}
+      data-after-tour={after} data-side={side} className={styles.panel}
       aria-label={side ? `Sponsored, ${side} sidebar` : "Sponsored"} data-placement={slot}>
       {choices.map((item, index) => (
         <SponsorCard key={JSON.stringify([item.desktop, item.mobile, item.url, index])} item={item} side={side} />

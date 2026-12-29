@@ -1,6 +1,6 @@
 "use client";
 
-import SponsorBanner, { SponsorLayout } from "@/components/SponsorBanner";
+import { SponsorLayout } from "@/components/SponsorBanner";
 import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
 import Reviews from "./Reviews";
 import Footer from "./Footer";
@@ -68,7 +68,6 @@ export default function Home({ catalogue, reviews, links, children }: {
         <SponsorLayout>
           <Packages tourPackages={catalogue.packages} featured={catalogue.featured}
             unavailable={catalogue.unavailable} saved={ids} toggle={toggle} />
-          <SponsorBanner slot="home" />
           <Reviews home reviews={reviews} />
           {children}
         </SponsorLayout>
