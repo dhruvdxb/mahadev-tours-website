@@ -119,3 +119,37 @@ test("database summaries match the interactive preview across every preset",asyn
   }
   db.db.close();
 });
+
+test("site event → same-origin relay → SQLite → protected admin report", async (t)=>{
+  const { POST }=await import("../app/api/traffic/route.ts");
+  const db=dbMock(),win=browser(),site=win.location.origin;
+  const prev=process.env.VERCEL_ENV;
+  t.after(()=>{if(prev==null)delete process.env.VERCEL_ENV;else process.env.VERCEL_ENV=prev;db.db.close()});
+  const relay=(opt,origin=site)=>POST(new Request(site+"/api/traffic",{
+    ...opt,headers:{...opt.headers,origin,"sec-fetch-site":"same-origin",cookie:"test=private","user-agent":"Test browser"}
+  }));
+  const downstream=t.mock.method(globalThis,"fetch",async (url,opt)=>{
+    assert.equal(new URL(url).pathname,"/api/visits");
+    assert.ok(!JSON.stringify(opt).includes("private"));
+    assert.ok(!new Headers(opt.headers).has("cookie"));
+    return writeVisit(new Request(url,opt),db);
+  });
+  recordVisit(win,"/");recordVisit(win,"/packages/9");
+  recordVisit(win,"/packages/9","itinerary_download");recordVisit(win,"/contact","generate_lead");
+  const first=win.posts[0].opt;
+  process.env.VERCEL_ENV="preview";
+  assert.equal((await relay(first)).status,403);
+  process.env.VERCEL_ENV="production";
+  assert.equal((await relay(first,"https://wrong.example")).status,403);
+  assert.equal((await relay({...first,body:JSON.stringify({...win.posts[0].body,email:"private"})})).status,400);
+  assert.equal((await relay({...first,headers:{...first.headers,"sec-gpc":"1"}})).status,204);
+  assert.equal(downstream.mock.callCount(),0);
+  for (const {opt} of win.posts) assert.equal((await relay(opt)).status,204);
+  assert.equal(downstream.mock.callCount(),4);
+  const url="https://example.test/api/visits";
+  const response=await privateReport(new Request(url),db,async()=>true);
+  const r=await response.json();
+  assert.deepEqual([r.visitors,r.sessions,r.views,r.packageViews,r.events.itinerary_download,r.events.generate_lead],[1,1,2,1,1,1]);
+  assert.equal(r.channels[0][0],"Search");
+  assert.ok(!JSON.stringify(r).includes(win.posts[0].body.browser));
+});
