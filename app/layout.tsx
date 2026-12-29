@@ -51,7 +51,8 @@ export default async function RootLayout({
           hasMap: googleMapsProfile,
           sameAs: [links.facebook, links.instagram, links.youtube].filter(Boolean),
         }} />
-        <SponsorProvider initial={sponsors}>
+        <SponsorProvider initial={sponsors}
+          preview={process.env.VERCEL_ENV === "preview" && process.env.VERCEL_GIT_COMMIT_REF === "feat/sidebar-ads"}>
           <SiteFrame links={links}>{children}</SiteFrame>
         </SponsorProvider>
         <Analytics />

@@ -1,6 +1,8 @@
 export const slots = ["home", "packages", "details", "blog", "reviews", "vehicles", "gallery"] as const;
 export type Placement = typeof slots[number];
+export type Side = "left" | "right";
 export type Sponsor = {
+  position?: Side;
   advertiser: string;
   alt: string;
   url: string;
@@ -22,7 +24,8 @@ export function readSponsors(input: unknown, now = Date.now()): Sponsor[] {
   if (!input || typeof input !== "object" || !("sponsors" in input) || !Array.isArray(input.sponsors)) return [];
   return input.sponsors.flatMap(row => {
     if (!row || typeof row !== "object" || "state" in row || "revision" in row) return [];
-    const { advertiser, alt, url, expiresAt } = row;
+    const { advertiser, alt, url, expiresAt, position } = row;
+    if (position !== undefined && position !== "inline" && position !== "left" && position !== "right") return [];
     if (!Array.isArray(row.placements)) return [];
     // Ignore a retired placement in cached feeds without losing valid page bookings.
     const placements = row.placements.filter((slot: unknown) => slot !== "footer");
@@ -37,7 +40,7 @@ export function readSponsors(input: unknown, now = Date.now()): Sponsor[] {
     if (link.hostname === "wa.me" && !/^\/[1-9]\d{6,14}\/?$/.test(link.pathname)) return [];
     const desktop = banner(row.desktop);
     if (!desktop) return [];
-    return [{ advertiser, alt, url: link.href, desktop, mobile: banner(row.mobile), placements, expiresAt }];
+    return [{ ...(position && position !== "inline" ? { position } : {}), advertiser, alt, url: link.href, desktop, mobile: banner(row.mobile), placements, expiresAt }];
   });
 }
 
@@ -56,4 +59,10 @@ export function placementFor(path: string): Placement | null {
 export function sponsorsFor(items: Sponsor[], slot: Placement, path: string) {
   if (placementFor(path) !== slot) return [];
   return items.filter(item => item.placements.includes(slot));
+}
+
+// When there is no room for the margins, use the page's existing single rotation.
+export function adChoices(items: Sponsor[], slot: Placement, path: string, wide: boolean, side?: Side) {
+  if (!wide && side) return [];
+  return sponsorsFor(items, slot, path).filter(item => !wide || item.position === side);
 }
