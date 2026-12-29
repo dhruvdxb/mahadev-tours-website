@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { placementFor, readSponsors, slots, sponsorOrigin, sponsorsFor } from "../lib/sponsors.ts";
+import { adChoices, placementFor, readSponsors, slots, sponsorOrigin, sponsorsFor } from "../lib/sponsors.ts";
 
 const now = Date.parse("2026-12-25T00:00:00+05:30");
 const banner = {
@@ -70,4 +70,19 @@ test("shared campaigns appear only on selected pages and never on unrelated page
       assert.deepEqual(sponsorsFor(shared, page, path), []);
     }
   }
+});
+
+test("sidebar ads are page-specific and fold into one rotation on smaller screens", () => {
+  const ads = parse(banner, {...banner,position:"left"}, {...banner,position:"right"},
+    {...banner,position:"left",placements:["details"]});
+  for (const [i,side] of [undefined,"left","right"].entries()) {
+    assert.deepEqual(adChoices(ads,"home","/",true,side),[ads[i]]);
+    assert.deepEqual(adChoices(ads,"home","/",false,side),side ? [] : ads.slice(0,3));
+  }
+  assert.deepEqual(adChoices(ads,"details","/packages/1",true,"left"),[ads[3]]);
+  assert.deepEqual(adChoices(ads,"home","/contact",true,"right"),[]);
+});
+test("legacy positions stay inline, invalid positions and preview overrides are ignored", () => {
+  assert.deepEqual(parse({...banner,position:"inline",sample:true}),parse(banner));
+  assert.deepEqual(parse({...banner,position:"footer"}, {...banner,position:2}),[]);
 });

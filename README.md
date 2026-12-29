@@ -21,11 +21,13 @@ Sign in to the [client dashboard](https://mahadev-tours-client.floralimage128.ch
 
 ### Sponsored placements
 
-The client service publishes active campaigns and their WebP artwork through a read-only `/api/partners?v=2` feed. Dates include the final day in India. The campaign name is internal. Visitors see the advertiser name and banner. No admin credentials or Google advertising account are required.
+The client service publishes active campaigns and their WebP artwork through a read-only `/api/partners?v=2&sidebar=1` feed. Dates include the final day in India. The campaign name is internal. Visitors see the advertiser name and banner. No admin credentials or Google advertising account are required.
 
-In **Ads → Placements**, choose one or more pages for each campaign. Available placements are Homepage, Tour packages, Package details, Blog, Reviews, Vehicles and Gallery. The last three show their banner below the corresponding content on their own pages. The homepage only shows campaigns assigned to Homepage.
+In **Ads → Placements**, choose one or more pages for each campaign. Available placements are Homepage, Tour packages, Package details, Blog, Reviews, Vehicles and Gallery. The last three show in-page banners below the corresponding content on their own pages. The homepage only shows campaigns assigned to Homepage.
 
-The website refreshes campaigns every minute while visible. Multiple advertisers on a page rotate in a single banner every eight seconds with pause and manual controls. An empty or unavailable feed leaves no placeholder.
+In **Ads → Banner position**, choose **In page** (the default for existing campaigns), **Left sidebar** or **Right sidebar**. For a sidebar, upload a tall desktop image (such as 320 × 960 px) and a landscape mobile version. On screens at least 1280 px wide and 680 px tall, each booked side appears beside the content, below the homepage hero and clear of the footer. On smaller screens, all positions share the in-page banner. If there is no mobile version the desktop artwork is shown in full.
+
+The website refreshes campaigns every minute while visible. Multiple advertisers in one position rotate every eight seconds with pause and manual controls. An empty or unavailable feed leaves no placeholder. The two sample ads are enabled only for Vercel previews of the `feat/sidebar-ads` branch.
 
 ### Publish a trip album
 

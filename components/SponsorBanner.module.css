@@ -55,3 +55,64 @@
   .copy { padding: 20px; gap: 12px }
 }
 @media print { .panel { display: none !important } }
+
+/* Keep the original flow unless this page has a working side campaign. */
+.layout, .content { display: contents }
+.layout > .panel[data-side] { display: none }
+.location { color: #006e64; font-size: .83rem; font-weight: 650 }
+.link[data-sample] .banner img { object-fit: cover }
+
+@media screen and (min-width: 1280px) and (min-height: 680px) {
+  .layout:has(> .panel[data-side]) {
+    --rail: clamp(120px, calc(34vw - 347px), 240px);
+    --gap: clamp(14px, 1.35vw, 28px);
+    --edge: clamp(12px, 1vw, 20px);
+    --room: min(655px, calc(100svh - 314px));
+    display: grid;
+    max-width: 1920px;
+    padding-inline: var(--edge);
+    margin-inline: auto;
+    grid-template-columns: minmax(var(--left, 0px), 1fr) minmax(0, 1340px) minmax(var(--right, 0px), 1fr);
+    column-gap: var(--gap);
+    align-items: start;
+  }
+  .layout:has(> .panel[data-side=left]) { --left: var(--rail) }
+  .layout:has(> .panel[data-side=right]) { --right: var(--rail) }
+  .layout:has(> .panel[data-side]) > .content {
+    display: block; min-width: 0; grid-area: 1 / 2;
+    --page-width: 100%; --wrap: 100%;
+  }
+  .layout > .panel[data-side] {
+    display: block; grid-area: 1 / 1; justify-self: end;
+    width: var(--rail); padding: 0; margin: 144px 0 32px;
+    position: sticky; top: 108px;
+  }
+  .layout > .panel[data-side=right] { grid-column: 3; justify-self: start }
+  .panel[data-side] .card { border-radius: 15px; background: white }
+  .panel[data-side] .link { grid-template-columns: minmax(0, 1fr) }
+  .panel[data-side] .banner img { height: min(300cqi, calc(var(--room) - 175px)) }
+  .panel[data-side] .copy { align-items: center; padding: 13px 6px; gap: 9px; text-align: center }
+  .panel[data-side] .copy strong {
+    font-size: clamp(1rem, 10cqi, 1.45rem);
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .panel[data-side] .label { font-size: .625rem; letter-spacing: .12em }
+  .panel[data-side] .label::before { display: none }
+  .panel[data-side] .action { font-size: clamp(.72rem, 7.5cqi, .9rem); padding: 9px 10px }
+  .panel[data-side] .controls { display: grid; grid-template-columns: repeat(3,1fr); gap: 0; padding-top: 4px; font-size: .75rem }
+  .panel[data-side] .controls span { grid-area: 1 / 1 / 2 / -1; text-align: center }
+  .panel[data-side] .controls button { width: 100%; height: 34px }
+  .panel[data-side] .link[data-sample] { position: relative; isolation: isolate; height: calc(var(--room) - 4px) }
+  .panel[data-side] .link[data-sample] .banner { position: absolute; inset: 0; z-index: -1 }
+  .panel[data-side] .link[data-sample] img { position: absolute; inset: 0; height: 100%; object-position: 65% center }
+  .panel[data-side] .link[data-sample] .copy {
+    color: white; padding: 16px 7px 22px; justify-content: flex-end; gap: 14px;
+    background: linear-gradient(180deg, #06252442, transparent 27%, #002d3340 45%, #033b3aeb 81%, #052f30);
+  }
+  .panel[data-side] .link[data-sample] .label { margin-bottom: auto; background: #022d30c9; color: white; padding: 6px 9px; border-radius: 40px }
+  .panel[data-side] .location { color: #ffe0a7; font-size: clamp(.75rem, 8cqi, .96rem) }
+  .panel[data-side] .link[data-sample] strong { font-size: clamp(1.35rem, 15cqi, 2.15rem); -webkit-line-clamp: 4 }
+  .panel[data-side] .link[data-sample] .action { background: #fff; color: #07524f }
+  .panel[data-side] .link[data-sample]:hover .action { background: #ffe0a7 }
+  .panel[data-side]:has(.controls) .link[data-sample] { height: calc(var(--room) - 60px) }
+}
