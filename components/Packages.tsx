@@ -5,7 +5,6 @@ import { CalendarDays, ChevronDown, Clock3, Compass, Heart, MapPin, Search, type
 import Link from "next/link";
 import Image from "next/image";
 import type { TourPackage } from "@/data/packages";
-import { SponsoredItems } from "./SponsorBanner";
 import { destinationName, landscape, tripLength, type Filters } from "@/lib/home-tours";
 import { whatsapp } from "@/lib/contact";
 import s from "./Packages.module.css";
@@ -123,9 +122,7 @@ export default function Packages({ tourPackages, tours, search, setSearch, unava
         </div>
         {tours.length ? (
           <div className={s.cards}>
-            <SponsoredItems slot="home">
-              {tours.map(t => <TourCard key={t.id} tour={t} saved={saved.includes(t.id)} toggle={() => toggle(t.id)} />)}
-            </SponsoredItems>
+            {tours.map(t => <TourCard key={t.id} tour={t} saved={saved.includes(t.id)} toggle={() => toggle(t.id)} />)}
           </div>
         ) : (
           <div className={s.empty}>

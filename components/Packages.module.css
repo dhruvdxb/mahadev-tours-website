@@ -21,9 +21,6 @@
 .picks { padding-block:clamp(42px,4.35vw,76px) 60px }
 .picks h2 { scroll-margin-top:calc(var(--bar) + 52px); outline:none }
 .cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--gutter) }
-@media (width < 768px) {
-  .cards:has(> [data-inline-ad]:not(:empty)) { grid-template-columns:minmax(0,1fr) }
-}
 .trip {
   isolation:isolate; position:relative; border-radius:20px; background:white; min-width:0;
   box-shadow:0 0 0 1px #dce6e4,0 6px 11px #0d3f3709; transition:box-shadow .25s;

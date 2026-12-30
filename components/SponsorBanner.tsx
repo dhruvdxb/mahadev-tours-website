@@ -2,7 +2,7 @@
 
 import { Children, createContext, Fragment, isValidElement, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { adChoices, homeAdsAfterTours, inlineAdsFor, placementFor, slots, type AdLayout, type Placement, type Side, type Sponsor } from "@/lib/sponsors";
+import { adChoices, inlineAdsFor, placementFor, slots, type AdLayout, type Placement, type Side, type Sponsor } from "@/lib/sponsors";
 import styles from "./SponsorBanner.module.css";
 
 type DisplayAd = Sponsor & { sample?: string };
@@ -93,26 +93,16 @@ export function SponsorLayout({ children }: { children: ReactNode }) {
   </div>;
 }
 
-// Server-rendered homepage sections share the number of cards already shown
-// by the interactive tour search and the featured reviews carousel.
-export const HomeAdOffset = createContext(0);
-
-export function SponsoredItems({ slot, children, start = 0 }: {
-  slot: Placement;
-  children: ReactNode;
-  start?: number;
-}) {
+export function SponsoredItems({ slot, children }: { slot: Placement; children: ReactNode }) {
   const { items, layout } = useContext(SponsorContext);
   const path = usePathname();
-  const homeOffset = useContext(HomeAdOffset);
-  const offset = start + (slot === "home" ? homeOffset : 0);
   const cards = Children.toArray(children);
-  const ads = inlineAdsFor(items, slot, path, layout, cards.length, offset);
+  const ads = inlineAdsFor(items, slot, path, layout, cards.length);
   return cards.map((card, i) => {
     const ad = ads[i];
     return <Fragment key={isValidElement(card) ? card.key ?? i : i}>
       {card}
-      {ad && <aside id={`sponsor-${slot}-${offset + i + 1}`} className={styles.panel}
+      {ad && <aside id={`sponsor-${slot}-${i + 1}`} className={styles.panel}
         aria-label="Sponsored" data-placement={slot} data-inline-ad="">
         <SponsorCard key={JSON.stringify([ad.desktop, ad.mobile, ad.url])} item={ad} />
       </aside>}
@@ -120,19 +110,14 @@ export function SponsoredItems({ slot, children, start = 0 }: {
   });
 }
 
-type GroupProps = { slot: Placement; side: Side } | { slot: "home"; side?: never };
-
-export function SponsorGroup({ slot, side }: GroupProps) {
+function SponsorGroup({ slot, side }: { slot: Placement; side: Side }) {
   const { items, layout } = useContext(SponsorContext);
   const path = usePathname();
-  const choices = side
-    ? adChoices(items, slot, path, layout === "wide", side)
-    : homeAdsAfterTours(items, path, layout);
+  const choices = adChoices(items, slot, path, layout === "wide", side);
   if (!choices.length) return null;
   return (
-    <aside id={side ? `sponsor-${slot}-${side}` : "sponsor-home"} data-side={side}
-      className={side ? styles.panel : `${styles.panel} ${styles.homeGroup}`}
-      aria-label={side ? `Sponsored, ${side} sidebar` : "Sponsored"} data-placement={slot}>
+    <aside id={`sponsor-${slot}-${side}`} data-side={side} className={styles.panel}
+      aria-label={`Sponsored, ${side} sidebar`} data-placement={slot}>
       {choices.map((item, index) => (
         <SponsorCard key={JSON.stringify([item.desktop, item.mobile, item.url, index])} item={item} side={side} />
       ))}
