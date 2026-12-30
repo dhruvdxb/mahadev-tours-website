@@ -129,20 +129,20 @@ export default function PackageList({ tourPackages, unavailable }: { tourPackage
                       transition={{ duration: 0.4, delay: index * 0.05 }}
                       className="group editorial-card bg-card rounded-[2rem] border border-border overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col h-full"
                     >
-                      <Link href={`/packages/${pkg.id}`} className="block shrink-0">
-                        <PackagePoster pkg={pkg} sizes="(min-width: 1280px) 400px, (min-width: 1024px) 36vw, (min-width: 768px) 50vw, 100vw" />
-                      </Link>
+                      <div className="package-visual">
+                        <Link href={`/packages/${pkg.id}`} className="block">
+                          <PackagePoster pkg={pkg} sizes="(min-width: 1280px) 480px, (min-width: 1024px) 36vw, (min-width: 768px) 50vw, 100vw" />
+                        </Link>
+                        <PackageMeta pkg={pkg} className="package-meta mx-6 mt-4" />
+                      </div>
 
-                      <div className="flex flex-grow flex-col px-6 pb-6 pt-4">
-                        <PackageMeta pkg={pkg} />
-                        {/* Title (Forced to min-height so 1-line titles match 2-line titles) */}
+                      <div className="package-info flex min-w-0 flex-col px-6">
                         <Link href={`/packages/${pkg.id}`} className="shrink-0">
                           <h3 className="editorial-title text-gray-900 mb-3 group-hover:text-primary transition-colors line-clamp-2 min-h-[3.5rem]">
                             {pkg.title}
                           </h3>
                         </Link>
 
-                        {/* Optional Description (Forced to 2 lines max) */}
                         {pkg.description && (
                           <p className="text-sm text-muted-foreground mb-4 line-clamp-2 shrink-0">
                             {pkg.description}
@@ -150,7 +150,7 @@ export default function PackageList({ tourPackages, unavailable }: { tourPackage
                         )}
 
                         {/* Details List */}
-                        <div className="space-y-2.5 mb-6 bg-background/80 p-4 rounded-2xl border border-border shrink-0">
+                        <div className="package-facts space-y-2.5 mb-6 bg-background/80 p-4 rounded-2xl border border-border shrink-0">
                           <div className="flex items-start gap-2.5 text-sm text-gray-700">
                             <Calendar className="w-4 h-4 text-primary shrink-0 mt-0.5" />
                             <span className="font-medium line-clamp-1" title={pkg.departureDates?.join(", ")}>
@@ -176,34 +176,32 @@ export default function PackageList({ tourPackages, unavailable }: { tourPackage
                             </div>
                           )}
                         </div>
+                      </div>
 
-                        {/* Pricing and CTA (Forced to bottom, properly aligned) */}
-                        <div className="mt-auto flex flex-col gap-3 pt-2">
-                          {pkg.price.fares && pkg.price.fares.length > 1 ? (
-                            <FareOptions fares={pkg.price.fares} />
-                          ) : (
-                            <div className="min-w-0 flex-1">
-                              <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold mb-0.5">
-                                Starting From
-                              </p>
-                              <p className="text-2xl font-black text-primary">
-                                ₹{pkg.price.startingFrom.toLocaleString("en-IN")}
-                              </p>
-                              <p className="mt-0.5 text-sm font-medium text-slate-700 [overflow-wrap:anywhere]">
-                                {pkg.price.details}
-                              </p>
-                            </div>
-                          )}
+                      <div className="package-booking mt-auto flex flex-col gap-3 px-6 pb-6 pt-2">
+                        {pkg.price.fares && pkg.price.fares.length > 1 ? (
+                          <FareOptions fares={pkg.price.fares} />
+                        ) : (
+                          <div className="min-w-0 flex-1">
+                            <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold mb-0.5">
+                              Starting From
+                            </p>
+                            <p className="text-2xl font-black text-primary">
+                              ₹{pkg.price.startingFrom.toLocaleString("en-IN")}
+                            </p>
+                            <p className="mt-0.5 text-sm font-medium text-slate-700 [overflow-wrap:anywhere]">
+                              {pkg.price.details}
+                            </p>
+                          </div>
+                        )}
 
-                          <Link
-                            href={whatsappLink}
-                            target="_blank"
-                            className="shrink-0 bg-primary text-center text-white px-5 py-3 rounded-xl text-sm font-bold shadow-md hover:bg-primary-dark transition-colors"
-                          >
-                            Book on WhatsApp
-                          </Link>
-                        </div>
-
+                        <Link
+                          href={whatsappLink}
+                          target="_blank"
+                          className="shrink-0 bg-primary text-center text-white px-5 py-3 rounded-xl text-sm font-bold shadow-md hover:bg-primary-dark transition-colors"
+                        >
+                          Book on WhatsApp
+                        </Link>
                       </div>
                     </motion.div>
                   );
