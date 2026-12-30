@@ -7,7 +7,7 @@ import { ArrowUpRight, ChevronLeft, ChevronRight, Expand, Star } from "lucide-re
 import { googleMapsProfile as profile } from "@/lib/contact";
 import type { Review } from "@/lib/showcase";
 import MediaViewer from "./MediaViewer";
-import SponsorBanner from "./SponsorBanner";
+import SponsorBanner, { SponsoredItems } from "./SponsorBanner";
 import s from "./Reviews.module.css";
 
 function GoogleMark() {
@@ -94,14 +94,18 @@ export default function Reviews({reviews, home=false, unavailable}: {
     sync();
     const observer = new ResizeObserver(sync);
     observer.observe(el);
+    const slides = new MutationObserver(sync);
+    slides.observe(el, {childList:true, subtree:true});
     el.addEventListener("scroll",sync);
-    return () => {observer.disconnect(); el.removeEventListener("scroll",sync);};
+    return () => {observer.disconnect(); slides.disconnect(); el.removeEventListener("scroll",sync);};
   }, [reviews.length]);
 
   function step(dir: number) {
     const el = track.current;
-    if (!el || el.children.length < 2) return;
-    const width = el.children[1].getBoundingClientRect().left - el.children[0].getBoundingClientRect().left;
+    if (!el) return;
+    const slides = Array.from(el.children).filter(child => child.clientWidth);
+    if (slides.length < 2) return;
+    const width = slides[1].getBoundingClientRect().left - slides[0].getBoundingClientRect().left;
     el.scrollBy({left:width*dir, behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
   }
   if (home && !reviews.length) return null;
@@ -109,6 +113,7 @@ export default function Reviews({reviews, home=false, unavailable}: {
   const Wrapper = home ? "section" : "main";
   const Heading = home ? "h2" : "h1";
   const average = reviews.length ? reviews.reduce((sum,r) => sum+r.rating,0)/reviews.length : 0;
+  const cards = reviews.map(r => <Card key={r.id} r={r} open={() => setPhoto(photos.indexOf(r))}/>);
   const canScroll = bounds.left || bounds.right;
 
   return <Wrapper aria-label="Traveller reviews" className={home ? s.section : s.page}>
@@ -132,7 +137,7 @@ export default function Reviews({reviews, home=false, unavailable}: {
               step(e.key === "ArrowRight" ? 1 : -1);
             }
           }}>
-          {reviews.map(r => <Card key={r.id} r={r} open={() => setPhoto(photos.indexOf(r))}/>)}
+          {home ? cards : <SponsoredItems slot="reviews">{cards}</SponsoredItems>}
         </div>}
       <div className={s.controls}>
         {canScroll && <button onClick={() => step(-1)} disabled={!bounds.left} aria-label="Previous review"><ChevronLeft size={20}/></button>}

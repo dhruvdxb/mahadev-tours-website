@@ -1,7 +1,7 @@
 "use client";
 
-import SponsorBanner, { SponsorLayout } from "@/components/SponsorBanner";
-import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
+import SponsorBanner, { HomeAdOffset, SponsoredItems, SponsorLayout } from "@/components/SponsorBanner";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import Reviews from "./Reviews";
 import Footer from "./Footer";
 import type { Links } from "@/lib/site-links";
@@ -9,7 +9,7 @@ import Link from "next/link";
 import { Heart, X } from "lucide-react";
 import type { Catalogue } from "@/lib/tour-feed";
 import type { Review } from "@/lib/showcase";
-import { parseSaved } from "@/lib/home-tours";
+import { parseSaved, popularTours, tourResults, type Filters } from "@/lib/home-tours";
 import Navbar from "./Navbar";
 import Hero from "./Hero";
 import Packages from "./Packages";
@@ -50,6 +50,8 @@ function toggle(id: number) {
 export default function Home({ catalogue, reviews, links, children }: {
   catalogue: Catalogue & { unavailable?: boolean }; reviews: Review[]; links: Links; children: ReactNode;
 }) {
+  const [search, setSearch] = useState<Filters | null>(null);
+  const tours = search ? tourResults(catalogue.packages, search) : popularTours(catalogue.packages, catalogue.featured);
   const dialog = useRef<HTMLDialogElement>(null);
   const ids = parseSaved(useSyncExternalStore(subscribe, readSaved, () => null));
   const saved = catalogue.packages.filter(t => ids.includes(t.id));
@@ -66,11 +68,15 @@ export default function Home({ catalogue, reviews, links, children }: {
       <main>
         <Hero />
         <SponsorLayout>
-          <Packages tourPackages={catalogue.packages} featured={catalogue.featured}
+          <Packages tourPackages={catalogue.packages} tours={tours} search={search} setSearch={setSearch}
             unavailable={catalogue.unavailable} saved={ids} toggle={toggle} />
           <SponsorBanner slot="home" />
-          <Reviews home reviews={reviews} />
-          {children}
+          <SponsoredItems slot="home" start={tours.length}>
+            {reviews.length > 0 && <Reviews home reviews={reviews} />}
+          </SponsoredItems>
+          <HomeAdOffset.Provider value={tours.length + (reviews.length ? 1 : 0)}>
+            {children}
+          </HomeAdOffset.Provider>
         </SponsorLayout>
       </main>
       <Footer links={links} openSaved={openSaved} />

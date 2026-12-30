@@ -16,16 +16,18 @@ Sign in to the [client dashboard](https://mahadev-tours-client.floralimage128.ch
 | Vehicles | Update photos, capacity and features. Mark a vehicle as featured to include it on the homepage. | `/vehicles` |
 | Reviews | Manage traveller feedback and choose featured reviews for the homepage. | `/reviews` |
 | Gallery | Publish albums from completed trips. | `/gallery` and the homepage |
-| Ads | Add an advertiser, HTTPS or WhatsApp link, banner, image description, placements and dates. Enable the campaign. | Check the selected pages. Homepage in-page ads appear between tours and reviews. |
+| Ads | Add an advertiser, HTTPS or WhatsApp link, banner, image description, placements and dates. Enable the campaign. | Check the selected pages. Check mobile spacing and desktop positions separately. |
 | Enquiries | Read contact form submissions and mark follow-ups as contacted. | Private admin inbox |
 
 ### Sponsored placements
 
 The client service publishes active campaigns and their WebP artwork through a read-only `/api/partners?v=2&sidebar=1` feed. Dates include the final day in India. The campaign name is internal. Visitors see the advertiser name and banner. No admin credentials or Google advertising account are required.
 
-In **Ads → Placements**, choose one or more pages for each campaign. Available placements are Homepage, Tour packages, Package details, Blog, Reviews, Vehicles and Gallery. The last three show in-page banners below the corresponding content on their own pages. The homepage only shows campaigns assigned to Homepage.
+In **Ads → Placements**, choose one or more pages for each campaign. Available placements are Homepage, Tour packages, Package details, Blog, Reviews, Vehicles and Gallery. The homepage only shows campaigns assigned to Homepage.
 
-In **Ads → Banner position**, choose **In page** (the default for existing campaigns), **Left sidebar** or **Right sidebar**. For a sidebar, upload a tall desktop image (such as 320 × 960 px) and a landscape mobile version. On screens at least 1280 px wide and 680 px tall, each booked side appears beside the content, below the homepage hero and clear of the footer. On smaller screens, each campaign appears once in a responsive in-page grid. If there is no mobile version the desktop artwork is shown in full.
+In **Ads → Banner position**, choose **In page** (the default for existing campaigns), **Left sidebar** or **Right sidebar**. For a sidebar, upload a tall desktop image (such as 320 × 960 px) and a landscape mobile version. On screens at least 1280 px wide and 680 px tall, each booked side appears beside the content, below the homepage hero and clear of the footer. On tablets and smaller desktops the campaigns share an in-page grid. If there is no mobile version the desktop artwork is shown in full.
+
+On **phones under 768 px wide**, each visible package, vehicle, album or article is followed by at most one ad in feed order. Reviews alternate with ads as you swipe. Package details and blog articles show ads between complete sections. The homepage starts with the visible tours, counts the featured review carousel as one section, then continues through vehicles, albums and posts. Changing filters or opening **View all tours** recalculates these positions. Each campaign appears at most once per page. If a list is short, extra campaigns stay hidden. Empty lists show no ads.
 
 The website refreshes campaigns every minute while visible. Each campaign has its own card and link. Multiple ads booked on the same side stack vertically and scroll with the page. For example, to show five ads on Tour packages, select that page for all five campaigns and choose two left, two right and one in page. An empty or unavailable feed leaves no placeholder. The two sample ads are enabled only for Vercel previews of the `feat/sidebar-ads` branch.
 

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import MediaViewer from "./MediaViewer";
-import SponsorBanner from "./SponsorBanner";
+import SponsorBanner, { SponsoredItems } from "./SponsorBanner";
 import Link from "next/link";
 import { ArrowRight, Film, Images, MapPin, Play } from "lucide-react";
 import type { TripAlbum } from "@/lib/gallery";
@@ -66,8 +66,8 @@ function EmptyGallery({ unavailable }: { unavailable?: boolean }) {
   );
 }
 
-export default function TripGallery({ albums, home = false, unavailable }: {
-  albums: TripAlbum[]; home?: boolean; unavailable?: boolean;
+export default function TripGallery({ albums, home = false, unavailable, adStart }: {
+  albums: TripAlbum[]; home?: boolean; adStart?: number; unavailable?: boolean;
 }) {
   const [selected, setSelected] = useState<TripAlbum | null>(null);
   if (home && !albums.length) return null;
@@ -86,7 +86,9 @@ export default function TripGallery({ albums, home = false, unavailable }: {
         </div>
         {albums.length ? (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {albums.map(album => <AlbumCard key={album.id} album={album} open={() => setSelected(album)} />)}
+            <SponsoredItems slot={home ? "home" : "gallery"} start={adStart}>
+              {albums.map(album => <AlbumCard key={album.id} album={album} open={() => setSelected(album)} />)}
+            </SponsoredItems>
           </div>
         ) : <EmptyGallery unavailable={unavailable} />}
         {!home && <SponsorBanner slot="gallery" />}
