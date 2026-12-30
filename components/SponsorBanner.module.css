@@ -20,6 +20,21 @@
   margin: 32px auto 0;
 }
 .panel[data-placement=blog] { margin-top: 32px }
+.panel[data-mobile-ad] {
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  grid-column: auto;
+  scroll-snap-align: start;
+}
+@media (width < 768px) {
+  /* Avoid showing the server-rendered group before React reads the viewport. */
+  .panel:not([data-mobile-ad]) { display: none }
+}
+.content > .panel[data-mobile-ad] {
+  width: var(--wrap, 89.6%);
+  margin: 32px auto 0;
+}
 .card {
   container-type: inline-size;
   overflow: hidden;

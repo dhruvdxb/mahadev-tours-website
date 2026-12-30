@@ -24,6 +24,7 @@ export default async function HomePage() {
   const [catalogue, { vehicles, reviews }, gallery, links] = await Promise.all([
     getTours(), getShowcase(), getGallery(true), getSocial(),
   ]);
+  const featuredVehicles = vehicles.filter(v => v.featured);
   return (
     <div className={s.home}>
       <JsonLd data={{
@@ -36,9 +37,9 @@ export default async function HomePage() {
         publisher: { "@id": siteUrl + "/#agency" },
       }} />
       <Home links={links} catalogue={catalogue} reviews={reviews.filter(r => r.featured)}>
-        <VehicleRental vehicles={vehicles.filter(v => v.featured)} />
-        <TripGallery albums={gallery.albums} home />
-        <Posts home />
+        <VehicleRental vehicles={featuredVehicles} />
+        <TripGallery albums={gallery.albums} home adStart={featuredVehicles.length} />
+        <Posts home adStart={featuredVehicles.length + gallery.albums.length} />
         <Services />
         <StatsBanner />
         <CTA />

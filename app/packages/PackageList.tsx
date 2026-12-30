@@ -1,9 +1,9 @@
 "use client";
 
-import SponsorBanner from "@/components/SponsorBanner";
+import SponsorBanner, { SponsoredItems } from "@/components/SponsorBanner";
 import FareOptions from "@/components/FareOptions";
 import { whatsapp } from "@/lib/contact";
-import { Fragment, useState } from "react";
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { Calendar, Search, SlidersHorizontal, Bus, Utensils, Info } from "lucide-react";
 import Link from "next/link";
@@ -116,13 +116,14 @@ export default function PackageList({ tourPackages, unavailable }: { tourPackage
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <SponsoredItems slot="packages" groupAfter={2}>
                 {filteredPackages.map((pkg, index) => {
                   const whatsappMessage = encodeURIComponent(`Hello Ajay Patel, I want to enquire about ${pkg.title}${pkg.departureDates?.length === 1 ? " departing on " + pkg.departureDates[0] : ""}.`);
                   const whatsappLink = `${whatsapp}?text=${whatsappMessage}`;
 
                   return (
-                    <Fragment key={pkg.id}>
                     <motion.div
+                      key={pkg.id}
                       initial={{ opacity: 0, y: 15 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.4, delay: index * 0.05 }}
@@ -205,10 +206,9 @@ export default function PackageList({ tourPackages, unavailable }: { tourPackage
 
                       </div>
                     </motion.div>
-                    {index === Math.min(2, filteredPackages.length) - 1 && <SponsorBanner slot="packages" />}
-                    </Fragment>
                   );
                 })}
+                </SponsoredItems>
               </div>
             )}
             {(unavailable || !filteredPackages.length) && <SponsorBanner slot="packages" />}

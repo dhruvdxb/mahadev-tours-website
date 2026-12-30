@@ -61,8 +61,14 @@ export function sponsorsFor(items: Sponsor[], slot: Placement, path: string) {
   return items.filter(item => item.placements.includes(slot));
 }
 
-// Narrow pages render every campaign once in the in-page grid, with no sidebars.
+// Below the sidebar breakpoint, both side bookings join the in-page feed.
 export function adChoices(items: Sponsor[], slot: Placement, path: string, wide: boolean, side?: Side) {
   if (!wide && side) return [];
   return sponsorsFor(items, slot, path).filter(item => !wide || item.position === side);
+}
+
+// A short or filtered list never gets a stack of leftover ads. On the homepage,
+// each subsequent section continues where the preceding cards left off.
+export function mobileAdsFor(items: Sponsor[], slot: Placement, path: string, count: number, start = 0) {
+  return sponsorsFor(items, slot, path).slice(start, start + count);
 }

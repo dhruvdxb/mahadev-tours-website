@@ -1,11 +1,12 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { CalendarDays, ChevronDown, Clock3, Compass, Heart, MapPin, Search, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import type { TourPackage } from "@/data/packages";
-import { destinationName, landscape, popularTours, tourResults, tripLength, type Filters } from "@/lib/home-tours";
+import { SponsoredItems } from "./SponsorBanner";
+import { destinationName, landscape, tripLength, type Filters } from "@/lib/home-tours";
 import { whatsapp } from "@/lib/contact";
 import s from "./Packages.module.css";
 import h from "./Home.module.css";
@@ -54,15 +55,14 @@ function TourCard({ tour, saved, toggle }: { tour: TourPackage; saved: boolean; 
 }
 
 type Props = {
-  tourPackages: TourPackage[]; featured: number[]; unavailable?: boolean;
+  tourPackages: TourPackage[]; tours: TourPackage[]; unavailable?: boolean;
+  search: Filters | null; setSearch: (filters: Filters | null) => void;
   saved: number[]; toggle: (id: number) => void;
 };
 
-export default function Packages({ tourPackages, featured, unavailable, saved, toggle }: Props) {
+export default function Packages({ tourPackages, tours, search, setSearch, unavailable, saved, toggle }: Props) {
   const form = useRef<HTMLFormElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
-  const [search, setSearch] = useState<Filters | null>(null);
-  const tours = search ? tourResults(tourPackages, search) : popularTours(tourPackages, featured);
   const filtered = search && Object.values(search).some(Boolean);
 
   function showResults(filters: Filters | null) {
@@ -123,7 +123,9 @@ export default function Packages({ tourPackages, featured, unavailable, saved, t
         </div>
         {tours.length ? (
           <div className={s.cards}>
-            {tours.map(t => <TourCard key={t.id} tour={t} saved={saved.includes(t.id)} toggle={() => toggle(t.id)} />)}
+            <SponsoredItems slot="home">
+              {tours.map(t => <TourCard key={t.id} tour={t} saved={saved.includes(t.id)} toggle={() => toggle(t.id)} />)}
+            </SponsoredItems>
           </div>
         ) : (
           <div className={s.empty}>

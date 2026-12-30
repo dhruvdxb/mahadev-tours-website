@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { adChoices, placementFor, readSponsors, slots, sponsorOrigin, sponsorsFor } from "../lib/sponsors.ts";
+import { adChoices, mobileAdsFor, placementFor, readSponsors, slots, sponsorOrigin, sponsorsFor } from "../lib/sponsors.ts";
 
 const now = Date.parse("2026-12-25T00:00:00+05:30");
 const banner = {
@@ -105,5 +105,33 @@ test("five bookings keep separate links in the same slot, across slots and on na
       assert.equal(cards.length, 5);
       assert.equal(new Set(cards.map(card => card.url)).size, 5);
     }
+  }
+});
+
+test("phones show one separate booking per visible card, including short or filtered lists", () => {
+  const routes = ["/", "/packages", "/packages/9", "/vehicles", "/gallery", "/reviews", "/blog", "/blog/guide"];
+  for (const path of routes) {
+    const slot = placementFor(path);
+    const ads = parse(...["left", "inline", "right", "left", "right"].map((position, i) =>
+      ({ ...banner, position, placements: [slot], url: `https://example.org/${i}` })));
+    for (const count of [0, 1, 2, 5, 9]) {
+      assert.deepEqual(mobileAdsFor(ads, slot, path, count), ads.slice(0, count));
+      assert.deepEqual(mobileAdsFor([], slot, path, count), []);
+      assert.deepEqual(mobileAdsFor(ads, slot, "/contact", count), []);
+    }
+  }
+});
+
+test("homepage sections share bookings without repeating them after search or View all tours", () => {
+  const home = parse(...Array.from({length: 5}, (_, i) => ({ ...banner, url: `https://example.org/${i}` })));
+  const feed = [...parse({...banner, placements:["gallery"]}), ...home];
+  for (const sections of [[3,1,4,3,3], [0,0,1,1,3], [1,1,0,0,2], [9,1,4,3,3]]) {
+    let offset = 0;
+    const displayed = sections.flatMap(count => {
+      const ads = mobileAdsFor(feed, "home", "/", count, offset);
+      offset += count;
+      return ads;
+    });
+    assert.deepEqual(displayed, home.slice(0, offset));
   }
 });

@@ -93,3 +93,8 @@
 @media(max-width:1180px){.site-typography{--page-width:90%}}
 @media(max-width:1023px){.site-typography{--page-width:90.6%}}
 @media(max-width:650px){.site-typography{--page-width:89.6%}.site-typography .page-intro{padding:24px 18px}}
+
+/* Phones use one column only in card grids with interleaved ads. */
+@media (width < 768px) {
+  .grid:has(> [data-mobile-ad]:not(:empty)) { grid-template-columns: minmax(0, 1fr); }
+}

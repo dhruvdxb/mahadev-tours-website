@@ -1,4 +1,4 @@
-import SponsorBanner from "@/components/SponsorBanner";
+import SponsorBanner, { SponsoredItems } from "@/components/SponsorBanner";
 import Link from "next/link";
 import Image from "next/image";
 import { getArticles } from "@/lib/journal";
@@ -6,7 +6,7 @@ import { getArticles } from "@/lib/journal";
 export function PostDate({value}:{value:number}){
   return <time dateTime={new Date(value).toISOString()}>{new Date(value).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric",timeZone:"Asia/Kolkata"})}</time>;
 }
-export default async function Posts({home=false,page=1}:{home?:boolean;page?:number}){
+export default async function Posts({home=false,page=1,adStart}:{home?:boolean;page?:number;adStart?:number}){
   const {posts,more,unavailable}=await getArticles(page,home);
   if(home&&!posts.length)return null;
   const Heading=home?"h2":"h1";
@@ -19,6 +19,7 @@ export default async function Posts({home=false,page=1}:{home?:boolean;page?:num
         {home&&<Link href="/blog" className="font-semibold text-primary-dark hover:underline">View all articles</Link>}
       </div>
       {posts.length?<div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <SponsoredItems slot={home ? "home" : "blog"} start={adStart}>
         {posts.map(p=><article key={p.slug} className="group editorial-card relative flex min-w-0 flex-col overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-sm transition-shadow hover:shadow-lg">
           <div className="relative aspect-[16/10] overflow-hidden bg-gray-100">
             <Image alt={p.alt||p.title} fill src={p.image} unoptimized sizes="(max-width:640px) 95vw, (max-width:1023px) 47vw, 390px" className="object-cover motion-safe:transition-transform motion-safe:duration-500 group-hover:scale-105"/>
@@ -33,6 +34,7 @@ export default async function Posts({home=false,page=1}:{home?:boolean;page?:num
             <Link href={"/blog/"+p.slug} aria-label={"Read More about "+p.title} className="mt-auto w-fit rounded-full border border-teal-700 px-5 py-2.5 text-sm font-semibold text-primary-dark transition-colors after:absolute after:inset-0 group-hover:bg-primary group-hover:text-white">Read More</Link>
           </div>
         </article>)}
+        </SponsoredItems>
       </div>:<p className="rounded-2xl border border-border bg-muted p-8 text-gray-600">{unavailable?"Articles are temporarily unavailable. Please try again shortly.":"No articles have been published here yet."}</p>}
       {!home && <SponsorBanner slot="blog" />}
       {!home&&(more||page>1)&&<nav className="mt-8 flex gap-8 font-bold text-primary-dark" aria-label="Blog pages">

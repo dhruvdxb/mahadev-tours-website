@@ -1,6 +1,6 @@
 "use client";
 
-import SponsorBanner from "@/components/SponsorBanner";
+import { SponsoredItems } from "@/components/SponsorBanner";
 import ItineraryPdf from "@/components/ItineraryPdf";
 import BrandLogo from "@/components/BrandLogo";
 import FareOptions from "@/components/FareOptions";
@@ -134,6 +134,7 @@ export default function PackageDetail({ pkg, tourPackages }: {
               </span>
             </button>
 
+            <SponsoredItems slot="details" groupAfter={pkg.itinerary?.length ? 4 : 3}>
             {/* Header Card */}
             <div className="editorial-card bg-card rounded-2xl p-6 md:p-8 shadow-sm border border-border">
               <div className="flex items-center gap-2 mb-3">
@@ -261,8 +262,6 @@ export default function PackageDetail({ pkg, tourPackages }: {
               </div>
             )}
 
-            <SponsorBanner slot="details" />
-
             {/* FAQs Section */}
             <div className="editorial-card bg-card rounded-2xl p-6 md:p-8 shadow-sm border border-border">
               <div className="flex items-center gap-3 mb-6">
@@ -305,6 +304,7 @@ export default function PackageDetail({ pkg, tourPackages }: {
               </Link>
             </div>
 
+            </SponsoredItems>
           </div>
 
           {/* RIGHT COLUMN - Sticky Sidebar (Hidden on Mobile) */}

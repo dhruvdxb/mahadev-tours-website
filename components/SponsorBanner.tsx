@@ -1,18 +1,23 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { Children, createContext, Fragment, isValidElement, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { adChoices, placementFor, slots, type Placement, type Side, type Sponsor } from "@/lib/sponsors";
+import { adChoices, mobileAdsFor, placementFor, slots, type Placement, type Side, type Sponsor } from "@/lib/sponsors";
 import styles from "./SponsorBanner.module.css";
 
 type DisplayAd = Sponsor & { sample?: string };
-const SponsorContext = createContext<{items: DisplayAd[]; wide: boolean}>({ items: [], wide: false });
+type Layout = "mobile" | "inline" | "wide";
+const SponsorContext = createContext<{items: DisplayAd[]; layout: Layout}>({ items: [], layout: "wide" });
 const wideQuery = "(min-width: 1280px) and (min-height: 680px)";
-const isWide = () => window.matchMedia(wideQuery).matches;
+const mobileQuery = "(width < 768px)";
+function getLayout(): Layout {
+  if (window.matchMedia(mobileQuery).matches) return "mobile";
+  return window.matchMedia(wideQuery).matches ? "wide" : "inline";
+}
 function subscribe(change: () => void) {
-  const query = window.matchMedia(wideQuery);
-  query.addEventListener("change", change);
-  return () => query.removeEventListener("change", change);
+  const queries = [window.matchMedia(wideQuery), window.matchMedia(mobileQuery)];
+  queries.forEach(query => query.addEventListener("change", change));
+  return () => queries.forEach(query => query.removeEventListener("change", change));
 }
 
 // Only the review branch opts into these local examples. They never enter the campaign feed.
@@ -26,7 +31,7 @@ const samples: DisplayAd[] = [
 export function SponsorProvider({ initial, preview, children }: {
   initial: Sponsor[]; preview: boolean; children: ReactNode;
 }) {
-  const wide = useSyncExternalStore(subscribe, isWide, () => true);
+  const layout = useSyncExternalStore<Layout>(subscribe, getLayout, () => "wide");
   const [items, setItems] = useState(initial);
 
   // App Router layouts can stay mounted across page changes. Refresh active ads
@@ -74,7 +79,7 @@ export function SponsorProvider({ initial, preview, children }: {
     const timer = window.setTimeout(() => setItems(rows => rows.filter(row => row.expiresAt > Date.now())), Math.max(0, remaining));
     return () => clearTimeout(timer);
   }, [items]);
-  return <SponsorContext.Provider value={{items: preview ? [...samples, ...items] : items, wide}}>
+  return <SponsorContext.Provider value={{items: preview ? [...samples, ...items] : items, layout}}>
     {children}
   </SponsorContext.Provider>;
 }
@@ -89,11 +94,42 @@ export function SponsorLayout({ children }: { children: ReactNode }) {
   </div>;
 }
 
+// Server-rendered homepage sections share the number of cards already shown
+// by the interactive tour search and the featured reviews carousel.
+export const HomeAdOffset = createContext(0);
+
+export function SponsoredItems({ slot, children, start = 0, groupAfter }: {
+  slot: Placement;
+  children: ReactNode;
+  start?: number;
+  // Keep an existing non-mobile group inside the list (e.g. after two tours).
+  groupAfter?: number;
+}) {
+  const { items, layout } = useContext(SponsorContext);
+  const path = usePathname();
+  const homeOffset = useContext(HomeAdOffset);
+  const offset = start + (slot === "home" ? homeOffset : 0);
+  const cards = Children.toArray(children);
+  const ads = layout === "mobile" ? mobileAdsFor(items, slot, path, cards.length, offset) : [];
+  return cards.map((card, i) => {
+    const ad = ads[i];
+    return <Fragment key={isValidElement(card) ? card.key ?? i : i}>
+      {card}
+      {ad && <aside id={`sponsor-${slot}-${offset + i + 1}`} className={styles.panel}
+        aria-label="Sponsored" data-placement={slot} data-mobile-ad="">
+        <SponsorCard key={JSON.stringify([ad.desktop, ad.mobile, ad.url])} item={ad} />
+      </aside>}
+      {groupAfter !== undefined && i + 1 === Math.min(groupAfter, cards.length) && <SponsorBanner slot={slot} />}
+    </Fragment>;
+  });
+}
+
 type PlacementProps = { slot: Placement; side?: Side };
 export default function SponsorBanner({ slot, side }: PlacementProps) {
-  const {items, wide} = useContext(SponsorContext);
+  const {items, layout} = useContext(SponsorContext);
   const path = usePathname();
-  const choices = adChoices(items, slot, path, wide, side);
+  if (layout === "mobile") return null;
+  const choices = adChoices(items, slot, path, layout === "wide", side);
   if (!choices.length) return null;
   return (
     <aside id={`sponsor-${slot}${side ? "-" + side : ""}`} data-side={side} className={styles.panel}

@@ -1,4 +1,4 @@
-import SponsorBanner from "@/components/SponsorBanner";
+import SponsorBanner, { SponsoredItems } from "@/components/SponsorBanner";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Image from "next/image";
@@ -24,6 +24,8 @@ export async function generateMetadata({params}:Props):Promise<Metadata>{
 export default async function BlogDetail({params}:Props){
  const post=await getArticle((await params).slug);
  if(!post)notFound();
+ // Keep each heading together with its paragraphs and lists.
+ const sections=post.body.split(/(?=^## )/m).filter(section=>section.trim());
  const data={"@context":"https://schema.org","@type":"BlogPosting",headline:post.title,description:post.description||post.summary,
    datePublished:new Date(post.publishedAt).toISOString(),dateModified:new Date(post.updatedAt).toISOString(),image:new URL(post.image,website).href,
    articleSection:post.category,author:{"@type":"Organization",name:brand},mainEntityOfPage:website+"/blog/"+post.slug};
@@ -40,7 +42,10 @@ export default async function BlogDetail({params}:Props){
        <p className="mt-5 text-lg leading-relaxed text-gray-600">{post.summary}</p>
      </header>
      <Image src={post.image} alt={post.alt||post.title} unoptimized width={1400} height={788} loading="eager" className="my-8 h-auto max-h-[76vh] w-full rounded-2xl bg-gray-50 object-contain"/>
-     <div className="mx-auto max-w-3xl text-lg leading-relaxed text-gray-700"><ArticleText body={post.body}/>
+     <div className="mx-auto max-w-3xl text-lg leading-relaxed text-gray-700">
+       <SponsoredItems slot="blog">
+         {sections.map((body,index)=><ArticleText key={index} body={body}/>)}
+       </SponsoredItems>
        <Link href="/packages" className="mt-9 inline-block rounded-full bg-primary px-6 py-3 text-base font-semibold text-white hover:bg-primary-dark">Explore tour packages</Link>
      </div>
      <SponsorBanner slot="blog" />

@@ -1,7 +1,7 @@
 "use client";
 
 import { whatsapp } from "@/lib/contact";
-import SponsorBanner from "@/components/SponsorBanner";
+import SponsorBanner, { SponsoredItems } from "@/components/SponsorBanner";
 import { motion } from "framer-motion";
 import { CheckCircle2, MessageCircle } from "lucide-react";
 import Link from "next/link";
@@ -36,6 +36,7 @@ export default function Fleet({ fleet, unavailable }: { fleet: Vehicle[]; unavai
         {/* Fleet List */}
         <div className="space-y-12">
           {!fleet.length && <p className="text-center text-gray-600">{unavailable ? "Vehicles are temporarily unavailable. Please try again." : "No vehicles are currently listed."}</p>}
+          <SponsoredItems slot="vehicles">
           {fleet.map((vehicle, index) => {
             const whatsappMessage = encodeURIComponent(`Hello Ajay Patel, I want to inquire about renting the ${vehicle.name}.`);
             const whatsappLink = `${whatsapp}?text=${whatsappMessage}`;
@@ -110,6 +111,7 @@ export default function Fleet({ fleet, unavailable }: { fleet: Vehicle[]; unavai
               </motion.div>
             );
           })}
+          </SponsoredItems>
         </div>
         <SponsorBanner slot="vehicles" />
       </div>
