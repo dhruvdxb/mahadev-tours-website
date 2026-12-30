@@ -96,5 +96,20 @@
 
 /* Phones use one column only in card grids with interleaved ads. */
 @media (width < 768px) {
-  .grid:has(> [data-mobile-ad]:not(:empty)) { grid-template-columns: minmax(0, 1fr); }
+  .grid:has(> [data-inline-ad]:not(:empty)) { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Paired tours and ads each get a row. Unpaired tours keep the usual grid. */
+@media (min-width: 768px) {
+  .package-results > .editorial-card:has(+ [data-inline-ad]:not(:empty)) {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 44% minmax(0,1fr);
+  }
+  .package-results > .editorial-card:has(+ [data-inline-ad]:not(:empty)) > a:first-child {
+    display: grid;
+    align-items: center;
+    padding-bottom: .75rem;
+    background: #f2f7f6;
+  }
 }

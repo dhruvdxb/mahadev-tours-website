@@ -1,6 +1,5 @@
 .panel {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
   gap: clamp(16px, 1.6vw, 24px);
   grid-column: 1 / -1;
   width: 100%;
@@ -9,30 +8,13 @@
   line-height: 1.4;
 }
 .panel:empty { display: none }
-.panel[data-placement=home] {
-  width: min(var(--wrap, 89.6%), 1060px);
-  margin-inline: auto;
-  padding-bottom: clamp(32px,4vw,60px);
-  scroll-margin-top: 110px;
-}
-.panel:is([data-placement=reviews], [data-placement=vehicles], [data-placement=gallery]) {
-  max-width: 1060px;
-  margin: 32px auto 0;
-}
-.panel[data-placement=blog] { margin-top: 32px }
-.panel[data-mobile-ad] {
-  width: 100%;
-  padding: 0;
-  margin: 0;
+.panel[data-inline-ad] {
   grid-column: auto;
   scroll-snap-align: start;
 }
-@media (width < 768px) {
-  /* Avoid showing the server-rendered group before React reads the viewport. */
-  .panel:not([data-mobile-ad]) { display: none }
-}
-.content > .panel[data-mobile-ad] {
-  width: var(--wrap, 89.6%);
+.panel[data-placement=packages][data-inline-ad] { grid-column: 1 / -1 }
+.content > .panel[data-inline-ad] {
+  width: min(var(--wrap, 89.6%), 1060px);
   margin: 32px auto 0;
 }
 .card {

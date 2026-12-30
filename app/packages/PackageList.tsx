@@ -1,6 +1,6 @@
 "use client";
 
-import SponsorBanner, { SponsoredItems } from "@/components/SponsorBanner";
+import { SponsoredItems } from "@/components/SponsorBanner";
 import FareOptions from "@/components/FareOptions";
 import { whatsapp } from "@/lib/contact";
 import { useState } from "react";
@@ -115,8 +115,8 @@ export default function PackageList({ tourPackages, unavailable }: { tourPackage
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <SponsoredItems slot="packages" groupAfter={2}>
+              <div className="package-results grid grid-cols-1 md:grid-cols-2 gap-6">
+                <SponsoredItems slot="packages">
                 {filteredPackages.map((pkg, index) => {
                   const whatsappMessage = encodeURIComponent(`Hello Ajay Patel, I want to enquire about ${pkg.title}${pkg.departureDates?.length === 1 ? " departing on " + pkg.departureDates[0] : ""}.`);
                   const whatsappLink = `${whatsapp}?text=${whatsappMessage}`;
@@ -211,7 +211,6 @@ export default function PackageList({ tourPackages, unavailable }: { tourPackage
                 </SponsoredItems>
               </div>
             )}
-            {(unavailable || !filteredPackages.length) && <SponsorBanner slot="packages" />}
           </div>
 
         </div>

@@ -134,7 +134,7 @@ export default function PackageDetail({ pkg, tourPackages }: {
               </span>
             </button>
 
-            <SponsoredItems slot="details" groupAfter={pkg.itinerary?.length ? 4 : 3}>
+            <SponsoredItems slot="details">
             {/* Header Card */}
             <div className="editorial-card bg-card rounded-2xl p-6 md:p-8 shadow-sm border border-border">
               <div className="flex items-center gap-2 mb-3">
