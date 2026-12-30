@@ -9,7 +9,6 @@ import s from "./Hero.module.css";
 const slides = [
   ["bhimashankartemple", "Bhimashankar, Maharashtra", "78% 0%", "76%"],
   ["madhavpurbeach", "Madhavpur Beach, Gujarat", "77% 50%", "91%"],
-  ["dagdusheth", "Dagdusheth Ganpati, Pune", "74% 31%", "86%"],
   ["sarangpur", "Sarangpur Hanuman, Gujarat", "76% 0%", "87%"],
   ["chotila", "Chotila, Gujarat", "77% 43%", "88%"],
   ["baglamukhi", "Baglamukhi, Nalkheda", "75% 0%", "89%"],
@@ -99,7 +98,7 @@ export default function Hero() {
         {slides.map(([name, , position, phone], index) => {
           // Warm only the next image and keep decoded slides mounted for the crossfade.
           if (index !== active && index !== target && index !== next && !ready.has(index)) return null;
-          const portrait = name === "dagdusheth" || name === "sarangpur";
+          const portrait = name === "sarangpur";
           return (
             <div key={name} className={portrait ? `${s.slide} ${s.portrait}` : s.slide} data-active={index === active}
               style={{ "--position": position, "--phone": phone } as CSSProperties}>
