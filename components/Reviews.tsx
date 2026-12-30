@@ -7,7 +7,7 @@ import { ArrowUpRight, ChevronLeft, ChevronRight, Expand, Star } from "lucide-re
 import { googleMapsProfile as profile } from "@/lib/contact";
 import type { Review } from "@/lib/showcase";
 import MediaViewer from "./MediaViewer";
-import SponsorBanner, { SponsoredItems } from "./SponsorBanner";
+import { SponsoredItems } from "./SponsorBanner";
 import s from "./Reviews.module.css";
 
 function GoogleMark() {
@@ -144,8 +144,7 @@ export default function Reviews({reviews, home=false, unavailable}: {
         <a href={profile} target="_blank" rel="noopener noreferrer">View All Google Reviews<ArrowUpRight size={17} aria-hidden="true"/></a>
         {canScroll && <button onClick={() => step(1)} disabled={!bounds.right} aria-label="Next review"><ChevronRight size={20}/></button>}
       </div>
-      {home ? <Link className={s.all} href="/reviews">All traveller reviews</Link>
-        : <SponsorBanner slot="reviews" />}
+      {home && <Link className={s.all} href="/reviews">All traveller reviews</Link>}
       {photo !== null && <MediaViewer start={photo} close={() => setPhoto(null)}
         slides={photos.map(r => ({src:r.image,title:r.tripName,caption:r.name}))}/>}
     </div>

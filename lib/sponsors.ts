@@ -69,6 +69,6 @@ export function adChoices(items: Sponsor[], slot: Placement, path: string, wide:
 
 // A short or filtered list never gets a stack of leftover ads. On the homepage,
 // each subsequent section continues where the preceding cards left off.
-export function mobileAdsFor(items: Sponsor[], slot: Placement, path: string, count: number, start = 0) {
-  return sponsorsFor(items, slot, path).slice(start, start + count);
+export function inlineAdsFor(items: Sponsor[], slot: Placement, path: string, wide: boolean, count: number, start = 0) {
+  return adChoices(items, slot, path, wide).slice(start, start + count);
 }

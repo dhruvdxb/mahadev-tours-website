@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { adChoices, mobileAdsFor, placementFor, readSponsors, slots, sponsorOrigin, sponsorsFor } from "../lib/sponsors.ts";
+import { adChoices, inlineAdsFor, placementFor, readSponsors, slots, sponsorOrigin, sponsorsFor } from "../lib/sponsors.ts";
 
 const now = Date.parse("2026-12-25T00:00:00+05:30");
 const banner = {
@@ -115,9 +115,9 @@ test("phones show one separate booking per visible card, including short or filt
     const ads = parse(...["left", "inline", "right", "left", "right"].map((position, i) =>
       ({ ...banner, position, placements: [slot], url: `https://example.org/${i}` })));
     for (const count of [0, 1, 2, 5, 9]) {
-      assert.deepEqual(mobileAdsFor(ads, slot, path, count), ads.slice(0, count));
-      assert.deepEqual(mobileAdsFor([], slot, path, count), []);
-      assert.deepEqual(mobileAdsFor(ads, slot, "/contact", count), []);
+      assert.deepEqual(inlineAdsFor(ads, slot, path, false, count), ads.slice(0, count));
+      assert.deepEqual(inlineAdsFor([], slot, path, false, count), []);
+      assert.deepEqual(inlineAdsFor(ads, slot, "/contact", false, count), []);
     }
   }
 });
@@ -128,10 +128,26 @@ test("homepage sections share bookings without repeating them after search or Vi
   for (const sections of [[3,1,4,3,3], [0,0,1,1,3], [1,1,0,0,2], [9,1,4,3,3]]) {
     let offset = 0;
     const displayed = sections.flatMap(count => {
-      const ads = mobileAdsFor(feed, "home", "/", count, offset);
+      const ads = inlineAdsFor(feed, "home", "/", false, count, offset);
       offset += count;
       return ads;
     });
     assert.deepEqual(displayed, home.slice(0, offset));
+  }
+});
+
+test("desktop alternates only middle ads and leaves sidebar campaigns in their own columns", () => {
+  for (const path of ["/", "/packages", "/packages/9", "/vehicles", "/gallery", "/reviews", "/blog", "/blog/guide"]) {
+    const slot = placementFor(path);
+    const ads = parse(...["left", "inline", "right", "inline", "inline"].map((position, i) =>
+      ({ ...banner, position, placements: [slot], url: `https://example.org/${i}` })));
+    const middle = [ads[1], ads[3], ads[4]];
+    for (const count of [0, 1, 2, 3, 8]) {
+      assert.deepEqual(inlineAdsFor(ads, slot, path, true, count), middle.slice(0, count));
+      assert.deepEqual(inlineAdsFor(ads, slot, path, true, 3, count), middle.slice(count));
+    }
+    assert.deepEqual(adChoices(ads, slot, path, true, "left"), [ads[0]]);
+    assert.deepEqual(adChoices(ads, slot, path, true, "right"), [ads[2]]);
+    assert.deepEqual(inlineAdsFor([ads[0], ads[2]], slot, path, true, 5), []);
   }
 });

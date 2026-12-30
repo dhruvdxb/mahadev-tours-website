@@ -1,7 +1,7 @@
 "use client";
 
 import { whatsapp } from "@/lib/contact";
-import SponsorBanner, { SponsoredItems } from "@/components/SponsorBanner";
+import { SponsoredItems } from "@/components/SponsorBanner";
 import { motion } from "framer-motion";
 import { CheckCircle2, MessageCircle } from "lucide-react";
 import Link from "next/link";
@@ -113,7 +113,6 @@ export default function Fleet({ fleet, unavailable }: { fleet: Vehicle[]; unavai
           })}
           </SponsoredItems>
         </div>
-        <SponsorBanner slot="vehicles" />
       </div>
     </main>
   );

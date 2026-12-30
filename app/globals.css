@@ -96,5 +96,35 @@
 
 /* Phones use one column only in card grids with interleaved ads. */
 @media (width < 768px) {
-  .grid:has(> [data-mobile-ad]:not(:empty)) { grid-template-columns: minmax(0, 1fr); }
+  .grid:has(> [data-inline-ad]:not(:empty)) { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Only tours followed by an ad span the grid. Keep fares and booking
+   beneath both columns so they never stretch the image panel. */
+@media (min-width: 768px) {
+  .package-results > .editorial-card:has(+ [data-inline-ad]:not(:empty)) {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 1rem 1.5rem;
+    padding: 1.25rem;
+
+    .package-visual { align-self: start; }
+    .package-poster { padding: 0; }
+    .package-poster > span { aspect-ratio: 16 / 9; }
+    .package-meta { margin: .75rem 0 0; }
+    .package-info { padding: 0; }
+    .editorial-title { min-height: 0; -webkit-line-clamp: 3; overflow-wrap: anywhere; }
+    .package-facts { margin: 0; }
+    .package-booking {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 1.5rem;
+      padding: 1rem 0 0;
+      border-top: 1px solid var(--color-border);
+    }
+  }
 }

@@ -33,7 +33,9 @@
   gap:var(--space); overflow-x:auto; overscroll-behavior-x:contain; scroll-snap-type:x mandatory;
   scrollbar-width:none;
 }
-.track:has(> [data-mobile-ad]:not(:empty)) { grid-auto-columns:100% }
+@media (width < 768px) {
+  .track:has(> [data-inline-ad]:not(:empty)) { grid-auto-columns:100% }
+}
 .track::-webkit-scrollbar { display:none }
 .card {
   display:flex; flex-direction:column; scroll-snap-align:start; min-width:0;
