@@ -30,11 +30,11 @@
   display:flex; flex-direction:column;
 }
 .trip:hover { box-shadow:0 0 0 1px #c1d6d4,0 10px 28px #083d3713 }
-.pic { position:relative; aspect-ratio:1.72; background:#ecf3f2; border-radius:20px 20px 0 0; overflow:hidden }
+.pic { position:relative; aspect-ratio:16 / 9; background:#ecf3f2; border-radius:20px 20px 0 0; overflow:hidden }
 .pic img { object-fit:cover; object-position:center 22%; transition:transform .55s }
 .trip:hover .pic[data-poster=false] img { transform:scale(1.035) }
-.pic[data-poster=true] { aspect-ratio:1.72; background:#fff }
-.pic[data-poster=true] img { object-fit:contain; object-position:center; padding:0 }
+.pic[data-poster=true] { background:#fff }
+.pic[data-poster=true] img { object-fit:contain; object-position:center top; padding:0 }
 /* Keep poster text clear of the controls by placing them in the card body. */
 .trip:has(.pic[data-poster=true]) .pic { overflow:visible; margin-bottom:48px }
 .trip:has(.pic[data-poster=true]) .pic img { border-radius:20px 20px 0 0 }
