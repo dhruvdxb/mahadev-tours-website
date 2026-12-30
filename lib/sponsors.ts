@@ -1,5 +1,6 @@
 export const slots = ["home", "packages", "details", "blog", "reviews", "vehicles", "gallery"] as const;
 export type Placement = typeof slots[number];
+export type AdLayout = "mobile" | "compact" | "wide";
 export type Side = "left" | "right";
 export type Sponsor = {
   position?: Side;
@@ -67,8 +68,13 @@ export function adChoices(items: Sponsor[], slot: Placement, path: string, wide:
   return sponsorsFor(items, slot, path).filter(item => !wide || item.position === side);
 }
 
-// A short or filtered list never gets a stack of leftover ads. On the homepage,
-// each subsequent section continues where the preceding cards left off.
-export function inlineAdsFor(items: Sponsor[], slot: Placement, path: string, wide: boolean, count: number, start = 0) {
-  return adChoices(items, slot, path, wide).slice(start, start + count);
+// The homepage keeps the whole tour grid together from tablet width up.
+// On phones each homepage section continues after the preceding cards.
+export function homeAdsAfterTours(items: Sponsor[], path: string, layout: AdLayout) {
+  return layout === "mobile" ? [] : adChoices(items, "home", path, layout === "wide");
+}
+
+export function inlineAdsFor(items: Sponsor[], slot: Placement, path: string, layout: AdLayout, count: number, start = 0) {
+  if (slot === "home" && layout !== "mobile") return [];
+  return adChoices(items, slot, path, layout === "wide").slice(start, start + count);
 }
