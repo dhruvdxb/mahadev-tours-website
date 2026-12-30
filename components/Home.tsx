@@ -1,6 +1,6 @@
 "use client";
 
-import { HomeAdOffset, SponsoredItems, SponsorGroup, SponsorLayout } from "@/components/SponsorBanner";
+import { SponsoredItems, SponsorLayout } from "@/components/SponsorBanner";
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import Reviews from "./Reviews";
 import Footer from "./Footer";
@@ -68,15 +68,12 @@ export default function Home({ catalogue, reviews, links, children }: {
       <main>
         <Hero />
         <SponsorLayout>
-          <Packages tourPackages={catalogue.packages} tours={tours} search={search} setSearch={setSearch}
-            unavailable={catalogue.unavailable} saved={ids} toggle={toggle} />
-          <SponsorGroup slot="home" />
-          <SponsoredItems slot="home" start={tours.length}>
+          <SponsoredItems slot="home">
+            <Packages tourPackages={catalogue.packages} tours={tours} search={search} setSearch={setSearch}
+              unavailable={catalogue.unavailable} saved={ids} toggle={toggle} />
             {reviews.length > 0 && <Reviews home reviews={reviews} />}
-          </SponsoredItems>
-          <HomeAdOffset.Provider value={tours.length + (reviews.length ? 1 : 0)}>
             {children}
-          </HomeAdOffset.Provider>
+          </SponsoredItems>
         </SponsorLayout>
       </main>
       <Footer links={links} openSaved={openSaved} />

@@ -68,13 +68,9 @@ export function adChoices(items: Sponsor[], slot: Placement, path: string, wide:
   return sponsorsFor(items, slot, path).filter(item => !wide || item.position === side);
 }
 
-// The homepage keeps the whole tour grid together from tablet width up.
-// On phones each homepage section continues after the preceding cards.
-export function homeAdsAfterTours(items: Sponsor[], path: string, layout: AdLayout) {
-  return layout === "mobile" ? [] : adChoices(items, "home", path, layout === "wide");
-}
-
-export function inlineAdsFor(items: Sponsor[], slot: Placement, path: string, layout: AdLayout, count: number, start = 0) {
-  if (slot === "home" && layout !== "mobile") return [];
-  return adChoices(items, slot, path, layout === "wide").slice(start, start + count);
+// Home passes whole visible sections. Leave the last section next to the
+// footer and never stack extra campaigns when optional sections are absent.
+export function inlineAdsFor(items: Sponsor[], slot: Placement, path: string, layout: AdLayout, count: number) {
+  const capacity = slot === "home" ? Math.max(0, count - 1) : count;
+  return adChoices(items, slot, path, layout === "wide").slice(0, capacity);
 }

@@ -8,25 +8,16 @@
   line-height: 1.4;
 }
 .panel:empty { display: none }
-.homeGroup {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
-  width: min(var(--wrap, 89.6%), 1060px);
-  margin-inline: auto;
-  padding-bottom: clamp(32px,4vw,60px);
-  scroll-margin-top: 110px;
-}
-@media (width < 768px) {
-  /* Hide the server-rendered group until the phone layout hydrates. */
-  .homeGroup { display: none }
-}
 .panel[data-inline-ad] {
   grid-column: auto;
   scroll-snap-align: start;
 }
 .panel[data-placement=packages][data-inline-ad] { grid-column: 1 / -1 }
-.content > .panel[data-inline-ad] {
+.content > .panel[data-placement=home][data-inline-ad] {
   width: min(var(--wrap, 89.6%), 1060px);
-  margin: 32px auto 0;
+  margin-inline: auto;
+  padding-block: clamp(16px, 2.25vw, 32px);
+  scroll-margin-top: 110px;
 }
 .card {
   container-type: inline-size;

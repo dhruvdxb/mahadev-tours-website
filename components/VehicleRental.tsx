@@ -3,7 +3,6 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { whatsapp } from "@/lib/contact";
 import type { Vehicle } from "@/lib/showcase";
-import { SponsoredItems } from "./SponsorBanner";
 import s from "./Home.module.css";
 
 export default function VehicleRental({ vehicles }: { vehicles: Vehicle[] }) {
@@ -18,7 +17,6 @@ export default function VehicleRental({ vehicles }: { vehicles: Vehicle[] }) {
         <Link className={s.all} href="/vehicles">View all vehicles</Link>
       </div>
       <div className="grid grid-cols-2 gap-x-4 gap-y-7 md:gap-6 lg:grid-cols-4">
-        <SponsoredItems slot="home">
         {vehicles.map(vehicle => (
           <a key={vehicle.id} className="group"
             href={`${whatsapp}?text=${encodeURIComponent("Hello Ajay Patel, I want to enquire about renting the " + vehicle.name + ".")}`}>
@@ -33,7 +31,6 @@ export default function VehicleRental({ vehicles }: { vehicles: Vehicle[] }) {
             </span>
           </a>
         ))}
-        </SponsoredItems>
       </div>
     </section>
   );

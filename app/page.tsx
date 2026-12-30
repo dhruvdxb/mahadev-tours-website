@@ -3,8 +3,8 @@ import JsonLd from "@/components/JsonLd";
 import { getGallery } from "@/lib/gallery";
 import { getShowcase } from "@/lib/showcase";
 import { getTours } from "@/lib/get-tours";
-import { getSocial } from "@/lib/journal";
-import Posts from "@/components/Posts";
+import { getArticles, getSocial } from "@/lib/journal";
+import { PostList } from "@/components/Posts";
 import Home from "@/components/Home";
 import TripGallery from "@/components/TripGallery";
 import VehicleRental from "@/components/VehicleRental";
@@ -21,8 +21,8 @@ export const metadata = pageSeo(
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const [catalogue, { vehicles, reviews }, gallery, links] = await Promise.all([
-    getTours(), getShowcase(), getGallery(true), getSocial(),
+  const [catalogue, { vehicles, reviews }, gallery, links, journal] = await Promise.all([
+    getTours(), getShowcase(), getGallery(true), getSocial(), getArticles(1, true),
   ]);
   const featuredVehicles = vehicles.filter(v => v.featured);
   return (
@@ -37,9 +37,9 @@ export default async function HomePage() {
         publisher: { "@id": siteUrl + "/#agency" },
       }} />
       <Home links={links} catalogue={catalogue} reviews={reviews.filter(r => r.featured)}>
-        <VehicleRental vehicles={featuredVehicles} />
-        <TripGallery albums={gallery.albums} home adStart={featuredVehicles.length} />
-        <Posts home adStart={featuredVehicles.length + gallery.albums.length} />
+        {featuredVehicles.length > 0 && <VehicleRental vehicles={featuredVehicles} />}
+        {gallery.albums.length > 0 && <TripGallery albums={gallery.albums} home />}
+        {journal.posts.length > 0 && <PostList home articles={journal} />}
         <Services />
         <StatsBanner />
         <CTA />

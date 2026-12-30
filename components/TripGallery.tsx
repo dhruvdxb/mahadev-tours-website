@@ -66,11 +66,12 @@ function EmptyGallery({ unavailable }: { unavailable?: boolean }) {
   );
 }
 
-export default function TripGallery({ albums, home = false, unavailable, adStart }: {
-  albums: TripAlbum[]; home?: boolean; adStart?: number; unavailable?: boolean;
+export default function TripGallery({ albums, home = false, unavailable }: {
+  albums: TripAlbum[]; home?: boolean; unavailable?: boolean;
 }) {
   const [selected, setSelected] = useState<TripAlbum | null>(null);
   if (home && !albums.length) return null;
+  const cards = albums.map(album => <AlbumCard key={album.id} album={album} open={() => setSelected(album)} />);
   const Wrapper = home ? "section" : "main";
   const Heading = home ? "h2" : "h1";
   return (
@@ -86,9 +87,7 @@ export default function TripGallery({ albums, home = false, unavailable, adStart
         </div>
         {albums.length ? (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            <SponsoredItems slot={home ? "home" : "gallery"} start={adStart}>
-              {albums.map(album => <AlbumCard key={album.id} album={album} open={() => setSelected(album)} />)}
-            </SponsoredItems>
+            {home ? cards : <SponsoredItems slot="gallery">{cards}</SponsoredItems>}
           </div>
         ) : <EmptyGallery unavailable={unavailable} />}
         {selected && <MediaViewer close={() => setSelected(null)} slides={selected.media.map(src => ({
