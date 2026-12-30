@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { adChoices, inlineAdsFor, placementFor, readSponsors, slots, sponsorOrigin, sponsorsFor } from "../lib/sponsors.ts";
+import { adChoices, homeAdsAfterTours, inlineAdsFor, placementFor, readSponsors, slots, sponsorOrigin, sponsorsFor } from "../lib/sponsors.ts";
 
 const now = Date.parse("2026-12-25T00:00:00+05:30");
 const banner = {
@@ -115,20 +115,20 @@ test("phones show one separate booking per visible card, including short or filt
     const ads = parse(...["left", "inline", "right", "left", "right"].map((position, i) =>
       ({ ...banner, position, placements: [slot], url: `https://example.org/${i}` })));
     for (const count of [0, 1, 2, 5, 9]) {
-      assert.deepEqual(inlineAdsFor(ads, slot, path, false, count), ads.slice(0, count));
-      assert.deepEqual(inlineAdsFor([], slot, path, false, count), []);
-      assert.deepEqual(inlineAdsFor(ads, slot, "/contact", false, count), []);
+      assert.deepEqual(inlineAdsFor(ads, slot, path, "mobile", count), ads.slice(0, count));
+      assert.deepEqual(inlineAdsFor([], slot, path, "mobile", count), []);
+      assert.deepEqual(inlineAdsFor(ads, slot, "/contact", "mobile", count), []);
     }
   }
 });
 
-test("homepage sections share bookings without repeating them after search or View all tours", () => {
+test("mobile homepage sections share bookings without repeating them after search or View all tours", () => {
   const home = parse(...Array.from({length: 5}, (_, i) => ({ ...banner, url: `https://example.org/${i}` })));
   const feed = [...parse({...banner, placements:["gallery"]}), ...home];
   for (const sections of [[3,1,4,3,3], [0,0,1,1,3], [1,1,0,0,2], [9,1,4,3,3]]) {
     let offset = 0;
     const displayed = sections.flatMap(count => {
-      const ads = inlineAdsFor(feed, "home", "/", false, count, offset);
+      const ads = inlineAdsFor(feed, "home", "/", "mobile", count, offset);
       offset += count;
       return ads;
     });
@@ -137,17 +137,36 @@ test("homepage sections share bookings without repeating them after search or Vi
 });
 
 test("desktop alternates only middle ads and leaves sidebar campaigns in their own columns", () => {
-  for (const path of ["/", "/packages", "/packages/9", "/vehicles", "/gallery", "/reviews", "/blog", "/blog/guide"]) {
+  for (const path of ["/packages", "/packages/9", "/vehicles", "/gallery", "/reviews", "/blog", "/blog/guide"]) {
     const slot = placementFor(path);
     const ads = parse(...["left", "inline", "right", "inline", "inline"].map((position, i) =>
       ({ ...banner, position, placements: [slot], url: `https://example.org/${i}` })));
     const middle = [ads[1], ads[3], ads[4]];
     for (const count of [0, 1, 2, 3, 8]) {
-      assert.deepEqual(inlineAdsFor(ads, slot, path, true, count), middle.slice(0, count));
-      assert.deepEqual(inlineAdsFor(ads, slot, path, true, 3, count), middle.slice(count));
+      assert.deepEqual(inlineAdsFor(ads, slot, path, "wide", count), middle.slice(0, count));
+      assert.deepEqual(inlineAdsFor(ads, slot, path, "wide", 3, count), middle.slice(count));
     }
     assert.deepEqual(adChoices(ads, slot, path, true, "left"), [ads[0]]);
     assert.deepEqual(adChoices(ads, slot, path, true, "right"), [ads[2]]);
-    assert.deepEqual(inlineAdsFor([ads[0], ads[2]], slot, path, true, 5), []);
+    assert.deepEqual(inlineAdsFor([ads[0], ads[2]], slot, path, "wide", 5), []);
   }
+});
+
+test("homepage keeps ads below tours on desktop and tablet, and between cards only on phones", () => {
+  const feed = parse(...["left", "inline", "right", "inline", "inline"].map((position, i) =>
+    ({ ...banner, position, placements: ["home", "packages"], url: `https://example.org/${i}` })));
+  const middle = [feed[1], feed[3], feed[4]];
+  for (const layout of ["wide", "compact"]) {
+    for (const [count, start] of [[3, 0], [9, 0], [1, 3], [4, 4], [0, 0]]) {
+      assert.deepEqual(inlineAdsFor(feed, "home", "/", layout, count, start), []);
+    }
+    const expected = layout === "wide" ? middle : feed;
+    assert.deepEqual(homeAdsAfterTours(feed, "/", layout), expected);
+    assert.deepEqual(homeAdsAfterTours(feed, "/packages", layout), []);
+    assert.deepEqual(inlineAdsFor(feed, "packages", "/packages", layout, 9), expected);
+  }
+  assert.deepEqual(homeAdsAfterTours([], "/", "wide"), []);
+  assert.deepEqual(homeAdsAfterTours([feed[0], feed[2]], "/", "wide"), []);
+  assert.deepEqual(homeAdsAfterTours(feed, "/", "mobile"), []);
+  assert.deepEqual(inlineAdsFor(feed, "home", "/", "mobile", 3), feed.slice(0, 3));
 });
