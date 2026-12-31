@@ -8,6 +8,7 @@ import { primary, whatsapp } from '@/lib/contact';
 import styles from './Navigation.module.css';
 import BrandLogo from './BrandLogo';
 import WhatsAppIcon from './WhatsAppIcon';
+import QuoteBanner from './QuoteBanner';
 
 const WHATSAPP_MESSAGE =
   'Hi, I would like to know more about Mahadev Tour & Travels packages.';
@@ -39,6 +40,15 @@ function currentLink(pathname: string, href: string) {
 type HomeActions = { savedCount: number; openSaved: () => void };
 
 export default function Navbar({ home }: { home?: HomeActions }) {
+  return (
+    <>
+      <Navigation home={home} />
+      <QuoteBanner />
+    </>
+  );
+}
+
+function Navigation({ home }: { home?: HomeActions }) {
   const pathname = usePathname();
   const drawer = useRef<HTMLDialogElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
