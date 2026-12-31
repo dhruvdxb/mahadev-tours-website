@@ -42,8 +42,8 @@ type HomeActions = { savedCount: number; openSaved: () => void };
 export default function Navbar({ home }: { home?: HomeActions }) {
   return (
     <>
-      <QuoteBanner />
       <Navigation home={home} />
+      <QuoteBanner />
     </>
   );
 }
