@@ -12,8 +12,8 @@ const gujarati = Noto_Sans_Gujarati({
 });
 
 const quotes = [
-  { lang: "en", text: "Time has no time to give you time once again..." },
   { lang: "gu", text: "સમય પાસે એટલો સમય નથી કે એ ફરી તમને સમય આપે..." },
+  { lang: "en", text: "Time has no time to give you time once again..." },
   { lang: "gu", text: "જિંદગીને જાણવા કરતાં માણવાનું રાખો તો વધુ ખુશ રહેશો ..." },
   { lang: "en", text: "If you focus on enjoying life rather than just trying to figure it out, you will be much happier." },
 ];
