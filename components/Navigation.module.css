@@ -1,3 +1,4 @@
+.bar,.banner { --nav-height:var(--bar,88px) }
 .header {
   position:fixed; inset:0 0 auto; z-index:50;
   color:#123c3b; background:#f1f8f6;
@@ -6,7 +7,7 @@
 .bar,.nav,.quick { display:flex; align-items:center }
 .bar {
   width:var(--wrap,86.8%); max-width:1340px; margin:auto;
-  height:var(--bar,88px); justify-content:space-between; gap:16px;
+  height:var(--nav-height); justify-content:space-between; gap:16px;
 }
 .bar img { width:148px }
 .nav { gap:clamp(18px,2vw,34px) }
@@ -36,19 +37,22 @@
   font-size:.77rem; font-weight:700; min-width:19px; padding-inline:3px; border-radius:30px;
 }
 @media(max-width:1180px) {
-  .bar { width:90%; height:84px }
+  .bar,.banner { --nav-height:84px }
+  .bar { width:90% }
   .nav { gap:16px }
   .nav a { font-size:14px }
   .bar img { width:136px }
 }
 @media(max-width:1023px) {
-  .bar { width:90.6%; height:78px }
+  .bar,.banner { --nav-height:78px }
+  .bar { width:90.6% }
   .nav { display:none }
   .bar img { width:126px }
   .quick { gap:9px }
 }
 @media(max-width:650px) {
-  .bar { width:89.6%; height:72px; gap:6px }
+  .bar,.banner { --nav-height:72px }
+  .bar { width:89.6%; gap:6px }
   .bar img { width:110px }
   .saved { width:40px; height:40px }
   .quick { gap:7px }
@@ -63,3 +67,50 @@
 @media(prefers-reduced-motion:reduce) {
   .nav a,.nav a::after { transition:none }
 }
+
+/* The pages already reserve the fixed navigation height. Only the strip itself
+   takes up new space, so it scrolls away without covering the hero or sidebars. */
+.banner {
+  position:relative; top:var(--nav-height); z-index:10;
+  display:flex; background:#075952; color:white;
+  font-size:.875rem; line-height:1.5; font-weight:500;
+}
+.marquee {
+  display:flex; min-width:0; flex:1; overflow:hidden;
+  mask-image:linear-gradient(90deg,transparent,#000 12px,#000 calc(100% - 12px),transparent);
+}
+.quotes {
+  display:flex; align-items:center; flex:none; min-width:34%;
+  justify-content:space-around; min-height:36px; margin:0; padding:0;
+  list-style:none; white-space:nowrap;
+  animation:scrollQuotes 44s linear infinite;
+}
+.quotes li { display:flex; align-items:center }
+.quotes li:lang(gu) { font-size:1rem }
+.quotes li::after {
+  content:""; flex:none; width:7px; height:7px; margin-inline:24px;
+  border-radius:50%; background:#ffda95;
+}
+@keyframes scrollQuotes { to { transform:translateX(-100%) } }
+.marquee[data-paused=true] .quotes { animation-play-state:paused }
+.toggle {
+  display:grid; place-items:center; color:#ffda95; width:40px;
+  border-left:1px solid #ffffff30; cursor:pointer;
+}
+.toggle:focus-visible { outline:2px solid #ffda95; outline-offset:-3px }
+@media (hover:hover) {
+  .marquee:hover .quotes { animation-play-state:paused }
+  .toggle:hover { background:#063f40 }
+}
+@media (max-width:650px) {
+  .banner { font-size:.8125rem }
+  .quotes { animation-duration:50s }
+  .quotes li:lang(gu) { font-size:.9375rem }
+  .quotes li::after { margin-inline:18px; width:6px; height:6px }
+}
+@media (prefers-reduced-motion:reduce) {
+  .marquee { overflow-x:auto; padding-inline:16px }
+  .quotes { animation:none }
+  .quotes[aria-hidden=true],.toggle,.quotes li:last-child::after { display:none }
+}
+@media print { .banner { display:none } }
