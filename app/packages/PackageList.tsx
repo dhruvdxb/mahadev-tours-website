@@ -3,14 +3,16 @@
 import { SponsoredItems } from "@/components/SponsorBanner";
 import FareOptions from "@/components/FareOptions";
 import { whatsapp } from "@/lib/contact";
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { motion } from "framer-motion";
-import { Search, UsersRound, Bus, Utensils, Info, RotateCcw } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, SlidersHorizontal, Star, Search, UsersRound, Bus, Utensils, Info, RotateCcw } from "lucide-react";
 import Link from "next/link";
 import { PackageMeta, PackagePoster } from "@/components/PackagePoster";
 import type { TourPackage } from "@/data/packages";
 
 import TravelDates from "@/components/TravelDates";
+import { defaultOrder, orderPackages, sortFields, toggleOrder, type RouteRatings } from "@/lib/package-order";
+import styles from "./PackageFilters.module.css";
 import { emptyFilters, filterPackages, indiaClock } from "@/lib/tour-feed";
 
 const readTime = () => indiaClock();
@@ -21,48 +23,159 @@ function subscribe(update: () => void) {
   return () => { window.clearInterval(timer); document.removeEventListener("visibilitychange", update); };
 }
 
+const orderDescriptions = {
+  Rating: ["Lowest rating first", "Highest rating first"],
+  Departure: ["Earliest departure first", "Latest departure first"],
+  Duration: ["Shortest trip first", "Longest trip first"],
+  Arrival: ["Earliest return first", "Latest return first"],
+  Fare: ["Lowest fare first", "Highest fare first"],
+};
+
 const categoriesList = ["All", "Religious", "Monsoon", "Weekend Trip", "Family"];
 
-export default function PackageList({ tourPackages, unavailable }: { tourPackages: TourPackage[]; unavailable?: boolean }) {
+export default function PackageList({ tourPackages, ratings, unavailable }: {
+  tourPackages: TourPackage[];
+  ratings: RouteRatings;
+  unavailable?: boolean;
+}) {
+  const panel = useRef<HTMLDivElement>(null);
+  const sorts = useRef<HTMLDivElement>(null);
+  const [order, setOrder] = useState(defaultOrder);
   const [filters, setFilters] = useState(emptyFilters);
   const change = (values: Partial<typeof filters>) => setFilters(previous => ({...previous,...values}));
   const clock = useSyncExternalStore(subscribe, readTime, serverTime);
-  const filteredPackages = filterPackages(tourPackages, filters, clock);
+  const filteredPackages = orderPackages(filterPackages(tourPackages, filters, clock), order, ratings);
   const invalid = !!(filters.from && filters.to && filters.from > filters.to);
-  const clear = () => setFilters(emptyFilters);
+
+  // Keep floating contact links from intercepting taps on filters and sort arrows.
+  useEffect(() => {
+    const contacts = document.querySelector<HTMLElement>("[data-floating-contacts]");
+    if (!contacts) return;
+    const actions = Array.from(contacts.children);
+    const update = () => {
+      const controls = [panel.current, sorts.current].map(el => el?.getBoundingClientRect());
+      const overlaps = actions.some(action => {
+        const box = action.getBoundingClientRect();
+        return controls.some(rect => rect && rect.right > box.left && rect.left < box.right &&
+          rect.top < box.bottom && rect.bottom > box.top);
+      });
+      contacts.style.visibility = overlaps ? "hidden" : "";
+    };
+    const observer = new ResizeObserver(update);
+    if (panel.current) observer.observe(panel.current);
+    if (sorts.current) observer.observe(sorts.current);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+      contacts.style.visibility = "";
+    };
+  }, [invalid, unavailable]);
+
+  function clear() {
+    setFilters(emptyFilters);
+    setOrder(defaultOrder);
+  }
 
   return (
     <main className="min-h-screen bg-background pt-36 pb-16">
-      <div className="page-wrap tour-browser">
-        <div className="tour-heading">
-          <div><p className="page-kicker">Plan your trip</p><h1>Explore Packages</h1></div>
-          <p role="status">{!unavailable && !invalid && <>{filteredPackages.length} {filteredPackages.length === 1 ? "tour" : "tours"} · Earliest departure first</>}</p>
+      <div className="page-wrap">
+
+        {/* Header */}
+        <div className="page-intro"><p className="page-kicker">Plan your trip</p>
+          <h1 className="text-4xl md:text-5xl font-extrabold text-gray-900 mb-4 tracking-tight">
+            Explore Packages
+          </h1>
+          <p className="text-lg text-muted-foreground max-w-2xl">
+            Discover curated journeys crafted for spiritual peace, weekend thrills, and family bonding.
+          </p>
         </div>
-        <section aria-label="Package filters" className="tour-filters">
-          <div className="tour-controls">
-            <label>Destination
-              <span><Search size={17} aria-hidden="true"/><input type="search" placeholder="Search tours or places" value={filters.search} onChange={e=>change({search:e.target.value})}/></span>
-            </label>
-            <label>From date<input type="date" value={filters.from} aria-invalid={invalid}
-              onChange={e=>change({from:e.target.value})}/></label>
-            <label>To date<input type="date" value={filters.to} min={filters.from || undefined} aria-invalid={invalid}
-              onChange={e=>change({to:e.target.value})}/></label>
-            <label>Season<select value={filters.season} onChange={e=>change({season:e.target.value})}>
-              <option value="">All seasons</option><option>Winter</option><option>Summer</option>
-            </select></label>
-            <button type="button" aria-pressed={filters.group} className="group-trips" onClick={()=>change({group:!filters.group})}>
-              <UsersRound size={18} aria-hidden="true"/>Group Trips
-            </button>
-          </div>
-          {invalid && <p role="alert">Choose a To date on or after the From date.</p>}
-          <div className="tour-categories" role="group" aria-label="Categories">
-            {categoriesList.map(category => <button key={category} aria-pressed={filters.category===category}
-              onClick={()=>change({category})}>{category}</button>)}
-            <button className="clear-tours" onClick={clear}><RotateCcw size={14}/>Clear filters</button>
-          </div>
-        </section>
-        <div>
+
+        <div className="flex flex-col lg:flex-row gap-8">
+
+          <aside className={styles.sidebar} aria-label="Package filters">
+            <div ref={panel} className={`editorial-card bg-card rounded-3xl border border-border shadow-sm ${styles.panel}`}>
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="flex items-center gap-2 text-lg font-bold text-gray-900">
+                  <SlidersHorizontal size={20} aria-hidden="true" />Filters
+                </h3>
+                <button type="button" className={styles.clear} onClick={clear}>
+                  <RotateCcw size={14} aria-hidden="true" />Clear filters
+                </button>
+              </div>
+              <label className={styles.search}>Search Destination
+                <span>
+                  <Search size={16} aria-hidden="true" />
+                  <input type="search" placeholder="e.g. Somnath, Pune..." value={filters.search}
+                    onChange={event => change({ search: event.target.value })} />
+                </span>
+              </label>
+              <div className={styles.options}>
+                <label>From date
+                  <input type="date" value={filters.from} aria-invalid={invalid}
+                    aria-describedby={invalid ? "date-error" : undefined}
+                    onChange={event => change({ from: event.target.value })} />
+                </label>
+                <label>To date
+                  <input type="date" value={filters.to} min={filters.from || undefined} aria-invalid={invalid}
+                    aria-describedby={invalid ? "date-error" : undefined}
+                    onChange={event => change({ to: event.target.value })} />
+                </label>
+                {invalid && <p id="date-error" role="alert">Choose a To date on or after the From date.</p>}
+                <label>Season
+                  <select value={filters.season} onChange={event => change({ season: event.target.value })}>
+                    <option value="">All seasons</option>
+                    <option>Winter</option>
+                    <option>Summer</option>
+                  </select>
+                </label>
+                <label className={styles.group}>
+                  <input type="checkbox" checked={filters.group}
+                    onChange={event => change({ group: event.target.checked })} />
+                  Group Trips
+                </label>
+              </div>
+              <fieldset>
+                <legend className="text-sm font-semibold text-muted-foreground mb-2">Categories</legend>
+                <div className={styles.categories}>
+                  {categoriesList.map(category => (
+                    <button type="button" key={category} aria-pressed={filters.category === category}
+                      onClick={() => change({ category })}>
+                      {category}
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+            </div>
+          </aside>
+
           <div className="w-full min-w-0 flex-1">
+            {!unavailable && !invalid && (
+              <>
+                <div ref={sorts} className={styles.order} role="group" aria-label="Sort packages">
+                  {sortFields.map(field => {
+                    const active = order.field === field;
+                    const Arrow = !active ? ArrowUpDown : order.descending ? ArrowDown : ArrowUp;
+                    const label = field === "Arrival" ? "Return date" : field === "Fare" ? "Starting fare" : field;
+                    const next = toggleOrder(order, field);
+                    return (
+                      <button type="button" key={field} aria-pressed={active}
+                        title={`${label} · Sort ${next.descending ? "descending" : "ascending"}`}
+                        onClick={() => setOrder(next)}>
+                        {field}<Arrow size={15} aria-hidden="true" />
+                      </button>
+                    );
+                  })}
+                </div>
+                <p className={styles.count} role="status">
+                  {filteredPackages.length} {filteredPackages.length === 1 ? "tour" : "tours"}
+                  {" · "}{orderDescriptions[order.field][Number(order.descending)]}
+                </p>
+              </>
+            )}
             {unavailable ? (
               <div className="text-center py-20 bg-card rounded-3xl border border-border" role="status">
                 <p className="text-gray-700 text-lg">We couldn’t load the tour dates. Please try again in a moment.</p>
@@ -81,10 +194,11 @@ export default function PackageList({ tourPackages, unavailable }: { tourPackage
                 </button>
               </div>
             ) : (
-              <div className="package-results grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+              <div className="package-results grid grid-cols-1 md:grid-cols-2 gap-6">
                 <SponsoredItems slot="packages">
                 {filteredPackages.map((pkg, index) => {
                   const first = pkg.departures?.[0];
+                  const rating = ratings[pkg.id];
                   const url = "/packages/" + pkg.id + (first ? "?departure=" + first.date + "T" + first.time : "");
                   const whatsappMessage = encodeURIComponent(`Hello Ajay Patel, I want to enquire about ${pkg.title}${pkg.departureDates?.length ? " departing on " + pkg.departureDates[0] : ""}.`);
                   const whatsappLink = `${whatsapp}?text=${whatsappMessage}`;
@@ -99,7 +213,7 @@ export default function PackageList({ tourPackages, unavailable }: { tourPackage
                     >
                       <div className="package-visual">
                         <Link href={url} className="block">
-                          <PackagePoster pkg={pkg} sizes="(min-width: 1280px) 33vw, (min-width: 1024px) 46vw, (min-width: 768px) 50vw, 100vw" />
+                          <PackagePoster pkg={pkg} sizes="(min-width: 1280px) 480px, (min-width: 1024px) 36vw, (min-width: 768px) 50vw, 100vw" />
                         </Link>
                         <PackageMeta pkg={pkg} className="package-meta mx-6 mt-4" />
                       </div>
@@ -110,6 +224,14 @@ export default function PackageList({ tourPackages, unavailable }: { tourPackage
                             {pkg.title}
                           </h3>
                         </Link>
+
+                        {rating && (
+                          <p className={styles.rating}>
+                            <Star size={15} fill="currentColor" aria-hidden="true" />
+                            <strong>{rating.average.toFixed(1)}/5</strong>
+                            <span> · {rating.count} route {rating.count === 1 ? "review" : "reviews"}</span>
+                          </p>
+                        )}
 
                         {pkg.description && (
                           <p className="text-sm text-muted-foreground mb-4 line-clamp-2 shrink-0">
