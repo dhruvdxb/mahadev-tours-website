@@ -11,8 +11,10 @@ interface PosterProps {
 export function PackagePoster({ pkg, sizes, preload = false }: PosterProps) {
   // Posters contain text right up to the edges. Keep it inside the rounded card.
   return (
-    <span className="package-poster block shrink-0 px-3 pt-3">
-      <span className="relative block aspect-[8/5] w-full">
+    <span className="package-poster block shrink-0">
+      <span className="poster-frame relative block w-full">
+        <Image aria-hidden="true" alt="" src={pkg.image} fill sizes={sizes} className="poster-fill"
+          unoptimized={pkg.image.startsWith("https://") || pkg.image.startsWith("/api/")} />
         <Image
           src={pkg.image}
           alt={pkg.title}

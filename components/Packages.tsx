@@ -1,9 +1,11 @@
 "use client";
 
 import { useRef } from "react";
-import { CalendarDays, ChevronDown, Clock3, Compass, Heart, MapPin, Search, type LucideIcon } from "lucide-react";
+import { ChevronDown, Clock3, Compass, Heart, MapPin, Search, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
+import TravelDates from "./TravelDates";
+import { PackagePoster } from "./PackagePoster";
 import type { TourPackage } from "@/data/packages";
 import { destinationName, landscape, tripLength, type Filters } from "@/lib/home-tours";
 import { whatsapp } from "@/lib/contact";
@@ -32,7 +34,7 @@ function TourCard({ tour, saved, toggle }: { tour: TourPackage; saved: boolean; 
   return (
     <article className={s.trip}>
       <div className={s.pic} data-poster={!photo}>
-        <Image alt="" src={photo ?? tour.image} unoptimized fill sizes="(max-width:650px) 90vw, 33vw" />
+        {photo ? <Image alt="" src={photo} unoptimized fill sizes="(max-width:650px) 90vw, 33vw" /> : <PackagePoster pkg={tour} sizes="(max-width:650px) 90vw, 33vw" />}
         <span className={s.meta}><Clock3 size={15} />{tripLength(tour.duration)}</span>
         <button className={s.heart} onClick={toggle} aria-label={`Save tour, ${tour.title}`} aria-pressed={saved}>
           <Heart size={19} fill={saved ? "currentColor" : "none"} />
@@ -42,7 +44,7 @@ function TourCard({ tour, saved, toggle }: { tour: TourPackage; saved: boolean; 
         <div className={s.location}><MapPin size={15} />{destinationName(tour.location)}</div>
         <h3><Link href={`/packages/${tour.id}`}>{tour.title}</Link></h3>
         {tour.departureDates?.length ? (
-          <div className={s.date}><CalendarDays size={15} />{tour.departureDates[0]}</div>
+          <div className={s.date}><TravelDates pkg={tour} /></div>
         ) : null}
         <div className={s.price}>
           <span>From <strong>₹{tour.price.startingFrom.toLocaleString("en-IN")}</strong> / person</span>

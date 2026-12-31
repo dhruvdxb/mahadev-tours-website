@@ -3,100 +3,66 @@
 import { SponsoredItems } from "@/components/SponsorBanner";
 import FareOptions from "@/components/FareOptions";
 import { whatsapp } from "@/lib/contact";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { motion } from "framer-motion";
-import { Calendar, Search, SlidersHorizontal, Bus, Utensils, Info } from "lucide-react";
+import { Search, UsersRound, Bus, Utensils, Info, RotateCcw } from "lucide-react";
 import Link from "next/link";
 import { PackageMeta, PackagePoster } from "@/components/PackagePoster";
 import type { TourPackage } from "@/data/packages";
 
+import TravelDates from "@/components/TravelDates";
+import { emptyFilters, filterPackages, indiaClock } from "@/lib/tour-feed";
+
+const readTime = () => indiaClock();
+const serverTime = () => ""; // The server has already filtered the feed in IST.
+function subscribe(update: () => void) {
+  const timer = window.setInterval(update, 15000);
+  document.addEventListener("visibilitychange", update);
+  return () => { window.clearInterval(timer); document.removeEventListener("visibilitychange", update); };
+}
+
 const categoriesList = ["All", "Religious", "Monsoon", "Weekend Trip", "Family"];
 
 export default function PackageList({ tourPackages, unavailable }: { tourPackages: TourPackage[]; unavailable?: boolean }) {
-  const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("All");
-
-  const filteredPackages = tourPackages
-    .filter((pkg) => {
-      const matchesSearch =
-        pkg.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        pkg.location.toLowerCase().includes(searchQuery.toLowerCase());
-
-      const matchesCategory =
-        selectedCategory === "All" || pkg.categories.includes(selectedCategory);
-
-      return matchesSearch && matchesCategory;
-    })
-    .sort((a, b) => a.title.localeCompare(b.title));
+  const [filters, setFilters] = useState(emptyFilters);
+  const change = (values: Partial<typeof filters>) => setFilters(previous => ({...previous,...values}));
+  const clock = useSyncExternalStore(subscribe, readTime, serverTime);
+  const filteredPackages = filterPackages(tourPackages, filters, clock);
+  const invalid = !!(filters.from && filters.to && filters.from > filters.to);
+  const clear = () => setFilters(emptyFilters);
 
   return (
     <main className="min-h-screen bg-background pt-36 pb-16">
-      <div className="page-wrap">
-
-        {/* Header */}
-        <div className="page-intro"><p className="page-kicker">Plan your trip</p>
-          <h1 className="text-4xl md:text-5xl font-extrabold text-gray-900 mb-4 tracking-tight">
-            Explore Packages
-          </h1>
-          <p className="text-lg text-muted-foreground max-w-2xl">
-            Discover curated journeys crafted for spiritual peace, weekend thrills, and family bonding.
-          </p>
+      <div className="page-wrap tour-browser">
+        <div className="tour-heading">
+          <div><p className="page-kicker">Plan your trip</p><h1>Explore Packages</h1></div>
+          <p role="status">{!unavailable && !invalid && <>{filteredPackages.length} {filteredPackages.length === 1 ? "tour" : "tours"} · Earliest departure first</>}</p>
         </div>
-
-        <div className="flex flex-col lg:flex-row gap-8">
-
-          {/* SIDEBAR FILTERS */}
-          <aside className="w-full lg:w-1/4 shrink-0">
-            <div className="editorial-card bg-card rounded-3xl p-6 border border-border shadow-sm sticky top-28">
-              <div className="flex items-center gap-2 mb-6">
-                <SlidersHorizontal className="w-5 h-5 text-gray-900" />
-                <h3 className="text-lg font-bold text-gray-900">Filters</h3>
-              </div>
-
-              {/* Search Bar */}
-              <div className="mb-8">
-                <label className="block text-sm font-semibold text-muted-foreground mb-2">
-                  Search Destination
-                </label>
-                <div className="relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                  <input
-                    type="text"
-                    placeholder="e.g. Somnath, Pune..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full pl-9 pr-4 py-3 rounded-xl border border-border bg-background text-gray-900 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all placeholder:text-muted-foreground"
-                  />
-                </div>
-              </div>
-
-              {/* Categories */}
-              <div>
-                <label className="block text-sm font-semibold text-muted-foreground mb-3">
-                  Categories
-                </label>
-                <div className="flex flex-col gap-2">
-                  {categoriesList.map((category) => (
-                    <button
-                      key={category}
-                      onClick={() => setSelectedCategory(category)}
-                      className={`text-left px-4 py-3 rounded-xl text-sm font-bold transition-all ${
-                        selectedCategory === category
-                          ? "bg-primary text-white shadow-md shadow-primary/20"
-                          : "bg-card text-gray-600 border border-border hover:border-primary/50 hover:bg-background"
-                      }`}
-                    >
-                      {category}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </aside>
-
-          {/* MAIN GRID */}
+        <section aria-label="Package filters" className="tour-filters">
+          <div className="tour-controls">
+            <label>Destination
+              <span><Search size={17} aria-hidden="true"/><input type="search" placeholder="Search tours or places" value={filters.search} onChange={e=>change({search:e.target.value})}/></span>
+            </label>
+            <label>From date<input type="date" value={filters.from} aria-invalid={invalid}
+              onChange={e=>change({from:e.target.value})}/></label>
+            <label>To date<input type="date" value={filters.to} min={filters.from || undefined} aria-invalid={invalid}
+              onChange={e=>change({to:e.target.value})}/></label>
+            <label>Season<select value={filters.season} onChange={e=>change({season:e.target.value})}>
+              <option value="">All seasons</option><option>Winter</option><option>Summer</option>
+            </select></label>
+            <button type="button" aria-pressed={filters.group} className="group-trips" onClick={()=>change({group:!filters.group})}>
+              <UsersRound size={18} aria-hidden="true"/>Group Trips
+            </button>
+          </div>
+          {invalid && <p role="alert">Choose a To date on or after the From date.</p>}
+          <div className="tour-categories" role="group" aria-label="Categories">
+            {categoriesList.map(category => <button key={category} aria-pressed={filters.category===category}
+              onClick={()=>change({category})}>{category}</button>)}
+            <button className="clear-tours" onClick={clear}><RotateCcw size={14}/>Clear filters</button>
+          </div>
+        </section>
+        <div>
           <div className="w-full min-w-0 flex-1">
-
             {unavailable ? (
               <div className="text-center py-20 bg-card rounded-3xl border border-border" role="status">
                 <p className="text-gray-700 text-lg">We couldn’t load the tour dates. Please try again in a moment.</p>
@@ -104,21 +70,23 @@ export default function PackageList({ tourPackages, unavailable }: { tourPackage
                   Try again
                 </button>
               </div>
-            ) : filteredPackages.length === 0 ? (
+            ) : invalid ? null : filteredPackages.length === 0 ? (
               <div className="text-center py-20 bg-card rounded-3xl border border-dashed border-gray-300">
                 <p className="text-muted-foreground text-lg">{tourPackages.length ? "No packages found matching your criteria." : "No upcoming departures are available. Please contact us for new dates."}</p>
                 <button
-                  onClick={() => { setSearchQuery(""); setSelectedCategory("All"); }}
+                  onClick={clear}
                   className="mt-4 text-primary font-bold hover:underline"
                 >
                   Clear filters
                 </button>
               </div>
             ) : (
-              <div className="package-results grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="package-results grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                 <SponsoredItems slot="packages">
                 {filteredPackages.map((pkg, index) => {
-                  const whatsappMessage = encodeURIComponent(`Hello Ajay Patel, I want to enquire about ${pkg.title}${pkg.departureDates?.length === 1 ? " departing on " + pkg.departureDates[0] : ""}.`);
+                  const first = pkg.departures?.[0];
+                  const url = "/packages/" + pkg.id + (first ? "?departure=" + first.date + "T" + first.time : "");
+                  const whatsappMessage = encodeURIComponent(`Hello Ajay Patel, I want to enquire about ${pkg.title}${pkg.departureDates?.length ? " departing on " + pkg.departureDates[0] : ""}.`);
                   const whatsappLink = `${whatsapp}?text=${whatsappMessage}`;
 
                   return (
@@ -130,14 +98,14 @@ export default function PackageList({ tourPackages, unavailable }: { tourPackage
                       className="group editorial-card bg-card rounded-[2rem] border border-border overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col h-full"
                     >
                       <div className="package-visual">
-                        <Link href={`/packages/${pkg.id}`} className="block">
-                          <PackagePoster pkg={pkg} sizes="(min-width: 1280px) 480px, (min-width: 1024px) 36vw, (min-width: 768px) 50vw, 100vw" />
+                        <Link href={url} className="block">
+                          <PackagePoster pkg={pkg} sizes="(min-width: 1280px) 33vw, (min-width: 1024px) 46vw, (min-width: 768px) 50vw, 100vw" />
                         </Link>
                         <PackageMeta pkg={pkg} className="package-meta mx-6 mt-4" />
                       </div>
 
                       <div className="package-info flex min-w-0 flex-col px-6">
-                        <Link href={`/packages/${pkg.id}`} className="shrink-0">
+                        <Link href={url} className="shrink-0">
                           <h3 className="editorial-title text-gray-900 mb-3 group-hover:text-primary transition-colors line-clamp-2 min-h-[3.5rem]">
                             {pkg.title}
                           </h3>
@@ -151,13 +119,8 @@ export default function PackageList({ tourPackages, unavailable }: { tourPackage
 
                         {/* Details List */}
                         <div className="package-facts space-y-2.5 mb-6 bg-background/80 p-4 rounded-2xl border border-border shrink-0">
-                          <div className="flex items-start gap-2.5 text-sm text-gray-700">
-                            <Calendar className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-                            <span className="font-medium line-clamp-1" title={pkg.departureDates?.join(", ")}>
-                              {pkg.departureDates?.join(", ") || "Contact for dates"}
-                            </span>
-                          </div>
-
+                          <TravelDates pkg={pkg} expand />
+                          {pkg.tripType === "Group" && <span className="tour-group-tag"><UsersRound size={14}/>Group trip</span>}
                           <div className="flex items-start gap-2.5 text-sm text-gray-700">
                             <Bus className="w-4 h-4 text-primary shrink-0 mt-0.5" />
                             <span className="line-clamp-1">{pkg.vehicle}</span>
