@@ -1,6 +1,8 @@
-.bar,.banner { --nav-height:var(--bar,88px) }
 .header {
-  position:fixed; inset:0 0 auto; z-index:50;
+  --nav-height:var(--bar,88px);
+  position:sticky; top:0; z-index:50;
+  /* Pages already reserve the navigation height. Only the quotes add space. */
+  margin-bottom:calc(-1 * var(--nav-height));
   color:#123c3b; background:#f1f8f6;
   box-shadow:0 1px 0 #113b3917,0 4px 18px #063f400a;
 }
@@ -37,21 +39,21 @@
   font-size:.77rem; font-weight:700; min-width:19px; padding-inline:3px; border-radius:30px;
 }
 @media(max-width:1180px) {
-  .bar,.banner { --nav-height:84px }
+  .header { --nav-height:84px }
   .bar { width:90% }
   .nav { gap:16px }
   .nav a { font-size:14px }
   .bar img { width:136px }
 }
 @media(max-width:1023px) {
-  .bar,.banner { --nav-height:78px }
+  .header { --nav-height:78px }
   .bar { width:90.6% }
   .nav { display:none }
   .bar img { width:126px }
   .quick { gap:9px }
 }
 @media(max-width:650px) {
-  .bar,.banner { --nav-height:72px }
+  .header { --nav-height:72px }
   .bar { width:89.6%; gap:6px }
   .bar img { width:110px }
   .saved { width:40px; height:40px }
@@ -68,10 +70,7 @@
   .nav a,.nav a::after { transition:none }
 }
 
-/* The pages already reserve the fixed navigation height. Only the strip itself
-   takes up new space, so it scrolls away without covering the hero or sidebars. */
 .banner {
-  position:relative; top:var(--nav-height); z-index:10;
   display:flex; background:#075952; color:white;
   font-size:.875rem; line-height:1.5; font-weight:500;
 }
