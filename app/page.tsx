@@ -3,7 +3,7 @@ import JsonLd from "@/components/JsonLd";
 import { getGallery } from "@/lib/gallery";
 import { getShowcase } from "@/lib/showcase";
 import { getTours } from "@/lib/get-tours";
-import { getArticles, getSocial } from "@/lib/journal";
+import { getArticles, getSiteSettings } from "@/lib/journal";
 import { PostList } from "@/components/Posts";
 import Home from "@/components/Home";
 import TripGallery from "@/components/TripGallery";
@@ -21,8 +21,8 @@ export const metadata = pageSeo(
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const [catalogue, { vehicles, reviews }, gallery, links, journal] = await Promise.all([
-    getTours(), getShowcase(), getGallery(true), getSocial(), getArticles(1, true),
+  const [catalogue, { vehicles, reviews }, gallery, {links}, journal] = await Promise.all([
+    getTours(), getShowcase(), getGallery(true), getSiteSettings(), getArticles(1, true),
   ]);
   const featuredVehicles = vehicles.filter(v => v.featured);
   return (
