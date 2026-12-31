@@ -25,7 +25,8 @@ export default function ArticleText({body}:{body:string}){
      const items=[text.slice(2)];
      while(lines[n+1]?.startsWith("- "))items.push(lines[++n].slice(2));
      blocks.push(<ul key={n}>{items.map((t,i)=><li key={i}>{inline(t)}</li>)}</ul>);
-   }else blocks.push(<Fragment key={n}>{text.startsWith("## ")?<h2>{inline(text.slice(3))}</h2>:
+   }else blocks.push(<Fragment key={n}>{text.startsWith("### ")?<h3>{inline(text.slice(4))}</h3>:
+     /^#{1,2} /.test(text)?<h2>{inline(text.replace(/^#{1,2} /,""))}</h2>:
      text.startsWith("> ")?<blockquote>{inline(text.slice(2))}</blockquote>:<p>{inline(text)}</p>}</Fragment>);
  }
  return <div className="article-text">{blocks}</div>;

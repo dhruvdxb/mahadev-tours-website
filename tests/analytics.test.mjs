@@ -4,16 +4,24 @@ import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import { primary, secondary } from "../lib/contact.ts";
 
+import { allowAnalytics } from "../lib/site-url.mjs";
+
 const layout = readFileSync(new URL("../app/layout.tsx", import.meta.url), "utf8");
-const code = layout.split('id="mahadev-ga4"')[1].split("`")[1];
+const head = layout.split("<head>")[1].split("</head>")[0];
+const init = head.split('id="mahadev-ga4"')[1].split("`")[1];
+const code = layout.split('id="mahadev-actions"')[1].split("`")[1];
 function start(hostname) {
   const listeners = {}, scripts = [], window = { location: { hostname } };
   const document = {
-    head: { appendChild: s => scripts.push(s.src) },
-    createElement: () => ({}),
     addEventListener: (event, fn) => { assert.ok(!listeners[event]); listeners[event] = fn; },
   };
-  vm.runInNewContext(vm.runInNewContext("`"+code+"`", { primary, secondary }), { window, document });
+  if (allowAnalytics(hostname, "production", "production")) {
+    scripts.push(...Array.from(head.matchAll(/<script async src="([^"]+)"/g), m => m[1]));
+    window.window = window;
+    window.document = document;
+    vm.runInNewContext(init, window);
+    vm.runInNewContext(vm.runInNewContext("`"+code+"`", { primary, secondary }), window);
+  }
   function click(url, download=false, defaultPrevented=false) {
     const anchor = new URL(url);
     anchor.hasAttribute = name => name === "data-itinerary-download" && download;
@@ -23,6 +31,11 @@ function start(hostname) {
 }
 
 test("production-only tag, without a second page view or container", () => {
+  assert.match(head, /analytics &&/);
+  assert.equal(layout.match(/googletagmanager\.com/g)?.length, 1);
+  assert.equal(allowAnalytics("www.mahadevtourandtravelssurat.in","production","preview"),false);
+  assert.equal(allowAnalytics("mahadevtourandtravelssurat.in","development"),false);
+  assert.equal(allowAnalytics(null,"production"),false);
   for (const host of ["localhost", "preview.vercel.app", "mahadevtourandtravelssurat.in.example.org"]) {
     const { scripts, listeners } = start(host);
     assert.deepEqual(scripts, []);

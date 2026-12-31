@@ -112,7 +112,10 @@ test("private reports reject anonymous access and public input stays write-only,
 test("database summaries match the interactive preview across every preset",async()=>{
   const db=dbMock(), today="2026-12-29", now=Date.parse(today);
   const hits=examples(today,[1,2,3]).filter((h,i)=>i%17===0).reverse();
-  for(const {at,day,...hit} of hits)assert.equal(await ingest(db,hit,at),204);
+  for(const {at,day,...hit} of hits){
+    assert.equal(dayAt(at),day);
+    assert.equal(await ingest(db,hit,at),204);
+  }
   for (const range of Object.values(periods(today))){
     const expected=previewReport(hits,range,today),found=await readReport(db,range,now);
     assert.deepEqual(found,expected);
@@ -152,4 +155,23 @@ test("site event → same-origin relay → SQLite → protected admin report", a
   assert.deepEqual([r.visitors,r.sessions,r.views,r.packageViews,r.events.itinerary_download,r.events.generate_lead],[1,1,2,1,1,1]);
   assert.equal(r.channels[0][0],"Search");
   assert.ok(!JSON.stringify(r).includes(win.posts[0].body.browser));
+});
+
+test("known shared links retain their channel without sending campaign values or overriding an active session", () => {
+  for (const [params, channel] of [
+    ["utm_source=whatsapp&utm_medium=social", "Social"],
+    ["utm_source=instagram&utm_medium=social", "Social"],
+    ["utm_source=google&utm_medium=organic", "Search"],
+    ["utm_source=unknown&utm_medium=social", "Direct"],
+    ["utm_source=whatsapp&utm_medium=cpc", "Direct"],
+  ]) {
+    const win = browser();
+    win.document.referrer = "";
+    win.location.search = params + "&utm_content=private";
+    recordVisit(win, "/packages/9");
+    win.location.search = "?utm_source=facebook&utm_medium=social";
+    recordVisit(win, "/contact", "generate_lead");
+    assert.deepEqual(win.posts.map(x => x.body.source), [channel, channel]);
+    assert.doesNotMatch(JSON.stringify(win.posts), /utm_|private/);
+  }
 });

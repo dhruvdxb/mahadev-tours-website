@@ -15,7 +15,7 @@ test("page metadata and shared tour links all use the official domain", () => {
     assert.equal(meta.openGraph.url, official + path);
     assert.equal(new URL(meta.openGraph.images[0].url).origin, official);
   }
-  assert.equal(packageShareUrl(7), official + "/packages/7?share=2");
+  assert.equal(packageShareUrl(7), official + "/packages/7?share=2&utm_source=whatsapp&utm_medium=social&utm_campaign=tour_share");
 });
 
 test("only the old public Vercel host redirects, retaining the path and query", async () => {
@@ -32,4 +32,26 @@ test("only the old public Vercel host redirects, retaining the path and query", 
     assert.equal(response.status, 200);
     assert.equal(response.headers.get("location"), null);
   }
+});
+
+test("day guides link only to matching routes and are counted as blog views", async () => {
+  const { dayGuides, guideForTour } = await import("../lib/day-guides.ts");
+  const { pageName } = await import("../lib/visit-data.mjs");
+  const { existsSync } = await import("node:fs");
+  const slugs = new Set();
+  for (const [title, slug] of [
+    ["Saputara- Waghai Garden", "saputara-waghai-from-surat"],
+    ["Statue of Unity- Poicha- Garudeshwar- Harsiddhi", "statue-of-unity-poicha-from-surat"],
+  ]) {
+    const guide = guideForTour({title});
+    assert.equal(guide.slug, slug);
+    assert.ok(existsSync(new URL("../public" + guide.image, import.meta.url)));
+    assert.equal(pageName("/blog/guides/" + slug), "/blog");
+    assert.ok(guide.body.includes("## "));
+    slugs.add(slug);
+  }
+  assert.equal(slugs.size, dayGuides.length);
+  assert.equal(guideForTour({title:"Saputara with Gira Falls"}), undefined);
+  assert.equal(guideForTour({title:"Statue of Unity by train"}), undefined);
+  assert.equal(pageName("/blog/guides/../../admin"), null);
 });

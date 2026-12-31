@@ -9,4 +9,4 @@ export default async function PackagesPage() {
   return <PackageList tourPackages={packages} unavailable={unavailable} />;
 }
 
-export const metadata=pageSeo("/packages","Tour packages from Surat","Browse published pilgrimage, family and weekend tour packages with dates, prices and itineraries.");
+export const metadata=pageSeo("/packages","Tour packages from Surat","Compare bus tours from Surat for pilgrimages, weekend trips and family holidays. Check departure dates, pickup points, meal plans and seat fares.");

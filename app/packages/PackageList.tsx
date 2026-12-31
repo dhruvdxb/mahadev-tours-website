@@ -4,7 +4,6 @@ import { SponsoredItems } from "@/components/SponsorBanner";
 import FareOptions from "@/components/FareOptions";
 import { whatsapp } from "@/lib/contact";
 import { useState } from "react";
-import { motion } from "framer-motion";
 import { Calendar, Search, SlidersHorizontal, Bus, Utensils, Info } from "lucide-react";
 import Link from "next/link";
 import { PackageMeta, PackagePoster } from "@/components/PackagePoster";
@@ -36,10 +35,10 @@ export default function PackageList({ tourPackages, unavailable }: { tourPackage
         {/* Header */}
         <div className="page-intro"><p className="page-kicker">Plan your trip</p>
           <h1 className="text-4xl md:text-5xl font-extrabold text-gray-900 mb-4 tracking-tight">
-            Explore Packages
+            Tour packages from Surat
           </h1>
           <p className="text-lg text-muted-foreground max-w-2xl">
-            Discover curated journeys crafted for spiritual peace, weekend thrills, and family bonding.
+            Compare departure dates, bus types and fares for pilgrimages, family holidays and day trips. Open a tour to see its pickup point and day-by-day itinerary.
           </p>
         </div>
 
@@ -117,16 +116,13 @@ export default function PackageList({ tourPackages, unavailable }: { tourPackage
             ) : (
               <div className="package-results grid grid-cols-1 md:grid-cols-2 gap-6">
                 <SponsoredItems slot="packages">
-                {filteredPackages.map((pkg, index) => {
+                {filteredPackages.map((pkg) => {
                   const whatsappMessage = encodeURIComponent(`Hello Ajay Patel, I want to enquire about ${pkg.title}${pkg.departureDates?.length === 1 ? " departing on " + pkg.departureDates[0] : ""}.`);
                   const whatsappLink = `${whatsapp}?text=${whatsappMessage}`;
 
                   return (
-                    <motion.div
+                    <div
                       key={pkg.id}
-                      initial={{ opacity: 0, y: 15 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.4, delay: index * 0.05 }}
                       className="group editorial-card bg-card rounded-[2rem] border border-border overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col h-full"
                     >
                       <div className="package-visual">
@@ -203,7 +199,7 @@ export default function PackageList({ tourPackages, unavailable }: { tourPackage
                           Book on WhatsApp
                         </Link>
                       </div>
-                    </motion.div>
+                    </div>
                   );
                 })}
                 </SponsoredItems>

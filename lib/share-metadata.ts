@@ -4,7 +4,7 @@ import { siteUrl as origin } from "./site-url.mjs";
 
 export function packageShareUrl(id: number) {
   // Give new shares a fresh URL where the original logo preview was cached.
-  return `${origin}/packages/${id}?share=2`;
+  return `${origin}/packages/${id}?share=2&utm_source=whatsapp&utm_medium=social&utm_campaign=tour_share`;
 }
 
 // Small JPEG copies of the hero photos are readable without JS or a catalogue request.

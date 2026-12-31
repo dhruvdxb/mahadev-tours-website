@@ -1,6 +1,6 @@
 "use client";
 
-import { officeAddress, primary, secondary, whatsapp } from "@/lib/contact";
+import { googleMapsProfile, officeAddress, primary, secondary, whatsapp } from "@/lib/contact";
 import ContactForm from "./ContactForm";
 import { motion } from "framer-motion";
 import { MapPin, Phone, Mail, Clock } from "lucide-react";
@@ -48,6 +48,10 @@ export default function Contact() {
                 <address className="not-italic text-pretty text-muted-foreground leading-relaxed text-sm">
                   {officeAddress}
                 </address>
+                <a className="mt-2 inline-block text-sm font-semibold text-primary-dark hover:underline"
+                  href={googleMapsProfile} target="_blank" rel="noopener noreferrer">
+                  Open our Surat office in Google Maps
+                </a>
               </div>
             </div>
 

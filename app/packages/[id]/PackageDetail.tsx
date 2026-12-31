@@ -1,5 +1,6 @@
 "use client";
 
+import Breadcrumbs from "@/components/Breadcrumbs";
 import { SponsoredItems } from "@/components/SponsorBanner";
 import ItineraryPdf from "@/components/ItineraryPdf";
 import BrandLogo from "@/components/BrandLogo";
@@ -52,7 +53,8 @@ const generalFaqs = [
   }
 ];
 
-export default function PackageDetail({ pkg, tourPackages }: {
+export default function PackageDetail({ pkg, tourPackages, guide }: {
+  guide?: { href: string; label: string };
   pkg: TourPackage;
   tourPackages: TourPackage[];
 }) {
@@ -74,7 +76,7 @@ export default function PackageDetail({ pkg, tourPackages }: {
   // Links & Meta
   const whatsappMessage = encodeURIComponent(`Hello Ajay Patel, I want to enquire about ${pkg.title}${departure ? " departing on " + departure : ""}.`);
   const whatsappLink = `${whatsapp}?text=${whatsappMessage}`;
-  const shareTitle = encodeURIComponent(`Check out this ${pkg.duration} trip to ${pkg.location}: ${pkg.title} for just ₹${pkg.price.startingFrom.toLocaleString("en-IN")}!`);
+  const shareTitle = encodeURIComponent(`${pkg.title} · ${pkg.duration} · From ₹${pkg.price.startingFrom.toLocaleString("en-IN")} with Mahadev Tour & Travels. See dates and itinerary`);
   const shareUrl = encodeURIComponent(packageShareUrl(pkg.id));
 
   // Related Packages Filter
@@ -92,7 +94,7 @@ export default function PackageDetail({ pkg, tourPackages }: {
       {pdfOpen && <ItineraryPdf pkg={pkg} departure={departure} onClose={() => setPdfOpen(false)} />}
       <article className="tour-printout hidden print:block">
         <BrandLogo className="mb-4 w-40" />
-        <h1 className="text-2xl font-bold">{pkg.title}</h1>
+        <h2 className="text-2xl font-bold">{pkg.title}</h2>
         <p>Mahadev Tour &amp; Travels</p>
         <p className="my-3">{pkg.location} · {pkg.vehicle} · {pkg.duration}</p>
         <p>{departure}</p>
@@ -108,10 +110,10 @@ export default function PackageDetail({ pkg, tourPackages }: {
       </article>
       <div className="page-wrap print:hidden">
 
+        <Breadcrumbs section="Tour packages" href="/packages" current={pkg.title} />
         {/* Top Navigation Tabs */}
         <div className="flex gap-6 border-b border-border mb-8 pb-4 text-sm font-semibold text-muted-foreground overflow-x-auto whitespace-nowrap">
           <span className="text-primary border-b-2 border-primary pb-4 -mb-[18px]">About</span>
-          <Link href="/packages"><span className="hover:text-gray-900 cursor-pointer transition-colors">Packages</span></Link>
           <a href="#dates" className="hover:text-gray-900 transition-colors">Dates</a>
           <a href="#itinerary" className="hover:text-gray-900 transition-colors">Itinerary</a>
           <a href="#inclusions" className="hover:text-gray-900 transition-colors">Inclusions</a>
@@ -260,6 +262,12 @@ export default function PackageDetail({ pkg, tourPackages }: {
                   ))}
                 </div>
               </div>
+            )}
+
+            {guide && (
+              <Link href={guide.href} className="block rounded-2xl border border-teal-100 bg-teal-50 px-5 py-4 font-semibold text-primary-dark hover:underline">
+                {guide.label} →
+              </Link>
             )}
 
             {/* FAQs Section */}

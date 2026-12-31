@@ -1,9 +1,23 @@
 import { pageSeo } from "@/lib/seo";
 import Posts from "@/components/Posts";
-export const dynamic="force-dynamic";
-export default async function Blog({searchParams}:{searchParams:Promise<{page?:string}>}){
- const page=Math.min(10000,Math.max(1,Math.floor(Number((await searchParams).page))||1));
- return <main><Posts page={page}/></main>;
+
+export const dynamic = "force-dynamic";
+type Props = { searchParams: Promise<{ page?: string | string[] }> };
+
+async function pageNumber({ searchParams }: Props) {
+  const value = (await searchParams).page;
+  return typeof value === "string" && /^[1-9]\d{0,4}$/.test(value) ? Math.min(10000, Number(value)) : 1;
 }
 
-export const metadata=pageSeo("/blog","Travel blog","Trip ideas, pilgrimage guides and practical travel tips.");
+export async function generateMetadata(props: Props) {
+  const page = await pageNumber(props);
+  return pageSeo(
+    page === 1 ? "/blog" : "/blog?page=" + page,
+    "Travel guides from Surat" + (page === 1 ? "" : " · Page " + page),
+    "Plan day trips and pilgrimages from Surat with practical advice on sightseeing, temple visits, tickets, pickup times and meals."
+  );
+}
+
+export default async function Blog(props: Props) {
+  return <main><Posts page={await pageNumber(props)} /></main>;
+}
