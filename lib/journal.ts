@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { readQuotes } from "./quotes";
 import { defaults, networks, isProfile, type Links } from "./site-links";
 
 export type Summary = {
@@ -23,13 +24,13 @@ function clean<T extends Summary>(p:T):T{
   if(/^\/banners\/[a-z]+\.webp$/.test(p.image))return p;
   throw Error("Invalid cover");
 }
-export const getSocial=cache(async function getSocial(){
+export const getSiteSettings=cache(async function getSiteSettings(){
   try{
-    const {links}=await fetchJournal<{links:Links}>({social:"1"});
+    const {links,quotes}=await fetchJournal<{links:Links;quotes?:unknown}>({social:"1",quotes:"1"});
     const valid={...defaults};
     for(const key of networks)valid[key]=typeof links[key]==="string"&&isProfile(key,links[key])?links[key]:"";
-    return valid;
-  }catch{return defaults}
+    return {links:valid,quotes:readQuotes(quotes)};
+  }catch{return {links:defaults,quotes:readQuotes(null)}}
 });
 export async function getArticles(page=1,home=false){
   try{

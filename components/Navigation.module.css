@@ -83,7 +83,7 @@
   display:flex; align-items:center; flex:none; min-width:34%;
   justify-content:space-around; min-height:36px; margin:0; padding:0;
   list-style:none; white-space:nowrap;
-  animation:scrollQuotes 44s linear infinite;
+  animation:scrollQuotes calc(var(--quote-width,1804) * 1s / 41) linear infinite;
 }
 .quotes li { display:flex; align-items:center }
 .quotes li:lang(gu) { font-size:1rem }
@@ -104,7 +104,7 @@
 }
 @media (max-width:650px) {
   .banner { font-size:.8125rem }
-  .quotes { animation-duration:50s }
+  .quotes { animation-duration:calc(var(--quote-width,1650) * 1s / 33) }
   .quotes li:lang(gu) { font-size:.9375rem }
   .quotes li::after { margin-inline:18px; width:6px; height:6px }
 }

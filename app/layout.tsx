@@ -4,12 +4,13 @@ import JsonLd from "@/components/JsonLd";
 import { googleMapsProfile, office, primary, secondary } from "@/lib/contact";
 import { getSponsors } from "@/lib/sponsor-feed";
 import { SponsorProvider } from "@/components/SponsorBanner";
-import { getSocial } from "@/lib/journal";
+import { getSiteSettings } from "@/lib/journal";
 import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
 import Script from "next/script";
 import { Inter, Fraunces } from "next/font/google";
 import "./globals.css";
+import { QuoteProvider } from "@/components/QuoteBanner";
 import SiteFrame from "@/components/SiteFrame";
 import { shareMetadata } from "@/lib/share-metadata";
 
@@ -29,7 +30,7 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const [links, sponsors] = await Promise.all([getSocial(), getSponsors()]);
+  const [{links, quotes}, sponsors] = await Promise.all([getSiteSettings(), getSponsors()]);
   return (
     <html
       lang="en"
@@ -53,7 +54,9 @@ export default async function RootLayout({
         }} />
         <SponsorProvider initial={sponsors}
           preview={process.env.VERCEL_ENV === "preview" && process.env.VERCEL_GIT_COMMIT_REF === "feat/sidebar-ads"}>
-          <SiteFrame links={links}>{children}</SiteFrame>
+          <QuoteProvider quotes={quotes}>
+            <SiteFrame links={links}>{children}</SiteFrame>
+          </QuoteProvider>
         </SponsorProvider>
         <Analytics />
         {process.env.NODE_ENV === "production" && (
