@@ -9,6 +9,7 @@ import { packageShareUrl } from "@/lib/share-metadata";
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import TravelDates from "@/components/TravelDates";
 import { PackageMeta, PackagePoster } from "@/components/PackagePoster";
 import { motion, AnimatePresence } from "framer-motion";
 import { cancellationTerms } from "@/lib/booking-terms";
@@ -52,12 +53,14 @@ const generalFaqs = [
   }
 ];
 
-export default function PackageDetail({ pkg, tourPackages }: {
+export default function PackageDetail({ pkg, tourPackages, initial }: {
+  initial?: string;
   pkg: TourPackage;
   tourPackages: TourPackage[];
 }) {
   const [pdfOpen, setPdfOpen] = useState(false);
-  const [departure, setDeparture] = useState(pkg.departureDates?.[0] ?? "");
+  const [departure, setDeparture] = useState(initial ?? pkg.departureDates?.[0] ?? "");
+  const selectedDates = pkg.departures?.filter(d => d.label === departure);
   // States
   const [expandedDay, setExpandedDay] = useState<string | null>(pkg.itinerary?.find(d => d.day === "Day 1")?.day ?? pkg.itinerary?.[0]?.day ?? null);
   const [expandedFaq, setExpandedFaq] = useState<number | null>(0);
@@ -194,6 +197,7 @@ export default function PackageDetail({ pkg, tourPackages }: {
                   </button>
                 ))}
               </div>
+              {!!selectedDates?.length && <TravelDates pkg={{...pkg,departures:selectedDates}}/>}
               {pkg.pickup && <p className="mt-4 text-gray-700">Pickup at {pkg.pickup}</p>}
               {pkg.notes && <p className="mt-3 text-sm text-gray-600 whitespace-pre-line">{pkg.notes}</p>}
             </section>
@@ -394,6 +398,7 @@ export default function PackageDetail({ pkg, tourPackages }: {
                     <h3 className="text-lg font-bold text-gray-900 leading-tight mb-2 group-hover:text-primary transition-colors">
                       {relatedPkg.title}
                     </h3>
+                    <TravelDates pkg={relatedPkg}/>
                     <div className="mt-auto pt-4 flex items-center justify-between border-t border-border">
                       <div>
                         <p className="text-xs text-muted-foreground font-medium">Starting From</p>

@@ -2,7 +2,18 @@
 
 export type Fare = { label: string; price: number };
 
+export type Departure = {
+  date: string;
+  time: string;
+  label: string;
+  returnDate?: string;
+  estimated: boolean;
+  season?: "Winter" | "Summer";
+};
+
 export type TourPackage = {
+  departures?: Departure[];
+  tripType?: "Group" | "Private";
   id: number;
   title: string;
   description?: string;

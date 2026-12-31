@@ -8,7 +8,7 @@ import PackageDetail from "./PackageDetail";
 
 export const dynamic = "force-dynamic";
 
-type Props = { params: Promise<{ id: string }> };
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<{departure?: string}> };
 
 // Keep the preview and the page on the same published catalogue for this request.
 const loadPackage = cache(async (id: string) => {
@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: Props) {
   return pkg ? {...pageSeo("/packages/"+pkg.id,pkg.title,`${pkg.location} · ${pkg.duration} · From ₹${pkg.price.startingFrom.toLocaleString("en-IN")}`),...shareMetadata(pkg),alternates:{canonical:siteUrl+"/packages/"+pkg.id}} : {robots:{index:false}};
 }
 
-export default async function PackagePage({ params }: Props) {
+export default async function PackagePage({ params, searchParams }: Props) {
   const { id } = await params;
   const { pkg, packages } = await loadPackage(id);
   if (!pkg) return (
@@ -33,5 +33,7 @@ export default async function PackagePage({ params }: Props) {
       <a className="inline-block mt-4 font-bold text-primary hover:underline" href={`/packages/${id}`}>Try again</a>
     </main>
   );
-  return <><JsonLd data={{"@context":"https://schema.org","@type":"TouristTrip",name:pkg.title,description:pkg.description||`${pkg.duration} tour to ${pkg.location}`,url:siteUrl+"/packages/"+pkg.id,provider:{"@id":siteUrl+"/#agency"},touristType:pkg.categories,offers:{"@type":"Offer",price:pkg.price.startingFrom,priceCurrency:"INR",url:siteUrl+"/packages/"+pkg.id}}}/><PackageDetail key={id} pkg={pkg} tourPackages={packages} /></>;
+  const selected = (await searchParams).departure;
+  const initial = pkg.departures?.find(d => d.date + "T" + d.time === selected)?.label;
+  return <><JsonLd data={{"@context":"https://schema.org","@type":"TouristTrip",name:pkg.title,description:pkg.description||`${pkg.duration} tour to ${pkg.location}`,url:siteUrl+"/packages/"+pkg.id,provider:{"@id":siteUrl+"/#agency"},touristType:pkg.categories,offers:{"@type":"Offer",price:pkg.price.startingFrom,priceCurrency:"INR",url:siteUrl+"/packages/"+pkg.id}}}/><PackageDetail key={id+(initial||"")} initial={initial} pkg={pkg} tourPackages={packages} /></>;
 }
