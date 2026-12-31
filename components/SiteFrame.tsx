@@ -58,8 +58,10 @@ export default function SiteFrame({ children, links }: { children: React.ReactNo
         <SponsorLayout>{children}</SponsorLayout>
       </div>
       <Footer links={links} />
-      <FloatingWhatsApp />
-      <FloatingContact />
+      <div data-floating-contacts>
+        <FloatingWhatsApp />
+        <FloatingContact />
+      </div>
     </>
   );
 }
