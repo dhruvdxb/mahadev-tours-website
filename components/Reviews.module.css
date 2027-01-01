@@ -30,6 +30,7 @@
 .track {
   --space:clamp(20px,2.4vw,42px);
   display:grid; grid-auto-flow:column; grid-auto-columns:calc((100% - var(--space) * 2) / 3);
+  align-items:start; align-content:start; overflow-y:hidden;
   gap:var(--space); overflow-x:auto; overscroll-behavior-x:contain; scroll-snap-type:x mandatory;
   scrollbar-width:none;
 }
@@ -43,11 +44,11 @@
   background:var(--paper); overflow-wrap:anywhere;
 }
 .top { justify-content:space-between; gap:8px; flex-wrap:wrap; color:var(--muted); font-size:13px }
-.quote { font:700 46px/1 Georgia,serif; color:var(--teal); margin:18px 0 4px; height:36px }
-.card blockquote { margin:0 0 23px; flex:1 }
+.quote { font:700 46px/1 Georgia,serif; color:var(--teal); margin:14px 0 2px; height:30px }
+.card blockquote { margin:0 0 18px }
 .card blockquote p { font-size:clamp(16px,1.17vw,19px); font-style:italic; line-height:1.72; white-space:pre-line }
-.more,.all { font-size:14px; color:var(--teal); font-weight:600; margin-top:9px; cursor:pointer }
-.more:hover,.all:hover { text-decoration:underline; text-underline-offset:3px }
+.all { font-size:14px; color:var(--teal); font-weight:600; cursor:pointer }
+.all:hover { text-decoration:underline; text-underline-offset:3px }
 .byline { padding-top:18px; border-top:1px solid var(--rule); gap:12px; flex-wrap:wrap }
 .traveller { min-width:0; flex:1 1 100px }
 .traveller h3 { font-size:clamp(17px,1.2vw,20px); color:var(--ink); font-weight:650; line-height:1.32 }
@@ -82,7 +83,6 @@
 @media(max-width:680px) {
   .track { grid-auto-columns:100% }
   .summary { width:100%; padding:18px 10px }
-  .quote { margin:15px 0 2px; height:30px }
   .controls { gap:8px; margin-top:24px }
   .controls a { padding:8px 11px; font-size:13px; line-height:1.25 }
   .controls a svg { display:none }
