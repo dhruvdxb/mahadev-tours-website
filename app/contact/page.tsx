@@ -1,5 +1,6 @@
 "use client";
 
+import { SponsoredItems } from "@/components/SponsorBanner";
 import { officeAddress, primary, secondary, whatsapp } from "@/lib/contact";
 import ContactForm from "./ContactForm";
 import { motion } from "framer-motion";
@@ -38,6 +39,7 @@ export default function Contact() {
             transition={{ delay: 0.2 }}
             className="lg:col-span-1 space-y-6"
           >
+<SponsoredItems slot="contact">
             {/* Address Card */}
             <div className="editorial-card bg-card border border-border p-6 rounded-2xl shadow-sm flex items-start gap-4 hover:shadow-md transition-shadow group">
               <div className="bg-muted p-3 rounded-xl text-primary shrink-0 group-hover:bg-primary group-hover:text-white transition-colors">
@@ -104,6 +106,7 @@ export default function Contact() {
                 </p>
               </div>
             </div>
+</SponsoredItems>
           </motion.div>
 
           {/* Map and Form Section */}

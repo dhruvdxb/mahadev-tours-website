@@ -1,8 +1,12 @@
-export const slots = ["home", "packages", "details", "blog", "reviews", "vehicles", "gallery"] as const;
+export const slots = ["home", "packages", "details", "blog", "reviews", "vehicles", "gallery", "about", "contact", "faq", "terms"] as const;
 export type Placement = typeof slots[number];
 export type AdLayout = "mobile" | "compact" | "wide";
 export type Side = "left" | "right";
+const zones = ["inline","top","bottom","after","left","right"] as const;
+type Rule = { zone?: typeof zones[number]; after?: number; order?: number };
+type Rules = Partial<Record<Placement, Rule>>;
 export type Sponsor = {
+  rules?: Rules;
   position?: Side;
   advertiser: string;
   alt: string;
@@ -18,6 +22,25 @@ export const sponsorOrigin = "https://mahadev-tours-client.floralimage128.chatgp
 function banner(value: unknown) {
   return typeof value === "string" && /^\/api\/partners\/[0-9a-f-]{36}\.webp$/.test(value)
     ? sponsorOrigin + value : "";
+}
+
+function rank(n: unknown): n is number {
+  return typeof n === "number" && Number.isInteger(n) && n >= 1 && n <= 999;
+}
+
+function readRules(input: unknown, pages: Placement[]): Rules | null {
+  if (!input || typeof input !== "object" || Array.isArray(input)) return null;
+  const rules: Rules = {};
+  for (const [key, raw] of Object.entries(input)) {
+    const page = key as Placement;
+    if (!pages.includes(page) || !raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+    const {zone, order, after} = raw;
+    if (zone !== undefined && !zones.includes(zone)) return null;
+    if (order !== undefined && !rank(order)) return null;
+    if (zone === "after" ? !rank(after) : after !== undefined) return null;
+    rules[page] = { ...(zone && {zone}), ...(order && {order}), ...(after && {after}) };
+  }
+  return rules;
 }
 
 // Only accept display fields and media from the public partner endpoint.
@@ -41,7 +64,9 @@ export function readSponsors(input: unknown, now = Date.now()): Sponsor[] {
     if (link.hostname === "wa.me" && !/^\/[1-9]\d{6,14}\/?$/.test(link.pathname)) return [];
     const desktop = banner(row.desktop);
     if (!desktop) return [];
-    return [{ ...(position && position !== "inline" ? { position } : {}), advertiser, alt, url: link.href, desktop, mobile: banner(row.mobile), placements, expiresAt }];
+    const rules = row.rules === undefined ? {} : readRules(row.rules, placements);
+    if (!rules) return [];
+    return [{ ...(Object.keys(rules).length ? { rules } : {}), ...(position && position !== "inline" ? { position } : {}), advertiser, alt, url: link.href, desktop, mobile: banner(row.mobile), placements, expiresAt }];
   });
 }
 
@@ -54,23 +79,54 @@ export function placementFor(path: string): Placement | null {
   if (page === "/reviews") return "reviews";
   if (page === "/vehicles") return "vehicles";
   if (page === "/gallery") return "gallery";
+  if (page === "/about") return "about";
+  if (page === "/contact") return "contact";
+  if (page === "/faq") return "faq";
+  if (page === "/terms-and-conditions") return "terms";
   return null;
 }
 
 export function sponsorsFor(items: Sponsor[], slot: Placement, path: string) {
   if (placementFor(path) !== slot) return [];
-  return items.filter(item => item.placements.includes(slot));
+  // The feed is in creation order, so equal priorities retain the old order.
+  return items.filter(item => item.placements.includes(slot))
+    .sort((a,b) => (a.rules?.[slot]?.order ?? 1000) - (b.rules?.[slot]?.order ?? 1000));
 }
 
-// Below the sidebar breakpoint, both side bookings join the in-page feed.
+export function edgeAdsFor(items: Sponsor[], slot: Placement, path: string, edge: "top" | "bottom") {
+  return sponsorsFor(items, slot, path).filter(item => item.rules?.[slot]?.zone === edge);
+}
+
+// Resolve a campaign independently on each page. On narrow screens sidebars
+// join the in-page feed, retaining their mobile creative and priority.
 export function adChoices(items: Sponsor[], slot: Placement, path: string, wide: boolean, side?: Side) {
   if (!wide && side) return [];
-  return sponsorsFor(items, slot, path).filter(item => !wide || item.position === side);
+  return sponsorsFor(items, slot, path).flatMap(item => {
+    const zone = item.rules?.[slot]?.zone ?? item.position;
+    if (zone === "top" || zone === "bottom") return [];
+    const position = zone === "left" || zone === "right" ? zone : undefined;
+    if (wide && position !== side) return [];
+    return [position === item.position ? item : {...item, position}];
+  });
 }
 
-// Home passes whole visible sections. Leave the last section next to the
-// footer and never stack extra campaigns when optional sections are absent.
+// Explicit numbers refer to visible content only, never to other banners.
+// Reserve those gaps before distributing automatic campaigns one per free gap.
+export function inlinePlan(items: Sponsor[], slot: Placement, path: string, layout: AdLayout, count: number) {
+  const gaps = new Map<number, Sponsor[]>();
+  const automatic: Sponsor[] = [];
+  for (const ad of adChoices(items, slot, path, layout === "wide")) {
+    const after = ad.rules?.[slot]?.after;
+    if (!after) automatic.push(ad);
+    else if (after <= count) gaps.set(after, [...(gaps.get(after) ?? []), ad]);
+  }
+  const capacity = slot === "home" ? count - 1 : count;
+  for (let n = 1, i = 0; n <= capacity && i < automatic.length; n++) {
+    if (!gaps.has(n)) gaps.set(n, [automatic[i++]]);
+  }
+  return gaps;
+}
+
 export function inlineAdsFor(items: Sponsor[], slot: Placement, path: string, layout: AdLayout, count: number) {
-  const capacity = slot === "home" ? Math.max(0, count - 1) : count;
-  return adChoices(items, slot, path, layout === "wide").slice(0, capacity);
+  return [...inlinePlan(items, slot, path, layout, count)].sort(([a],[b]) => a-b).flatMap(([,ads]) => ads);
 }

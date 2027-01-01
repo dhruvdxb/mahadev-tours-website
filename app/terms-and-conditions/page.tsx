@@ -1,3 +1,4 @@
+import { SponsoredItems } from "@/components/SponsorBanner";
 import type { Metadata } from "next";
 import { siteUrl } from "@/lib/seo";
 import Link from "next/link";
@@ -145,6 +146,7 @@ export default function TermsPage() {
         </details>
 
         <article className="divide-y divide-border rounded-2xl border border-border bg-card px-5 sm:px-9 print:border-0">
+<SponsoredItems slot="terms">
           {sections.map(({ id, title, icon: Icon, content }) => (
             <section key={id} id={id} aria-labelledby={id + "-title"} className="scroll-mt-28 py-7 sm:py-9 print:break-inside-avoid">
               <h2 id={id + "-title"} className="flex items-center gap-3 text-xl font-bold tracking-tight sm:text-2xl">
@@ -153,6 +155,7 @@ export default function TermsPage() {
               <div className="mt-4 space-y-3 text-base leading-7 text-slate-700">{content}</div>
             </section>
           ))}
+</SponsoredItems>
         </article>
       </div>
     </main>

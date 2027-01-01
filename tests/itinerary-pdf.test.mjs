@@ -5,7 +5,7 @@ import { buildItineraryPdf, itineraryFilename } from "../lib/itinerary-pdf.ts";
 
 const tour = {
   id: 8, title: "Dwarka, Somnath", location: "Gujarat", duration: "3 Days",
-  departureDates: ["Thu, 24 Dec 2026 · 22:10 IST", "Thu, 7 Jan 2027 · 22:10 IST"],
+  departureDates: ["Thu, 24 Dec 2026 · 10:10 PM IST", "Thu, 7 Jan 2027 · 10:10 PM IST"],
   pickup: "Surat", vehicle: "Sleeper Bus", image: "/poster.webp",
   price: { startingFrom: 5001, details: "₹5,001 Upper / ₹5,501 Lower" },
   categories: [], inclusions: ["Breakfast", "Dinner"],
