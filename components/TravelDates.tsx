@@ -1,3 +1,4 @@
+import { formatTime } from "@/lib/tour-feed";
 import type { Departure, TourPackage } from "@/data/packages";
 import { ArrowRight } from "lucide-react";
 
@@ -8,7 +9,7 @@ function calendar(value: string) {
 
 function DatePair({ d }: { d: Departure }) {
   return <div className="travel-pair">
-    <div><span>Departure</span>{calendar(d.date)}{d.time && <small>{d.time} IST</small>}</div>
+    <div><span>Departure</span>{calendar(d.date)}{d.time && <small>{formatTime(d.time)} IST</small>}</div>
     <ArrowRight size={15} aria-hidden="true" />
     <div><span>{d.estimated ? "Est. return" : "Return"}</span>{d.returnDate ? calendar(d.returnDate) : "Ask for date"}</div>
   </div>;

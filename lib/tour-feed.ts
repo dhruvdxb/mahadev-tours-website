@@ -54,12 +54,12 @@ export function toCatalogue(feed: { packages: FeedTour[]; featured: number[] }, 
     packages.push({
       id: row.id,
       title: row.title,
-      description: row.summary,
+      description: displayTimes(row.summary),
       duration: row.duration,
       departures, tripType: row.tripType,
       departureDates: departures.map(d => d.label),
       vehicle: row.transport,
-      inclusions: row.inclusions.split(/[,\n]/).map(s => s.trim()).filter(Boolean),
+      inclusions: displayTimes(row.inclusions).split(/[,\n]/).map(s => s.trim()).filter(Boolean),
       price: {
         startingFrom, details,
         fares: row.fares.map(({ label, price }) => ({ label, price })),
@@ -67,11 +67,11 @@ export function toCatalogue(feed: { packages: FeedTour[]; featured: number[] }, 
       },
       location: row.location,
       categories: row.categories,
-      pickup: row.pickup,
-      notes: row.notes,
+      pickup: displayTimes(row.pickup),
+      notes: displayTimes(row.notes),
       image: gallery[0],
       gallery,
-      itinerary: row.itinerary.map(d => ({ ...d, day: "Day " + d.day })),
+      itinerary: row.itinerary.map(d => ({ ...d, day: "Day " + d.day, title: displayTimes(d.title), details: displayTimes(d.details) })),
     });
   }
   const featured = feed.featured.filter(id => packages.some(p => p.id === id)).slice(0, 3);
@@ -103,7 +103,7 @@ function schedule(row: FeedTour, d: FeedTour["departures"][number]): Departure {
       returnDate = end.toISOString().slice(0, 10);
     }
   }
-  const label = prettyDate.format(new Date(d.date + "T00:00:00Z")) + (d.time ? " · " + d.time + " IST" : "");
+  const label = prettyDate.format(new Date(d.date + "T00:00:00Z")) + (d.time ? " · " + formatTime(d.time) + " IST" : "");
   return { date: d.date, time: d.time, season, label, returnDate, estimated: !d.returnDate && !!returnDate };
 }
 
@@ -130,4 +130,17 @@ export function filterPackages(list: TourPackage[], filters: typeof emptyFilters
       (!from || d.date >= from) && (!to || d.date <= to) && (!season || d.season === season));
     return departures.length ? [{...pkg, departures, departureDates: departures.map(d => d.label)}] : [];
   }).sort(byDeparture);
+}
+
+// Stored times and booking keys stay HH:mm in Indian local time.
+export function formatTime(value: string) {
+  if (!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value)) return value;
+  const hour = Number(value.slice(0, 2));
+  return (hour % 12 || 12) + value.slice(2) + (hour < 12 ? " AM" : " PM");
+}
+
+// Only format standalone clock times in itinerary copy, never a URL, ISO timestamp or existing AM/PM.
+export function displayTimes(text = "") {
+  return text.replace(/(^|[\s(,;–—-])((?:[01]?\d|2[0-3]):[0-5]\d)(?![\w:/]|\s*[ap]\.?\s*m\b)/gi,
+    (_, before, time) => before + formatTime(time.padStart(5, "0")));
 }

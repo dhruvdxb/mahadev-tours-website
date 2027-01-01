@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import Image from "next/image";
 import { useEffect, useState } from "react";
 import { Users, Eye, CalendarDays, Download, MapPinned, MousePointerClick, Phone, MessageCircle, FileDown, MailCheck, RefreshCw } from "lucide-react";
 import { dayAt, periods, shiftDay, allowedRange } from "../lib/visit-data.mjs";
@@ -87,7 +89,7 @@ export default function VisitorPanel({tours,preview=false}:{tours:Tour[];preview
         }
         if(!controller.signal.aborted){
           show(data);
-          setStamp(new Date().toLocaleTimeString("en-IN",{timeZone:"Asia/Kolkata",hour:"numeric",minute:"2-digit"}));
+          setStamp(new Date().toLocaleTimeString("en-IN",{timeZone:"Asia/Kolkata",hour:"numeric",minute:"2-digit",hour12:true}).toUpperCase());
         }
       } catch(e) {if(!controller.signal.aborted){show(null);warn(preview?"Allow tab storage to test visits.":(e as Error).message)}}
     }
@@ -114,7 +116,7 @@ export default function VisitorPanel({tours,preview=false}:{tours:Tour[];preview
     return [title,count];
   }
   return <div className={s.panel}>
-    {preview && <div className={s.brand}><div><img width={98} height={45} alt="Mahadev Tour & Travels" src="/mahadev-tour.webp"/><b>Analytics</b><span>Preview only</span></div></div>}
+    {preview && <div className={s.brand}><div><Image unoptimized width={98} height={45} alt="Mahadev Tour & Travels" src="/mahadev-tour.webp"/><b>Analytics</b><span>Preview only</span></div></div>}
     <div className={s.wrap}>
     <div className={s.head}>
       <div><h1>Website visitors</h1><p>{preview ? sample?"Sample data · No live customer activity":"Test data · Saved in this tab only" : "Built-in analytics · Updates every minute"}</p></div>
@@ -133,7 +135,7 @@ export default function VisitorPanel({tours,preview=false}:{tours:Tour[];preview
     {preview && <div className={s.sandbox}>
       <div className={s.controls}>{[true,false].map(v=><button key={String(v)} aria-pressed={v===sample} onClick={()=>{if(sample!==v){show(null);switchSample(v);choose(v?"week":"today")}}}>{v?"Sample report":"Test my visits"}</button>)}</div>
       {!sample && <><p>Try two package views to see one visitor and two views. Test clicks stay in this tab. No messages are sent.</p>
-        <div className={s.controls}><button onClick={()=>trial("view")}>Add package view</button><button onClick={()=>trial("whatsapp_click")}>Test WhatsApp click</button><button onClick={()=>trial("generate_lead")}>Test enquiry</button><button onClick={()=>trial("reset")}>Reset test</button><a href="/packages">Browse packages</a></div></>}
+        <div className={s.controls}><button onClick={()=>trial("view")}>Add package view</button><button onClick={()=>trial("whatsapp_click")}>Test WhatsApp click</button><button onClick={()=>trial("generate_lead")}>Test enquiry</button><button onClick={()=>trial("reset")}>Reset test</button><Link prefetch={false} href="/packages">Browse packages</Link></div></>}
     </div>}
     {period==="custom" && <div className={s.controls}>{["From","To"].map((label,i)=><label key={i}>{label} <input type="date" value={custom[i]||""} min={shiftDay(today,-89)} max={today} onChange={e=>{show(null);setCustom(custom.map((d,j)=>i===j?e.target.value:d))}}/></label>)}</div>}
     {error&&<p role="alert">{error}</p>}

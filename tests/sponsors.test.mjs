@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { adChoices, inlineAdsFor, placementFor, readSponsors, slots, sponsorOrigin, sponsorsFor } from "../lib/sponsors.ts";
+import { adChoices, inlinePlan, edgeAdsFor, inlineAdsFor, placementFor, readSponsors, slots, sponsorOrigin, sponsorsFor } from "../lib/sponsors.ts";
 
 const now = Date.parse("2026-12-25T00:00:00+05:30");
 const banner = {
@@ -36,6 +36,7 @@ test("only page bookings are displayed, including mixed legacy campaigns", () =>
   const routes = {
     home: ["/"], packages: ["/packages", "/packages/"], details: ["/packages/10"],
     blog: ["/blog", "/blog/guide"], reviews: ["/reviews"], vehicles: ["/vehicles"], gallery: ["/gallery"],
+    about: ["/about"], contact: ["/contact"], faq: ["/faq"], terms: ["/terms-and-conditions"],
   };
   assert.deepEqual(slots, Object.keys(routes));
   assert.deepEqual(parse({ ...banner, placements: ["footer"] }), []);
@@ -160,4 +161,47 @@ test("home keeps wide sidebars separate and moves those bookings into section ga
     assert.deepEqual(inlineAdsFor(feed, "packages", "/packages", layout, 3), expected.slice(0, 3));
   }
   assert.deepEqual(inlineAdsFor([feed[0], feed[2]], "home", "/", "wide", 8), []);
+});
+
+test("edited campaigns can lead on one page and appear below the hero on another", () => {
+  const placements = ["home","packages","about","contact","terms","faq"];
+  const ads = parse({...banner,placements}, {...banner,placements,advertiser:"Edited",rules:{
+    packages:{order:1},home:{zone:"top"},about:{zone:"after",after:2},contact:{zone:"bottom"},
+    terms:{zone:"right"},faq:{zone:"inline"},
+  }});
+  assert.equal(ads.length,2);
+  for (const layout of ["wide","compact","mobile"]) {
+    assert.deepEqual(inlineAdsFor(ads,"packages","/packages",layout,2),[ads[1],ads[0]]);
+    assert.deepEqual(inlineAdsFor(ads,"home","/",layout,3),[ads[0]]);
+    assert.deepEqual(edgeAdsFor(ads,"home","/","top"),[ads[1]]);
+    assert.deepEqual(edgeAdsFor(ads,"contact","/contact","bottom"),[ads[1]]);
+    assert.deepEqual(inlinePlan(ads,"about","/about",layout,3).get(2),[ads[1]]);
+    assert.deepEqual(inlinePlan(ads,"about","/about",layout,1).get(2),undefined);
+  }
+  assert.equal(adChoices(ads,"terms","/terms-and-conditions",true,"right")[0].advertiser,"Edited");
+  assert.equal(adChoices(ads,"terms","/terms-and-conditions",false).length,2);
+  assert.equal(adChoices(ads,"faq","/faq",true).length,2);
+  assert.equal(placementFor("/admin"),null);
+  assert.equal(placementFor("/visitor-preview"),null);
+});
+test("numbered gaps are reserved, collisions are ordered and filtering never moves a pin", () => {
+  const pin = order => ({...banner, rules:{home:{zone:"after", after:2, order}}});
+  const ads = parse(banner,pin(2),banner,pin(1));
+  for (const layout of ["wide","compact","mobile"]) {
+    const gaps = inlinePlan(ads,"home","/",layout,4);
+    assert.deepEqual(gaps.get(1), [ads[0]]);
+    assert.deepEqual(gaps.get(2), [ads[3],ads[1]]);
+    assert.deepEqual(gaps.get(3), [ads[2]]);
+    assert.equal(inlinePlan(ads,"home","/",layout,1).size,0);
+  }
+});
+test("sidebars can be overridden by page, malformed placement data stays hidden", () => {
+  const ads = parse({...banner,position:"left",placements:["home","packages"],rules:{home:{zone:"inline"}}});
+  assert.equal(adChoices(ads,"home","/",true,"left").length,0);
+  assert.equal(adChoices(ads,"home","/",true)[0].position,undefined);
+  assert.equal(adChoices(ads,"packages","/packages",true,"left").length,1);
+  for (const rules of [{home:{zone:"unknown"}},{packages:{zone:"bottom"}},{home:{order:0}},
+    {home:{zone:"after"}},{home:{zone:"after",after:1.1}},{home:{zone:"top",after:1}},null]) {
+    assert.deepEqual(parse({...banner,rules}),[]);
+  }
 });

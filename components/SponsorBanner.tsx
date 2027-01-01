@@ -2,7 +2,7 @@
 
 import { Children, createContext, Fragment, isValidElement, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { adChoices, inlineAdsFor, placementFor, slots, type AdLayout, type Placement, type Side, type Sponsor } from "@/lib/sponsors";
+import { adChoices, inlinePlan, edgeAdsFor, placementFor, slots, type AdLayout, type Placement, type Side, type Sponsor } from "@/lib/sponsors";
 import styles from "./SponsorBanner.module.css";
 
 type DisplayAd = Sponsor & { sample?: string };
@@ -88,23 +88,36 @@ export function SponsorLayout({ children }: { children: ReactNode }) {
   if (!slot) return children;
   return <div className={styles.layout}>
     <SponsorGroup slot={slot} side="left" />
-    <div className={styles.content}>{children}</div>
+    <div className={styles.content}>
+      <SponsorEdge slot={slot} edge="top" />
+      {children}
+      <SponsorEdge slot={slot} edge="bottom" />
+    </div>
     <SponsorGroup slot={slot} side="right" />
   </div>;
+}
+
+function SponsorEdge({slot, edge}: {slot: Placement; edge: "top" | "bottom"}) {
+  const {items} = useContext(SponsorContext);
+  const ads = edgeAdsFor(items, slot, usePathname(), edge);
+  if (!ads.length) return null;
+  return <aside className={styles.panel} aria-label="Sponsored" data-placement={slot} data-edge={edge}>
+    {ads.map((ad, index) => <SponsorCard key={JSON.stringify([ad.desktop, ad.mobile, ad.url, index])} item={ad} />)}
+  </aside>;
 }
 
 export function SponsoredItems({ slot, children }: { slot: Placement; children: ReactNode }) {
   const { items, layout } = useContext(SponsorContext);
   const path = usePathname();
   const cards = Children.toArray(children);
-  const ads = inlineAdsFor(items, slot, path, layout, cards.length);
+  const ads = inlinePlan(items, slot, path, layout, cards.length);
   return cards.map((card, i) => {
-    const ad = ads[i];
+    const group = ads.get(i + 1);
     return <Fragment key={isValidElement(card) ? card.key ?? i : i}>
       {card}
-      {ad && <aside id={`sponsor-${slot}-${i + 1}`} className={styles.panel}
+      {group && <aside id={`sponsor-${slot}-${i + 1}`} className={styles.panel}
         aria-label="Sponsored" data-placement={slot} data-inline-ad="">
-        <SponsorCard key={JSON.stringify([ad.desktop, ad.mobile, ad.url])} item={ad} />
+        {group.map((ad, index) => <SponsorCard key={JSON.stringify([ad.desktop, ad.mobile, ad.url, index])} item={ad} />)}
       </aside>}
     </Fragment>;
   });

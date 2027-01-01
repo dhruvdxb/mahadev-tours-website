@@ -115,3 +115,17 @@
   .panel[data-side] .link[data-sample] .action { background: #fff; color: #07524f }
   .panel[data-side] .link[data-sample]:hover .action { background: #ffe0a7 }
 }
+
+/* The nav is fixed and the existing page already reserves its height. */
+.panel[data-edge] {
+  width: min(var(--wrap, 89.6%), 1060px);
+  margin-inline: auto;
+  padding-block: 24px;
+}
+.panel[data-edge=top]:not([data-placement=home]) {
+  position: relative;
+  top: var(--bar, 88px);
+  z-index: 1;
+}
+.panel[data-edge=top][data-placement=home] { padding-bottom: calc(var(--lift, 52px) + 24px) }
+.panel[data-inline-ad]:is([data-placement=about],[data-placement=terms]) { padding-block: 20px }
