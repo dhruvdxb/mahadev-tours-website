@@ -28,6 +28,8 @@
   box-shadow: 0 5px 14px #0d3f3708;
 }
 .link {
+  position: relative;
+  isolation: isolate;
   display: grid;
   height: 100%;
   grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
@@ -45,9 +47,17 @@
 .label { display: flex; gap: 9px; align-items: center; font-size: .75rem; color: #00675f; font-weight: 700; letter-spacing: .15em; text-transform: uppercase }
 .label::before { content: ""; width: 23px; height: 2px; background: #cf8f34 }
 .copy strong { font: 400 clamp(1.48rem, 3.8cqi, 2.6rem)/1.1 var(--font-fraunces), Georgia, serif; letter-spacing: -.035em; overflow-wrap: anywhere; max-width: 100% }
-.action { display: inline-flex; border-radius: 30px; padding: 11px 18px; font-size: .91rem; font-weight: 630; color: white; background: #006e64 }
-.link:hover .action { background: #064442 }
-.link:focus-visible { outline: 3px solid #ca832a; outline-offset: -4px }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; max-width: 100% }
+.action { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; text-decoration: none; border-radius: 30px; padding: 11px 18px; font-size: .91rem; font-weight: 630; color: white; background: #006e64 }
+/* Keep the whole banner clickable without nesting the dial link in another anchor. */
+.action[data-primary]::after { content: ""; position: absolute; inset: 0 }
+.action:not([data-primary]) {
+  position: relative; z-index: 1; color: #00675f; background: white;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+.action[data-primary]:hover { background: #064442 }
+.action:not([data-primary]):hover { background: #e4f4ed }
+.action:focus-visible { outline: 3px solid #ca832a; outline-offset: 2px }
 @container (max-width: 580px) {
   .link { grid-template-columns: minmax(0,1fr) }
   .banner img { height: clamp(145px,56.25cqi,320px) }
@@ -101,7 +111,9 @@
   }
   .panel[data-side] .label { font-size: .625rem; letter-spacing: .12em }
   .panel[data-side] .label::before { display: none }
-  .panel[data-side] .action { font-size: clamp(.72rem, 7.5cqi, .9rem); padding: 9px 10px }
+  .panel[data-side] .actions { justify-content: center }
+  .panel[data-side] .action { font-size: clamp(.72rem, 7.5cqi, .9rem); padding: 9px 8px }
+  .panel[data-side] .link[data-dual] .banner img { height: min(300cqi, calc(var(--room) - 235px)) }
   .panel[data-side] .link[data-sample] { position: relative; isolation: isolate; height: calc(var(--room) - 4px) }
   .panel[data-side] .link[data-sample] .banner { position: absolute; inset: 0; z-index: -1 }
   .panel[data-side] .link[data-sample] img { position: absolute; inset: 0; height: 100%; object-position: 65% center }

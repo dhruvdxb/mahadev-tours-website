@@ -2,7 +2,8 @@
 
 import { Children, createContext, Fragment, isValidElement, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { adChoices, inlinePlan, edgeAdsFor, placementFor, slots, type AdLayout, type Placement, type Side, type Sponsor } from "@/lib/sponsors";
+import { Phone } from "lucide-react";
+import { sponsorCallHref, adChoices, inlinePlan, edgeAdsFor, placementFor, slots, type AdLayout, type Placement, type Side, type Sponsor } from "@/lib/sponsors";
 import styles from "./SponsorBanner.module.css";
 
 type DisplayAd = Sponsor & { sample?: string };
@@ -142,9 +143,14 @@ function SponsorGroup({ slot, side }: { slot: Placement; side: Side }) {
 function SponsorCard({ item, side }: { item: DisplayAd; side?: Side }) {
   const [failed, setFailed] = useState<"mobile" | "desktop" | null>(null);
   if (failed === "desktop") return null;
+  const call = sponsorCallHref(item);
+  const callOnly = item.url.startsWith("tel:");
+  const label = item.sample
+    ? (item.position === "left" ? "View tours" : "View vehicles")
+    : new URL(item.url).hostname === "wa.me" ? (side || call ? "WhatsApp" : "Chat on WhatsApp") : "Visit website";
   return (
     <div className={styles.card}>
-      <a className={styles.link} data-sample={item.sample ? "true" : undefined} href={item.url} target="_blank" rel="sponsored noopener noreferrer">
+      <div className={styles.link} data-sample={item.sample ? "true" : undefined} data-dual={call && !callOnly ? "" : undefined}>
         <picture className={styles.banner}>
           {item.mobile && !failed && <source media={item.position && !side ? "all" : "(max-width: 640px)"} srcSet={item.mobile}/>}
           {/* The admin already supplies optimised WebP artwork in two formats. */}
@@ -155,11 +161,17 @@ function SponsorCard({ item, side }: { item: DisplayAd; side?: Side }) {
           <span className={styles.label}>{item.sample ? "Sample ad" : "Sponsored"}</span>
           {item.sample && <span className={styles.location}>{item.advertiser}</span>}
           <strong>{item.sample || item.advertiser}</strong>
-          <span className={styles.action}>{item.sample
-            ? (item.position === "left" ? "View tours" : "View vehicles")
-            : new URL(item.url).hostname === "wa.me" ? (side ? "WhatsApp" : "Chat on WhatsApp") : "Visit website"}</span>
+          <span className={styles.actions}>
+            {!callOnly && <a className={styles.action} data-primary="" href={item.url}
+              aria-label={label + " – " + item.advertiser}
+              target="_blank" rel="sponsored noopener noreferrer">{label}</a>}
+            {call && <a className={styles.action} data-primary={callOnly ? "" : undefined}
+              href={call} rel="sponsored" aria-label={"Call now – " + item.advertiser + " " + call.slice(4)}>
+              <Phone size={15} aria-hidden="true" />Call now
+            </a>}
+          </span>
         </span>
-      </a>
+      </div>
     </div>
   );
 }
