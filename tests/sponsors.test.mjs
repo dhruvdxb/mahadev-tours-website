@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { adChoices, inlinePlan, edgeAdsFor, inlineAdsFor, placementFor, readSponsors, slots, sponsorOrigin, sponsorsFor } from "../lib/sponsors.ts";
+import { sponsorCallHref, adChoices, inlinePlan, edgeAdsFor, inlineAdsFor, placementFor, readSponsors, slots, sponsorOrigin, sponsorsFor } from "../lib/sponsors.ts";
 
 const now = Date.parse("2026-12-25T00:00:00+05:30");
 const banner = {
@@ -204,4 +204,40 @@ test("sidebars can be overridden by page, malformed placement data stays hidden"
     {home:{zone:"after"}},{home:{zone:"after",after:1.1}},{home:{zone:"top",after:1}},null]) {
     assert.deepEqual(parse({...banner,rules}),[]);
   }
+});
+
+test("sponsor calls use the advertiser's WhatsApp, override or explicit opt-out", () => {
+  const wa = {...banner, url:banner.url + "?text=Enquire"};
+  const web = {...banner, url:"https://example.org/offers"};
+  const callPhone = "+442079460123";
+  const ads = parse(wa, {...wa, callPhone}, {...wa, callPhone:false}, web, {...web, callPhone},
+    {...banner,url:"tel:+919876543210"}, {...banner,url:"https://wa.me.example.org/919998653276"});
+  assert.deepEqual(ads.map(sponsorCallHref), [
+    "tel:+919998653276", "tel:+442079460123", "", "", "tel:+442079460123", "tel:+919876543210", "",
+  ]);
+  assert.equal(ads[1].url,wa.url);
+  assert.equal(ads[4].url,web.url);
+  assert.deepEqual(sponsorCallHref(parse({...banner, url:banner.url+"/"})[0]),"tel:+919998653276");
+});
+
+test("only normalized international dial numbers are allowed in ads", () => {
+  for (const value of ["+123","+01234567890","1234567890","+1234567890123456","+919998653276;ext=123",
+    "+919998653276,123", "+919998653276?number=1","+919998653276#1","//12345678","*123#",
+    "javascript:alert(1)", "+1-212-555-0199", "+123456789\n"]) {
+    assert.deepEqual(parse({...banner,callPhone:value}),[]);
+    assert.deepEqual(parse({...banner,url:"tel:"+value}),[]);
+  }
+  for(const callPhone of [true, 1234567890, {number:"+12345678"},null]) {
+    assert.deepEqual(parse({...banner,callPhone}),[]);
+  }
+  assert.deepEqual(parse({...banner,url:"tel:+919998653276",callPhone:"+14155550123"}),[]);
+});
+
+test("campaign calls stay attached when a sidebar moves inline", () => {
+  const ads=parse({...banner,position:"right",callPhone:"+14155550123"});
+  const wide=adChoices(ads,"home","/",true,"right");
+  const mobile=inlineAdsFor(ads,"home","/","mobile",2);
+  assert.equal(sponsorCallHref(wide[0]),"tel:+14155550123");
+  assert.equal(sponsorCallHref(mobile[0]),"tel:+14155550123");
+  assert.equal(mobile[0].url,banner.url);
 });

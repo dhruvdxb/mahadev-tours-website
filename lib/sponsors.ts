@@ -11,6 +11,7 @@ export type Sponsor = {
   advertiser: string;
   alt: string;
   url: string;
+  callPhone?: string | false;
   desktop: string;
   mobile: string;
   placements: Placement[];
@@ -43,6 +44,30 @@ function readRules(input: unknown, pages: Placement[]): Rules | null {
   return rules;
 }
 
+const phone = /^\+[1-9]\d{6,14}$/;
+const directCall = /^tel:\+[1-9]\d{6,14}$/;
+
+// Undefined inherits the advertiser's existing public WhatsApp number.
+// Explicit false means the advertiser accepts messages only.
+export function sponsorCallHref({url, callPhone}: Pick<Sponsor, "url" | "callPhone">) {
+  if (directCall.test(url)) return url;
+  if (callPhone !== undefined) return callPhone && phone.test(callPhone) ? "tel:" + callPhone : "";
+  const number = /^https:\/\/wa\.me\/([1-9]\d{6,14})\/?(?:[?#].*)?$/i.exec(url)?.[1];
+  return number ? "tel:+" + number : "";
+}
+
+function readDestination(url: unknown) {
+  if (typeof url !== "string" || url.length > 2048 || /[\s\\]/.test(url)) return "";
+  if (directCall.test(url)) return url;
+  if (!/^https:\/\//i.test(url)) return "";
+  try {
+    const link = new URL(url);
+    if (link.protocol !== "https:" || link.username || link.password || !link.hostname.includes(".")) return "";
+    if (link.hostname === "wa.me" && !/^\/[1-9]\d{6,14}\/?$/.test(link.pathname)) return "";
+    return link.href;
+  } catch { return ""; }
+}
+
 // Only accept display fields and media from the public partner endpoint.
 export function readSponsors(input: unknown, now = Date.now()): Sponsor[] {
   if (!input || typeof input !== "object" || !("sponsors" in input) || !Array.isArray(input.sponsors)) return [];
@@ -56,17 +81,22 @@ export function readSponsors(input: unknown, now = Date.now()): Sponsor[] {
     if (typeof advertiser !== "string" || !advertiser.trim() || advertiser.length > 100 ||
         typeof alt !== "string" || !alt.trim() || alt.length > 200 ||
         !Number.isSafeInteger(expiresAt) || expiresAt <= now ||
-        !placements.length || placements.some((slot: Placement) => !slots.includes(slot)) ||
-        typeof url !== "string" || url.length > 2048 || !/^https:\/\//i.test(url) || /[\s\\]/.test(url)) return [];
-    let link: URL;
-    try { link = new URL(url); } catch { return []; }
-    if (link.protocol !== "https:" || link.username || link.password || !link.hostname.includes(".")) return [];
-    if (link.hostname === "wa.me" && !/^\/[1-9]\d{6,14}\/?$/.test(link.pathname)) return [];
+        !placements.length || placements.some((slot: Placement) => !slots.includes(slot))) return [];
+    const destination = readDestination(url);
+    if (!destination) return [];
+    const callPhone = row.callPhone;
+    if (callPhone !== undefined && (destination.startsWith("tel:") ||
+      (callPhone !== false && (typeof callPhone !== "string" || !phone.test(callPhone))))) return [];
     const desktop = banner(row.desktop);
     if (!desktop) return [];
     const rules = row.rules === undefined ? {} : readRules(row.rules, placements);
     if (!rules) return [];
-    return [{ ...(Object.keys(rules).length ? { rules } : {}), ...(position && position !== "inline" ? { position } : {}), advertiser, alt, url: link.href, desktop, mobile: banner(row.mobile), placements, expiresAt }];
+    return [{
+      ...(Object.keys(rules).length ? { rules } : {}),
+      ...(position && position !== "inline" ? { position } : {}),
+      ...(callPhone !== undefined ? { callPhone } : {}),
+      advertiser, alt, url: destination, desktop, mobile: banner(row.mobile), placements, expiresAt,
+    }];
   });
 }
 
