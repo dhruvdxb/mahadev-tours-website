@@ -241,3 +241,59 @@ test("campaign calls stay attached when a sidebar moves inline", () => {
   assert.equal(sponsorCallHref(mobile[0]),"tel:+14155550123");
   assert.equal(mobile[0].url,banner.url);
 });
+
+const booking = (advertiser, packageSequence, target) => ({
+  ...banner, advertiser, packageSequence, placements:["home","packages"],
+  rules:{packages:typeof target === "number" ? {zone:"after",after:target} : {zone:"tour",tourId:target.id}},
+});
+function namesByPosition(ads,layout,ids) {
+  const plan = inlinePlan(ads,"packages","/packages",layout,ids.length,ids);
+  assert.ok([...plan.values()].every(group => group.length === 1));
+  return ids.map((_,i) => plan.get(i+1)?.[0].advertiser);
+}
+test("premium placements insert at the chosen package and shift the occupied run on every layout", () => {
+  const ads=parse(booking("A",1,1),booking("B",2,2),booking("C",3,3),booking("Premium",4,1));
+  for(const layout of ["wide","compact","mobile"]){
+    assert.deepEqual(namesByPosition(ads,layout,[21,7,3,40]),["Premium","A","B","C"]);
+    assert.deepEqual(namesByPosition(ads,layout,[21,7]),["Premium","A"]);
+    assert.deepEqual(namesByPosition(ads,layout,[]),[]);
+    assert.deepEqual(namesByPosition(ads.slice(0,3),layout,[21,7,3]),["A","B","C"]);
+    const moved=[{...ads[0],packageSequence:5},...ads.slice(1)];
+    assert.deepEqual(namesByPosition(moved,layout,[21,7,3,40]),["A","Premium","B","C"]);
+    assert.deepEqual(inlineAdsFor(ads,"home","/",layout,5),ads);
+  }
+});
+test("moving a campaign to the middle displaces earlier campaigns without moving past a free slot",()=>{
+  const ads=parse(booking("A",1,1),booking("B",2,2),booking("D",3,4),booking("C",4,2));
+  assert.deepEqual(namesByPosition(ads,"wide",[10,20,30,40]),["A","C","B","D"]);
+  assert.deepEqual(namesByPosition(ads.slice(2),"mobile",[5,4,2,1]),[undefined,"C",undefined,"D"]);
+});
+test("a named tour follows its ID, stays hidden when absent and comes back after clearing filters",()=>{
+  const ads=parse({...banner,advertiser:"Auto",placements:["packages"]},booking("Named",4,{id:17}),booking("Paid",5,2));
+  for(const layout of ["wide","compact","mobile"]) {
+    assert.deepEqual(namesByPosition(ads,layout,[17,3,9]),["Named","Paid","Auto"]);
+    assert.deepEqual(namesByPosition(ads,layout,[9,3,17]),["Auto","Paid","Named"]);
+    assert.deepEqual(namesByPosition(ads,layout,[9,17,3]),["Auto","Paid","Named"]);
+    assert.deepEqual(namesByPosition(ads,layout,[9,3]),["Auto","Paid"]);
+    assert.deepEqual(namesByPosition(ads,layout,[17]),["Named"]);
+  }
+});
+test("numbered placements remain stable across sidebar fallback and preserve call buttons",()=>{
+  const ads=parse({...banner,advertiser:"Rail",position:"left",placements:["packages"]},
+    {...banner,advertiser:"Auto",placements:["packages"]},booking("New",1,1));
+  assert.deepEqual(namesByPosition(ads,"wide",[1,2,3]),["New","Auto",undefined]);
+  assert.deepEqual(namesByPosition(ads,"mobile",[1,2,3]),["New","Rail","Auto"]);
+  assert.equal(adChoices(ads,"packages","/packages",true,"left")[0].advertiser,"Rail");
+  assert.equal(sponsorCallHref(inlinePlan(ads,"packages","/packages","mobile",2).get(1)[0]),"tel:+919998653276");
+});
+test("reject invalid tour identifiers, mixed targets, misplaced campaigns and malformed priorities",()=>{
+  const good=booking("Example",1,{id:8});
+  for(const value of [0,-1,1.1,"1",null,true,Number.MAX_SAFE_INTEGER+1]) {
+    assert.deepEqual(parse({...good,packageSequence:value}),[]);
+    assert.deepEqual(parse(booking("Named",1,{id:value})),[]);
+  }
+  for(const rule of [{zone:"tour"},{zone:"after",after:1,tourId:3},{zone:"tour",tourId:8,after:2}]){
+    assert.deepEqual(parse({...good,rules:{packages:rule}}),[]);
+  }
+  assert.deepEqual(parse({...banner,rules:{home:{zone:"tour",tourId:1}}}),[]);
+});

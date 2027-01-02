@@ -107,11 +107,11 @@ function SponsorEdge({slot, edge}: {slot: Placement; edge: "top" | "bottom"}) {
   </aside>;
 }
 
-export function SponsoredItems({ slot, children }: { slot: Placement; children: ReactNode }) {
+export function SponsoredItems({ slot, children, packageIds }: { slot: Placement; children: ReactNode; packageIds?: number[] }) {
   const { items, layout } = useContext(SponsorContext);
   const path = usePathname();
   const cards = Children.toArray(children);
-  const ads = inlinePlan(items, slot, path, layout, cards.length);
+  const ads = inlinePlan(items, slot, path, layout, cards.length, packageIds);
   return cards.map((card, i) => {
     const group = ads.get(i + 1);
     return <Fragment key={isValidElement(card) ? card.key ?? i : i}>
