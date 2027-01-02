@@ -1,7 +1,8 @@
 "use client";
 
 import { SponsoredItems, SponsorLayout } from "@/components/SponsorBanner";
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { homeSections, type HomeSection } from "@/lib/sponsors";
 import Reviews from "./Reviews";
 import Footer from "./Footer";
 import type { Links } from "@/lib/site-links";
@@ -47,14 +48,23 @@ function toggle(id: number) {
   window.dispatchEvent(new Event(changed));
 }
 
-export default function Home({ catalogue, reviews, links, children }: {
+export default function Home({ catalogue, reviews, links, sections, children }: {
   catalogue: Catalogue & { unavailable?: boolean }; reviews: Review[]; links: Links; children: ReactNode;
+  sections: Record<Exclude<HomeSection, "packages" | "reviews">, ReactNode>;
 }) {
   const [search, setSearch] = useState<Filters | null>(null);
   const tours = search ? tourResults(catalogue.packages, search) : popularTours(catalogue.packages, catalogue.featured);
   const dialog = useRef<HTMLDialogElement>(null);
   const ids = parseSaved(useSyncExternalStore(subscribe, readSaved, () => null));
   const saved = catalogue.packages.filter(t => ids.includes(t.id));
+  // Build both the cards and their stable booking keys from the same visible list.
+  const content = {
+    packages: <Packages tourPackages={catalogue.packages} tours={tours} search={search} setSearch={setSearch}
+      unavailable={catalogue.unavailable} saved={ids} toggle={toggle} />,
+    reviews: reviews.length > 0 && <Reviews home reviews={reviews} />,
+    ...sections,
+  };
+  const visible = homeSections.filter(id => content[id]);
   const openSaved = () => dialog.current?.showModal();
 
   useEffect(() => {
@@ -68,10 +78,8 @@ export default function Home({ catalogue, reviews, links, children }: {
       <main>
         <Hero />
         <SponsorLayout>
-          <SponsoredItems slot="home">
-            <Packages tourPackages={catalogue.packages} tours={tours} search={search} setSearch={setSearch}
-              unavailable={catalogue.unavailable} saved={ids} toggle={toggle} />
-            {reviews.length > 0 && <Reviews home reviews={reviews} />}
+          <SponsoredItems slot="home" sectionIds={visible}>
+            {visible.map(id => <Fragment key={id}>{content[id]}</Fragment>)}
             {children}
           </SponsoredItems>
         </SponsorLayout>

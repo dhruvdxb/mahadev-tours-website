@@ -3,7 +3,7 @@
 import { Children, createContext, Fragment, isValidElement, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { Phone } from "lucide-react";
-import { sponsorCallHref, adChoices, inlinePlan, edgeAdsFor, placementFor, slots, type AdLayout, type Placement, type Side, type Sponsor } from "@/lib/sponsors";
+import { sponsorCallHref, adChoices, inlinePlan, edgeAdsFor, placementFor, slots, type AdLayout, type HomeSection, type Placement, type Side, type Sponsor } from "@/lib/sponsors";
 import styles from "./SponsorBanner.module.css";
 
 type DisplayAd = Sponsor & { sample?: string };
@@ -107,11 +107,13 @@ function SponsorEdge({slot, edge}: {slot: Placement; edge: "top" | "bottom"}) {
   </aside>;
 }
 
-export function SponsoredItems({ slot, children, packageIds }: { slot: Placement; children: ReactNode; packageIds?: number[] }) {
+export function SponsoredItems({ slot, children, packageIds, sectionIds }: {
+  slot: Placement; children: ReactNode; packageIds?: number[]; sectionIds?: HomeSection[];
+}) {
   const { items, layout } = useContext(SponsorContext);
   const path = usePathname();
   const cards = Children.toArray(children);
-  const ads = inlinePlan(items, slot, path, layout, cards.length, packageIds);
+  const ads = inlinePlan(items, slot, path, layout, cards.length, slot === "home" ? sectionIds : packageIds);
   return cards.map((card, i) => {
     const group = ads.get(i + 1);
     return <Fragment key={isValidElement(card) ? card.key ?? i : i}>

@@ -36,12 +36,13 @@ export default async function HomePage() {
         alternateName: "Mahadev Tour and Travels",
         publisher: { "@id": siteUrl + "/#agency" },
       }} />
-      <Home links={links} catalogue={catalogue} reviews={reviews.filter(r => r.featured)}>
-        {featuredVehicles.length > 0 && <VehicleRental vehicles={featuredVehicles} />}
-        {gallery.albums.length > 0 && <TripGallery albums={gallery.albums} home />}
-        {journal.posts.length > 0 && <PostList home articles={journal} />}
-        <Services />
-        <StatsBanner />
+      <Home links={links} catalogue={catalogue} reviews={reviews.filter(r => r.featured)} sections={{
+        vehicles: featuredVehicles.length > 0 && <VehicleRental vehicles={featuredVehicles} />,
+        gallery: gallery.albums.length > 0 && <TripGallery albums={gallery.albums} home />,
+        blog: journal.posts.length > 0 && <PostList home articles={journal} />,
+        services: <Services />,
+        stats: <StatsBanner />,
+      }}>
         <CTA />
       </Home>
     </div>
