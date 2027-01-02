@@ -297,3 +297,64 @@ test("reject invalid tour identifiers, mixed targets, misplaced campaigns and ma
   }
   assert.deepEqual(parse({...banner,rules:{home:{zone:"tour",tourId:1}}}),[]);
 });
+
+const homeBooking = (advertiser,homeSequence,target) => ({
+  ...banner, advertiser, homeSequence, rules:{home:typeof target==="number"
+    ? {zone:"after",after:target} : {zone:"section",sectionId:target}},
+});
+const homeOrder = (ads,ids,layout) => {
+  const plan=inlinePlan(ads,"home","/",layout,ids.length+1,ids);
+  assert.ok(!plan.has(ids.length+1),"the help panel is not an automatic gap");
+  for(const group of plan.values()) assert.equal(group.length,1);
+  return ids.map((_,i)=>plan.get(i+1)?.[0].advertiser);
+};
+test("the newest homepage booking moves the occupied run down, automatic banners fill only free gaps",()=>{
+  const ads=parse(homeBooking("A",1,1),homeBooking("B",2,2),
+    homeBooking("C",3,3),homeBooking("Premium",4,1),banner);
+  for(const layout of ["wide","compact","mobile"]){
+    assert.deepEqual(homeOrder(ads,["packages","reviews","vehicles","gallery","stats"],layout),
+      ["Premium","A","B","C","Example"]);
+    assert.deepEqual(homeOrder(ads,["packages","services","stats"],layout),["Premium","A","B"]);
+    assert.deepEqual(homeOrder(ads.slice(0,3),["packages","services","stats"],layout),["A","B","C"]);
+    assert.deepEqual(homeOrder(ads,[],layout),[]);
+  }
+});
+test("a named homepage booking follows its section, waits if hidden and keeps the same contact links",()=>{
+  const ads=parse(homeBooking("News",1,"blog"),homeBooking("First",2,1),banner);
+  for(const layout of ["wide","compact","mobile"]){
+    assert.deepEqual(homeOrder(ads,["packages","reviews","gallery","blog","services","stats"],layout),
+      ["First","Example",undefined,"News",undefined,undefined]);
+    assert.deepEqual(homeOrder(ads,["packages","blog","services","stats"],layout),
+      ["First","News","Example",undefined]);
+    assert.deepEqual(homeOrder(ads,["packages","services","stats"],layout),["First","Example",undefined]);
+    assert.equal(sponsorCallHref(ads[0]),"tel:+919998653276");
+    assert.equal(ads[0].url,banner.url);
+  }
+});
+test("homepage and package booking priorities are independent, with separate edges and sidebars",()=>{
+  const dual = (name,h,p) => ({
+    ...banner,advertiser:name,placements:["home","packages"],homeSequence:h,packageSequence:p,
+    rules:{home:{zone:"after",after:1},packages:{zone:"after",after:1}},
+  });
+  const ads=parse(dual("A",1,2),dual("B",2,1),{...banner,position:"left"},
+    {...banner,rules:{home:{zone:"top"}}},{...banner,rules:{home:{zone:"bottom"}}});
+  for(const layout of ["wide","compact","mobile"]){
+    assert.deepEqual(homeOrder(ads,["packages","services","stats"],layout),
+      ["B","A",layout==="wide"?undefined:"Example"]);
+    assert.deepEqual(inlineAdsFor(ads,"packages","/packages",layout,3).map(a=>a.advertiser),["A","B"]);
+  }
+  assert.deepEqual(edgeAdsFor(ads,"home","/","top"),[ads[3]]);
+  assert.deepEqual(edgeAdsFor(ads,"home","/","bottom"),[ads[4]]);
+  assert.deepEqual(adChoices(ads,"home","/",true,"left"),[ads[2]]);
+});
+test("invalid homepage targets and spoofed ranking metadata are rejected",()=>{
+  for(const sectionId of ["hidden","",null,5,"__proto__"]) {
+    assert.deepEqual(parse({...banner,rules:{home:{zone:"section",sectionId}}}),[]);
+  }
+  for(const homeSequence of ["1",0,-1,12.5,null]){
+    assert.deepEqual(parse(homeBooking("Ad",homeSequence,"reviews")),[]);
+  }
+  assert.deepEqual(parse({...banner,homeSequence:1}),[]);
+  assert.deepEqual(parse({...banner,rules:{home:{zone:"after",after:2,sectionId:"blog"}}}),[]);
+  assert.deepEqual(parse({...banner,placements:["packages"],rules:{packages:{zone:"section",sectionId:"blog"}}}),[]);
+});

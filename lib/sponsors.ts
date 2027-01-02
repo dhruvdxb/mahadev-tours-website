@@ -2,11 +2,14 @@ export const slots = ["home", "packages", "details", "blog", "reviews", "vehicle
 export type Placement = typeof slots[number];
 export type AdLayout = "mobile" | "compact" | "wide";
 export type Side = "left" | "right";
-const zones = ["inline","top","bottom","after","tour","left","right"] as const;
-type Rule = { zone?: typeof zones[number]; after?: number; tourId?: number; order?: number };
+export const homeSections = ["packages", "reviews", "vehicles", "gallery", "blog", "services", "stats"] as const;
+export type HomeSection = typeof homeSections[number];
+const zones = ["inline","top","bottom","after","tour","section","left","right"] as const;
+type Rule = { zone?: typeof zones[number]; after?: number; tourId?: number; sectionId?: HomeSection; order?: number };
 type Rules = Partial<Record<Placement, Rule>>;
 export type Sponsor = {
   packageSequence?: number;
+  homeSequence?: number;
   rules?: Rules;
   position?: Side;
   advertiser: string;
@@ -36,13 +39,15 @@ function readRules(input: unknown, pages: Placement[]): Rules | null {
   for (const [key, raw] of Object.entries(input)) {
     const page = key as Placement;
     if (!pages.includes(page) || !raw || typeof raw !== "object" || Array.isArray(raw)) return null;
-    const {zone, order, after, tourId} = raw;
+    const {zone, order, after, tourId, sectionId} = raw;
     if (zone !== undefined && !zones.includes(zone)) return null;
     if (order !== undefined && !rank(order)) return null;
     if (zone === "after" ? !rank(after) : after !== undefined) return null;
     if (zone === "tour" ? page !== "packages" || !Number.isSafeInteger(tourId) || tourId < 1
       : tourId !== undefined) return null;
-    rules[page] = { ...(tourId && {tourId}), ...(zone && {zone}), ...(order && {order}), ...(after && {after}) };
+    if (zone === "section" ? page !== "home" || !homeSections.includes(sectionId)
+      : sectionId !== undefined) return null;
+    rules[page] = { ...(sectionId && {sectionId}), ...(tourId && {tourId}), ...(zone && {zone}), ...(order && {order}), ...(after && {after}) };
   }
   return rules;
 }
@@ -94,10 +99,14 @@ export function readSponsors(input: unknown, now = Date.now()): Sponsor[] {
     if (!desktop) return [];
     const rules = row.rules === undefined ? {} : readRules(row.rules, placements);
     if (!rules) return [];
+    const homeSequence = row.homeSequence;
+    if (homeSequence !== undefined && (!Number.isSafeInteger(homeSequence) || homeSequence < 1 ||
+        !["after", "section"].includes(rules.home?.zone ?? ""))) return [];
     const seq = row.packageSequence;
     if (seq !== undefined && (!Number.isSafeInteger(seq) || seq < 1 ||
         !["after", "tour"].includes(rules.packages?.zone ?? ""))) return [];
     return [{
+      ...(homeSequence !== undefined ? { homeSequence } : {}),
       ...(seq !== undefined ? { packageSequence: seq } : {}),
       ...(Object.keys(rules).length ? { rules } : {}),
       ...(position && position !== "inline" ? { position } : {}),
@@ -149,12 +158,18 @@ export function adChoices(items: Sponsor[], slot: Placement, path: string, wide:
 
 // Explicit numbers refer to visible content only, never to other banners.
 // Reserve those gaps before distributing automatic campaigns one per free gap.
-export function inlinePlan(items: Sponsor[], slot: Placement, path: string, layout: AdLayout, count: number, visibleIds: readonly number[] = []) {
+export function inlinePlan(items: Sponsor[], slot: Placement, path: string, layout: AdLayout, count: number, visibleIds: readonly (number | HomeSection)[] = []) {
   const gaps = new Map<number, Sponsor[]>();
   const automatic: Sponsor[] = [];
   const choices = adChoices(items, slot, path, layout === "wide");
-  if (slot === "packages") {
-    for (const [position, ad] of packagePositions(choices, count, visibleIds)) gaps.set(position, [ad]);
+  // Legacy home campaigns with manual "order" retain their grouping until
+  // the first explicit booking. All new bookings carry a server sequence.
+  const homeBooking = slot === "home" && choices.some(ad =>
+    ad.homeSequence !== undefined || ad.rules?.home?.zone === "section");
+  if (slot === "packages" || homeBooking) {
+    // The last home card is the help panel. The footer has a separate placement.
+    const capacity = slot === "home" ? count - 1 : count;
+    for (const [position, ad] of pagePositions(slot, choices, capacity, visibleIds)) gaps.set(position, [ad]);
     return gaps;
   }
   for (const ad of choices) {
@@ -169,27 +184,31 @@ export function inlinePlan(items: Sponsor[], slot: Placement, path: string, layo
   return gaps;
 }
 
-export function inlineAdsFor(items: Sponsor[], slot: Placement, path: string, layout: AdLayout, count: number, visibleIds: readonly number[] = []) {
+export function inlineAdsFor(items: Sponsor[], slot: Placement, path: string, layout: AdLayout, count: number, visibleIds: readonly (number | HomeSection)[] = []) {
   return [...inlinePlan(items, slot, path, layout, count, visibleIds)].sort(([a],[b]) => a-b).flatMap(([,ads]) => ads);
 }
 
-// Numbered slots follow the visible list. A tour-specific slot follows its ID.
-// Replay explicit selections in booking order. Each insertion only displaces
-// the occupied run, so removing a paused/expired ad restores the earlier plan.
-export function packagePositions<T extends {
-  packageSequence?: number;
-  rules?: { packages?: { zone?: string; after?: number; tourId?: number } };
-}>(ordered: T[], count: number, visibleIds: readonly number[]) {
+// Replay bookings separately for each page. Newly chosen positions displace
+// only the occupied run. Removing an inactive ad restores the earlier order.
+export function pagePositions<T extends {
+  packageSequence?: number; homeSequence?: number;
+  rules?: Partial<Record<"home" | "packages", { zone?: string; after?: number; tourId?: number; sectionId?: string }>>;
+}>(page: "home" | "packages", ordered: T[], count: number, visibleIds: readonly (string | number)[]) {
   const slots = new Map<number, T>();
   const automatic: T[] = [];
-  const selections: { position: number; item: T }[] = [];
+  const selections: { position: number; item: T; sequence: number }[] = [];
   for (const item of ordered) {
-    const rule = item.rules?.packages;
-    const position = rule?.zone === "tour" ? visibleIds.indexOf(rule.tourId ?? -1) + 1 : rule?.after;
+    const rule = item.rules?.[page];
+    const position = rule?.zone === "tour" ? visibleIds.indexOf(rule.tourId ?? -1) + 1
+      : rule?.zone === "section" ? visibleIds.indexOf(rule.sectionId ?? "") + 1
+      : rule?.after;
     if (position === undefined) automatic.push(item);
-    else if (position > 0 && position <= count) selections.push({ position, item });
+    else if (position > 0 && position <= count) {
+      const sequence = page === "home" ? item.homeSequence : item.packageSequence;
+      selections.push({ position, item, sequence: sequence ?? 0 });
+    }
   }
-  selections.sort((a,b) => (a.item.packageSequence ?? 0) - (b.item.packageSequence ?? 0));
+  selections.sort((a, b) => a.sequence - b.sequence);
   for (const selection of selections) {
     let next: T | undefined = selection.item;
     for (let n = selection.position; next && n <= count; n++) {
