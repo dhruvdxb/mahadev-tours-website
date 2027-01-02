@@ -2,10 +2,11 @@ export const slots = ["home", "packages", "details", "blog", "reviews", "vehicle
 export type Placement = typeof slots[number];
 export type AdLayout = "mobile" | "compact" | "wide";
 export type Side = "left" | "right";
-const zones = ["inline","top","bottom","after","left","right"] as const;
-type Rule = { zone?: typeof zones[number]; after?: number; order?: number };
+const zones = ["inline","top","bottom","after","tour","left","right"] as const;
+type Rule = { zone?: typeof zones[number]; after?: number; tourId?: number; order?: number };
 type Rules = Partial<Record<Placement, Rule>>;
 export type Sponsor = {
+  packageSequence?: number;
   rules?: Rules;
   position?: Side;
   advertiser: string;
@@ -35,11 +36,13 @@ function readRules(input: unknown, pages: Placement[]): Rules | null {
   for (const [key, raw] of Object.entries(input)) {
     const page = key as Placement;
     if (!pages.includes(page) || !raw || typeof raw !== "object" || Array.isArray(raw)) return null;
-    const {zone, order, after} = raw;
+    const {zone, order, after, tourId} = raw;
     if (zone !== undefined && !zones.includes(zone)) return null;
     if (order !== undefined && !rank(order)) return null;
     if (zone === "after" ? !rank(after) : after !== undefined) return null;
-    rules[page] = { ...(zone && {zone}), ...(order && {order}), ...(after && {after}) };
+    if (zone === "tour" ? page !== "packages" || !Number.isSafeInteger(tourId) || tourId < 1
+      : tourId !== undefined) return null;
+    rules[page] = { ...(tourId && {tourId}), ...(zone && {zone}), ...(order && {order}), ...(after && {after}) };
   }
   return rules;
 }
@@ -91,7 +94,11 @@ export function readSponsors(input: unknown, now = Date.now()): Sponsor[] {
     if (!desktop) return [];
     const rules = row.rules === undefined ? {} : readRules(row.rules, placements);
     if (!rules) return [];
+    const seq = row.packageSequence;
+    if (seq !== undefined && (!Number.isSafeInteger(seq) || seq < 1 ||
+        !["after", "tour"].includes(rules.packages?.zone ?? ""))) return [];
     return [{
+      ...(seq !== undefined ? { packageSequence: seq } : {}),
       ...(Object.keys(rules).length ? { rules } : {}),
       ...(position && position !== "inline" ? { position } : {}),
       ...(callPhone !== undefined ? { callPhone } : {}),
@@ -142,10 +149,15 @@ export function adChoices(items: Sponsor[], slot: Placement, path: string, wide:
 
 // Explicit numbers refer to visible content only, never to other banners.
 // Reserve those gaps before distributing automatic campaigns one per free gap.
-export function inlinePlan(items: Sponsor[], slot: Placement, path: string, layout: AdLayout, count: number) {
+export function inlinePlan(items: Sponsor[], slot: Placement, path: string, layout: AdLayout, count: number, visibleIds: readonly number[] = []) {
   const gaps = new Map<number, Sponsor[]>();
   const automatic: Sponsor[] = [];
-  for (const ad of adChoices(items, slot, path, layout === "wide")) {
+  const choices = adChoices(items, slot, path, layout === "wide");
+  if (slot === "packages") {
+    for (const [position, ad] of packagePositions(choices, count, visibleIds)) gaps.set(position, [ad]);
+    return gaps;
+  }
+  for (const ad of choices) {
     const after = ad.rules?.[slot]?.after;
     if (!after) automatic.push(ad);
     else if (after <= count) gaps.set(after, [...(gaps.get(after) ?? []), ad]);
@@ -157,6 +169,37 @@ export function inlinePlan(items: Sponsor[], slot: Placement, path: string, layo
   return gaps;
 }
 
-export function inlineAdsFor(items: Sponsor[], slot: Placement, path: string, layout: AdLayout, count: number) {
-  return [...inlinePlan(items, slot, path, layout, count)].sort(([a],[b]) => a-b).flatMap(([,ads]) => ads);
+export function inlineAdsFor(items: Sponsor[], slot: Placement, path: string, layout: AdLayout, count: number, visibleIds: readonly number[] = []) {
+  return [...inlinePlan(items, slot, path, layout, count, visibleIds)].sort(([a],[b]) => a-b).flatMap(([,ads]) => ads);
+}
+
+// Numbered slots follow the visible list. A tour-specific slot follows its ID.
+// Replay explicit selections in booking order. Each insertion only displaces
+// the occupied run, so removing a paused/expired ad restores the earlier plan.
+export function packagePositions<T extends {
+  packageSequence?: number;
+  rules?: { packages?: { zone?: string; after?: number; tourId?: number } };
+}>(ordered: T[], count: number, visibleIds: readonly number[]) {
+  const slots = new Map<number, T>();
+  const automatic: T[] = [];
+  const selections: { position: number; item: T }[] = [];
+  for (const item of ordered) {
+    const rule = item.rules?.packages;
+    const position = rule?.zone === "tour" ? visibleIds.indexOf(rule.tourId ?? -1) + 1 : rule?.after;
+    if (position === undefined) automatic.push(item);
+    else if (position > 0 && position <= count) selections.push({ position, item });
+  }
+  selections.sort((a,b) => (a.item.packageSequence ?? 0) - (b.item.packageSequence ?? 0));
+  for (const selection of selections) {
+    let next: T | undefined = selection.item;
+    for (let n = selection.position; next && n <= count; n++) {
+      const displaced: T | undefined = slots.get(n);
+      slots.set(n, next);
+      next = displaced;
+    }
+  }
+  for (let n = 1, i = 0; n <= count && i < automatic.length; n++) {
+    if (!slots.has(n)) slots.set(n, automatic[i++]);
+  }
+  return slots;
 }

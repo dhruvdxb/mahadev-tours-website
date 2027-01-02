@@ -195,7 +195,7 @@ export default function PackageList({ tourPackages, ratings, unavailable }: {
               </div>
             ) : (
               <div className="package-results grid grid-cols-1 md:grid-cols-2 gap-6">
-                <SponsoredItems slot="packages">
+                <SponsoredItems slot="packages" packageIds={filteredPackages.map(pkg => pkg.id)}>
                 {filteredPackages.map((pkg, index) => {
                   const first = pkg.departures?.[0];
                   const rating = ratings[pkg.id];
